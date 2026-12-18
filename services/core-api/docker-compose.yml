@@ -1,0 +1,55 @@
+# Local PostgreSQL 18 + PostGIS for the SARJAN Core API (development only).
+# Credentials come from the environment or .env (see .env.example); nothing is hardcoded.
+services:
+  postgis:
+    image: postgis/postgis:18-3.6
+    container_name: sarjan-postgis
+    environment:
+      POSTGRES_DB: ${SARJAN_DB_NAME:-sarjan}
+      # the owner/superuser account: the migration account when the API runs as sarjan_runtime (Phase 9, H1)
+      POSTGRES_USER: ${SARJAN_DB_MIGRATION_USERNAME:-${SARJAN_DB_USERNAME:?set SARJAN_DB_USERNAME}}
+      POSTGRES_PASSWORD: ${SARJAN_DB_MIGRATION_PASSWORD:-${SARJAN_DB_PASSWORD:?set SARJAN_DB_PASSWORD}}
+    ports:
+      - "127.0.0.1:${SARJAN_DB_PORT:-5432}:5432"   # host port configurable if 5432 is taken
+    volumes:
+      - sarjan-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Keycloak (Phase 7): identity provider for the Core API. DEVELOPMENT MODE ONLY (start-dev, embedded store,
+  # plain HTTP on loopback). The realm is imported from infra/keycloak/import on first start; secrets and the
+  # development users' passwords come from the environment / .env and are never stored in the repository.
+  keycloak:
+    image: ${SARJAN_KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.4}
+    container_name: sarjan-keycloak
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${SARJAN_KC_ADMIN_USERNAME:?set SARJAN_KC_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${SARJAN_KC_ADMIN_PASSWORD:?set SARJAN_KC_ADMIN_PASSWORD}
+      KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:${SARJAN_KC_PORT:-8180}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      SARJAN_KC_BACKEND_CLIENT_SECRET: ${SARJAN_KC_BACKEND_CLIENT_SECRET:?set SARJAN_KC_BACKEND_CLIENT_SECRET}
+      SARJAN_DEV_ADMIN_PASSWORD: ${SARJAN_DEV_ADMIN_PASSWORD:?set SARJAN_DEV_ADMIN_PASSWORD}
+      SARJAN_DEV_OFFICER_PASSWORD: ${SARJAN_DEV_OFFICER_PASSWORD:?set SARJAN_DEV_OFFICER_PASSWORD}
+      SARJAN_DEV_MANAGER_PASSWORD: ${SARJAN_DEV_MANAGER_PASSWORD:?set SARJAN_DEV_MANAGER_PASSWORD}
+      SARJAN_DEV_ANALYST_PASSWORD: ${SARJAN_DEV_ANALYST_PASSWORD:?set SARJAN_DEV_ANALYST_PASSWORD}
+    ports:
+      - "127.0.0.1:${SARJAN_KC_PORT:-8180}:8080"
+    volumes:
+      - ../../infra/keycloak/import:/opt/keycloak/data/import:ro
+      - sarjan-kcdata:/opt/keycloak/data   # dev-file store; the image-owned dir keeps uid 1000 ownership
+    healthcheck:
+      # the image has no curl; probe the management port's readiness endpoint with bash /dev/tcp
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  sarjan-pgdata:
+  sarjan-kcdata:

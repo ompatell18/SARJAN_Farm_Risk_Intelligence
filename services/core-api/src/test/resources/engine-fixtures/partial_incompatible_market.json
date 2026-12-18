@@ -1,0 +1,851 @@
+{
+ "assessment_id": "dc695b7a5954474982ecb3216a1f1839",
+ "status": "partially_available",
+ "assessment_version": "5.0.0",
+ "assessed_at_utc": "2026-12-17T09:07:43+00:00",
+ "error": {
+  "code": "INCOMPATIBLE_FEATURE_SOURCE",
+  "message": "distance_to_market_km is a straight-line distance; the model was trained on road-network distance, so it is not used as a model feature",
+  "details": [
+   "INCOMPATIBLE_FEATURE_SOURCE"
+  ]
+ },
+ "issues": [
+  {
+   "code": "INCOMPATIBLE_FEATURE_SOURCE",
+   "severity": "blocking",
+   "check": "market_distance_definition",
+   "message": "distance_to_market_km is a straight-line distance; the model was trained on road-network distance, so it is not used as a model feature"
+  },
+  {
+   "code": "WARNING",
+   "severity": "warning",
+   "check": "within_training_range",
+   "message": "1 input(s) outside the training range; the model is extrapolating for them"
+  }
+ ],
+ "parcel": {
+  "parcel_id": "SYN-PB-LDH-000001",
+  "farm_area_ha": 2.127,
+  "farm_area_basis": "recorded_farm_area_ha",
+  "geodesic_area_ha": 2.120162,
+  "recorded_area_ha": 2.127,
+  "geodesic_vs_recorded_pct": -0.321,
+  "geometry_valid": true,
+  "geometry_type": "Polygon",
+  "perimeter_m": 612.88,
+  "centroid": {
+   "lon": 75.70187,
+   "lat": 30.95423
+  },
+  "bounds_wgs84": [
+   75.7007078,
+   30.9532842,
+   75.7030322,
+   30.9551758
+  ],
+  "crs": {
+   "input": "EPSG:4326 (WGS 84)",
+   "input_epsg": 4326,
+   "output_epsg": 4326,
+   "transformed_to_wgs84": false,
+   "axis_order": "longitude, latitude"
+  },
+  "geometry_warnings": [],
+  "soil_type": "ALLUVIAL",
+  "held_by_record_provider": true,
+  "boundary_source": "sarjan_phase2_synthetic:pilot"
+ },
+ "loan_terms": {
+  "loan_amount_inr": 97200.0,
+  "scale_of_finance_inr_ha": null,
+  "financed_crop": null,
+  "financed_season": "RABI_2023_24",
+  "loan_to_sof_ratio": 0.831,
+  "loan_to_sof_ratio_basis": "supplied loan_to_sof_ratio",
+  "loan_amount_per_ha": 45698.17,
+  "loan_amount_per_ha_basis": "loan_amount_inr / parcel area (recorded_farm_area_ha)",
+  "provenance": {
+   "source_type": "user_supplied",
+   "is_synthetic": null,
+   "method": "supplied",
+   "note": "Proposed terms supplied by the caller at sanction"
+  }
+ },
+ "agricultural_indicators": {
+  "crop_vegetation_health": {
+   "status": "ok",
+   "indicator_group": "vegetation",
+   "values": {
+    "vigour_mean_5s": 1.00332,
+    "vigour_min_5s": 0.8572,
+    "vigour_std_5s": 0.08775,
+    "vigour_trend_slope": 0.06035,
+    "poor_vigour_seasons": 0,
+    "cropped_seasons": 5,
+    "fallow_seasons": 0,
+    "crop_diversity_count": 3,
+    "primary_crop": "COTTON"
+   },
+   "messages": [],
+   "seasons": [
+    {
+     "season_id": "KHARIF_2021",
+     "crop_type": "COTTON",
+     "vigour_index": 0.8572
+    },
+    {
+     "season_id": "RABI_2021_22",
+     "crop_type": "WHEAT",
+     "vigour_index": 0.9664
+    },
+    {
+     "season_id": "KHARIF_2022",
+     "crop_type": "COTTON",
+     "vigour_index": 1.01
+    },
+    {
+     "season_id": "RABI_2022_23",
+     "crop_type": "WHEAT",
+     "vigour_index": 1.0817
+    },
+    {
+     "season_id": "KHARIF_2023",
+     "crop_type": "RICE",
+     "vigour_index": 1.1013
+    }
+   ]
+  },
+  "seasonal_ndvi": {
+   "status": "ok",
+   "indicator_group": "vegetation",
+   "values": {
+    "ndvi_mean_5s": 0.47784,
+    "ndvi_min_5s": 0.1431,
+    "ndvi_max_5s": 0.881,
+    "ndvi_seasonal_std_5s": 0.06031,
+    "ndvi_intra_season_std_mean": 0.19712,
+    "ndvi_trend_slope": 0.04058
+   },
+   "messages": [],
+   "seasons": [
+    {
+     "season_id": "KHARIF_2021",
+     "ndvi_mean": 0.412,
+     "ndvi_min": 0.194,
+     "ndvi_max": 0.6001,
+     "ndvi_std": 0.1405,
+     "valid_observations": 9,
+     "scheduled_observations": 10,
+     "status": "ok",
+     "imputed": false,
+     "reason": null
+    },
+    {
+     "season_id": "RABI_2021_22",
+     "ndvi_mean": 0.4081,
+     "ndvi_min": 0.1431,
+     "ndvi_max": 0.7538,
+     "ndvi_std": 0.2057,
+     "valid_observations": 10,
+     "scheduled_observations": 10,
+     "status": "ok",
+     "imputed": false,
+     "reason": null
+    },
+    {
+     "season_id": "KHARIF_2022",
+     "ndvi_mean": 0.4977,
+     "ndvi_min": 0.1988,
+     "ndvi_max": 0.707,
+     "ndvi_std": 0.1659,
+     "valid_observations": 9,
+     "scheduled_observations": 10,
+     "status": "ok",
+     "imputed": false,
+     "reason": null
+    },
+    {
+     "season_id": "RABI_2022_23",
+     "ndvi_mean": 0.5049,
+     "ndvi_min": 0.1841,
+     "ndvi_max": 0.8437,
+     "ndvi_std": 0.245,
+     "valid_observations": 10,
+     "scheduled_observations": 10,
+     "status": "ok",
+     "imputed": false,
+     "reason": null
+    },
+    {
+     "season_id": "KHARIF_2023",
+     "ndvi_mean": 0.5665,
+     "ndvi_min": 0.2481,
+     "ndvi_max": 0.881,
+     "ndvi_std": 0.2285,
+     "valid_observations": 8,
+     "scheduled_observations": 10,
+     "status": "ok",
+     "imputed": false,
+     "reason": null
+    }
+   ]
+  },
+  "irrigation": {
+   "status": "ok",
+   "indicator_group": "irrigation",
+   "values": {
+    "irrigation_available": true,
+    "irrigation_type": "TUBEWELL",
+    "irrigation_reliability": 0.901,
+    "irrigated_area_fraction": 0.8095,
+    "water_availability_index": 0.8616
+   },
+   "messages": [],
+   "seasons": [
+    {
+     "season_id": "KHARIF_2021",
+     "water_availability_index": 0.8617
+    },
+    {
+     "season_id": "RABI_2021_22",
+     "water_availability_index": 0.7317
+    },
+    {
+     "season_id": "KHARIF_2022",
+     "water_availability_index": 0.9382
+    },
+    {
+     "season_id": "RABI_2022_23",
+     "water_availability_index": 0.7868
+    },
+    {
+     "season_id": "KHARIF_2023",
+     "water_availability_index": 0.9896
+    }
+   ]
+  },
+  "rainfall_drought": {
+   "status": "ok",
+   "indicator_group": "weather_drought",
+   "values": {
+    "rainfall_dev_mean_pct": -23.882,
+    "rainfall_dev_std_pct": 26.2277,
+    "rainfall_dev_min_pct": -61.41,
+    "drought_index_mean": 1.083,
+    "drought_index_max": 2.1387,
+    "drought_exposure_seasons": 3,
+    "severe_drought_seasons": 2
+   },
+   "messages": [],
+   "seasons": [
+    {
+     "season_id": "KHARIF_2021",
+     "season_type": "KHARIF",
+     "rainfall_mm": null,
+     "rainfall_normal_mm": 546.0,
+     "rainfall_deviation_pct": -30.72,
+     "rainfall_imputed": true,
+     "drought_index": 2.1377,
+     "drought_severity_level": 4,
+     "drought_severity_class": "EXTREME"
+    },
+    {
+     "season_id": "RABI_2021_22",
+     "season_type": "RABI",
+     "rainfall_mm": 41.6,
+     "rainfall_normal_mm": 107.8,
+     "rainfall_deviation_pct": -61.41,
+     "rainfall_imputed": false,
+     "drought_index": 2.1387,
+     "drought_severity_level": 4,
+     "drought_severity_class": "EXTREME"
+    },
+    {
+     "season_id": "KHARIF_2022",
+     "season_type": "KHARIF",
+     "rainfall_mm": 509.6,
+     "rainfall_normal_mm": 546.0,
+     "rainfall_deviation_pct": -6.67,
+     "rainfall_imputed": false,
+     "drought_index": 0.0,
+     "drought_severity_level": 0,
+     "drought_severity_class": "NONE"
+    },
+    {
+     "season_id": "RABI_2022_23",
+     "season_type": "RABI",
+     "rainfall_mm": 69.0,
+     "rainfall_normal_mm": 107.8,
+     "rainfall_deviation_pct": -35.99,
+     "rainfall_imputed": false,
+     "drought_index": 1.1385,
+     "drought_severity_level": 2,
+     "drought_severity_class": "MODERATE"
+    },
+    {
+     "season_id": "KHARIF_2023",
+     "season_type": "KHARIF",
+     "rainfall_mm": 630.0,
+     "rainfall_normal_mm": 546.0,
+     "rainfall_deviation_pct": 15.38,
+     "rainfall_imputed": false,
+     "drought_index": 0.0,
+     "drought_severity_level": 0,
+     "drought_severity_class": "NONE"
+    }
+   ]
+  },
+  "temperature_heat_stress": {
+   "status": "ok",
+   "indicator_group": "weather_drought",
+   "values": {
+    "tmax_mean_c": 29.818,
+    "tmax_anomaly_std_c": 1.1141,
+    "heat_stress_days_mean": 16.8
+   },
+   "messages": [],
+   "seasons": [
+    {
+     "season_id": "KHARIF_2021",
+     "season_type": "KHARIF",
+     "tmax_mean_c": 36.36,
+     "tmax_anomaly_c": 2.36,
+     "heat_stress_days": 54.0
+    },
+    {
+     "season_id": "RABI_2021_22",
+     "season_type": "RABI",
+     "tmax_mean_c": 23.14,
+     "tmax_anomaly_c": 0.14,
+     "heat_stress_days": 1.0
+    },
+    {
+     "season_id": "KHARIF_2022",
+     "season_type": "KHARIF",
+     "tmax_mean_c": 33.22,
+     "tmax_anomaly_c": -0.78,
+     "heat_stress_days": 13.0
+    },
+    {
+     "season_id": "RABI_2022_23",
+     "season_type": "RABI",
+     "tmax_mean_c": 22.53,
+     "tmax_anomaly_c": -0.47,
+     "heat_stress_days": 0.0
+    },
+    {
+     "season_id": "KHARIF_2023",
+     "season_type": "KHARIF",
+     "tmax_mean_c": 33.84,
+     "tmax_anomaly_c": -0.16,
+     "heat_stress_days": 16.0
+    }
+   ]
+  },
+  "market_road_access": {
+   "status": "ok",
+   "indicator_group": "market_access",
+   "values": {
+    "distance_to_market_km": 9.5,
+    "distance_to_paved_road_km": 1.2,
+    "road_type": "GRAVEL",
+    "road_access_index": 0.5595,
+    "market_access_index": 0.6609
+   },
+   "messages": [],
+   "distance_to_market_method": "straight_line",
+   "distance_to_market_definition": "declared by the caller as straight_line (unverified)"
+  }
+ },
+ "model_input_validation": {
+  "status": "failed",
+  "model_input_status": "ready",
+  "required_input_fields": 38,
+  "expected_encoded_features": 59,
+  "checks": [
+   {
+    "name": "required_features_present_and_valid",
+    "passed": true,
+    "blocking": true,
+    "detail": "All 38 input fields present and valid (Phase 3 schema)",
+    "error_code": null,
+    "data": {}
+   },
+   {
+    "name": "feature_names_and_order",
+    "passed": true,
+    "blocking": true,
+    "detail": "38 fields encode to 59 columns in contract order",
+    "error_code": null,
+    "data": {
+     "encoded_feature_count": 59
+    }
+   },
+   {
+    "name": "loaded_model_feature_schema",
+    "passed": true,
+    "blocking": true,
+    "detail": "Loaded model expects the 59 contract features in order",
+    "error_code": null,
+    "data": {}
+   },
+   {
+    "name": "no_identifier_location_or_outcome_inputs",
+    "passed": true,
+    "blocking": true,
+    "detail": "No identifier, location or outcome fields in the model input",
+    "error_code": null,
+    "data": {}
+   },
+   {
+    "name": "prediction_point",
+    "passed": true,
+    "blocking": true,
+    "detail": "Indicators use KHARIF_2021..KHARIF_2023; financed season RABI_2023_24 is unobserved (Phase 3 prediction point)",
+    "error_code": null,
+    "data": {
+     "observation_seasons": [
+      "KHARIF_2021",
+      "RABI_2021_22",
+      "KHARIF_2022",
+      "RABI_2022_23",
+      "KHARIF_2023"
+     ],
+     "financed_season": "RABI_2023_24"
+    }
+   },
+   {
+    "name": "market_distance_definition",
+    "passed": false,
+    "blocking": true,
+    "detail": "distance_to_market_km is a straight-line distance; the model was trained on road-network distance, so it is not used as a model feature",
+    "error_code": "INCOMPATIBLE_FEATURE_SOURCE",
+    "data": {
+     "distance_to_market_method": "straight_line",
+     "required": "road_network"
+    }
+   },
+   {
+    "name": "loan_amount_per_ha_area_basis",
+    "passed": true,
+    "blocking": false,
+    "detail": "Recorded farm_area_ha (the training definition)",
+    "error_code": null,
+    "data": {
+     "model_area_basis": "recorded_farm_area_ha",
+     "model_area_ha": 2.127,
+     "geodesic_area_ha": 2.120162,
+     "recorded_area_ha": 2.127,
+     "geodesic_vs_recorded_pct": -0.321
+    }
+   },
+   {
+    "name": "within_training_range",
+    "passed": false,
+    "blocking": false,
+    "detail": "1 input(s) outside the training range; the model is extrapolating for them",
+    "error_code": null,
+    "data": {
+     "outside_training_range": {
+      "drought_index_max": {
+       "value": 2.1387,
+       "training_min": 0.5462,
+       "training_max": 2.0896
+      }
+     }
+    }
+   }
+  ],
+  "missing_features": [],
+  "features": {
+   "irrigation_available": true,
+   "irrigation_reliability": 0.901,
+   "irrigated_area_fraction": 0.8095,
+   "water_availability_index": 0.8616,
+   "distance_to_market_km": 9.5,
+   "distance_to_paved_road_km": 1.2,
+   "road_access_index": 0.5595,
+   "market_access_index": 0.6609,
+   "ndvi_mean_5s": 0.47784,
+   "ndvi_min_5s": 0.1431,
+   "ndvi_max_5s": 0.881,
+   "ndvi_seasonal_std_5s": 0.06031,
+   "ndvi_intra_season_std_mean": 0.19712,
+   "ndvi_trend_slope": 0.04058,
+   "vigour_mean_5s": 1.00332,
+   "vigour_min_5s": 0.8572,
+   "vigour_std_5s": 0.08775,
+   "vigour_trend_slope": 0.06035,
+   "poor_vigour_seasons": 0,
+   "cropped_seasons": 5,
+   "fallow_seasons": 0,
+   "crop_diversity_count": 3,
+   "rainfall_dev_mean_pct": -23.882,
+   "rainfall_dev_std_pct": 26.2277,
+   "rainfall_dev_min_pct": -61.41,
+   "tmax_mean_c": 29.818,
+   "tmax_anomaly_std_c": 1.1141,
+   "heat_stress_days_mean": 16.8,
+   "drought_index_mean": 1.083,
+   "drought_index_max": 2.1387,
+   "drought_exposure_seasons": 3,
+   "severe_drought_seasons": 2,
+   "loan_to_sof_ratio": 0.831,
+   "loan_amount_per_ha": 45698.17,
+   "soil_type": "ALLUVIAL",
+   "irrigation_type": "TUBEWELL",
+   "road_type": "GRAVEL",
+   "primary_crop": "COTTON"
+  }
+ },
+ "risk_prediction": null,
+ "explainability": null,
+ "data_provenance": {
+  "indicator_groups": {
+   "crop_vegetation_health": {
+    "indicator_group": "vegetation",
+    "status": "ok",
+    "source": "sarjan_phase2_synthetic:pilot",
+    "source_type": "synthetic",
+    "is_synthetic": true,
+    "method": "calculated_from_recorded",
+    "observation_period": [
+     "KHARIF_2021",
+     "RABI_2021_22",
+     "KHARIF_2022",
+     "RABI_2022_23",
+     "KHARIF_2023"
+    ],
+    "coverage_sufficient": true,
+    "coverage": {
+     "seasons": {
+      "KHARIF_2021": {
+       "status": "ok",
+       "valid_observations": 9,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "RABI_2021_22": {
+       "status": "ok",
+       "valid_observations": 10,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "KHARIF_2022": {
+       "status": "ok",
+       "valid_observations": 9,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "RABI_2022_23": {
+       "status": "ok",
+       "valid_observations": 10,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "KHARIF_2023": {
+       "status": "ok",
+       "valid_observations": 8,
+       "scheduled_observations": 10,
+       "imputed": false
+      }
+     }
+    },
+    "missing_values": [],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [],
+    "notes": [
+     "Synthetic proxy values generated by the SARJAN Phase 2 simulator. They are NOT satellite, weather-station, irrigation-survey or road-network observations.",
+     "Synthetic NDVI proxy: per-season statistics of simulated cloud-masked acquisitions; not derived from satellite imagery"
+    ],
+    "limitations": [
+     "Synthetic crop history and vigour, not field or satellite observations",
+     "Crop reference peak NDVI values used for vigour are Phase 2 modelling assumptions"
+    ]
+   },
+   "seasonal_ndvi": {
+    "indicator_group": "vegetation",
+    "status": "ok",
+    "source": "sarjan_phase2_synthetic:pilot",
+    "source_type": "synthetic",
+    "is_synthetic": true,
+    "method": "calculated_from_recorded",
+    "observation_period": [
+     "KHARIF_2021",
+     "RABI_2021_22",
+     "KHARIF_2022",
+     "RABI_2022_23",
+     "KHARIF_2023"
+    ],
+    "coverage_sufficient": true,
+    "coverage": {
+     "seasons": {
+      "KHARIF_2021": {
+       "status": "ok",
+       "valid_observations": 9,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "RABI_2021_22": {
+       "status": "ok",
+       "valid_observations": 10,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "KHARIF_2022": {
+       "status": "ok",
+       "valid_observations": 9,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "RABI_2022_23": {
+       "status": "ok",
+       "valid_observations": 10,
+       "scheduled_observations": 10,
+       "imputed": false
+      },
+      "KHARIF_2023": {
+       "status": "ok",
+       "valid_observations": 8,
+       "scheduled_observations": 10,
+       "imputed": false
+      }
+     }
+    },
+    "missing_values": [],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [],
+    "notes": [
+     "Synthetic proxy values generated by the SARJAN Phase 2 simulator. They are NOT satellite, weather-station, irrigation-survey or road-network observations.",
+     "Synthetic NDVI proxy: per-season statistics of simulated cloud-masked acquisitions; not derived from satellite imagery"
+    ],
+    "limitations": [
+     "Synthetic NDVI proxy values, NOT Sentinel-2 or other satellite observations",
+     "Zonal NDVI uses pixel centres; mixed edge pixels are not area-weighted"
+    ]
+   },
+   "irrigation": {
+    "indicator_group": "irrigation",
+    "status": "ok",
+    "source": "sarjan_phase2_synthetic:pilot",
+    "source_type": "synthetic",
+    "is_synthetic": true,
+    "method": "calculated_from_recorded",
+    "observation_period": [
+     "KHARIF_2021",
+     "RABI_2021_22",
+     "KHARIF_2022",
+     "RABI_2022_23",
+     "KHARIF_2023"
+    ],
+    "coverage_sufficient": true,
+    "coverage": {},
+    "missing_values": [],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [],
+    "notes": [
+     "Synthetic proxy values generated by the SARJAN Phase 2 simulator. They are NOT satellite, weather-station, irrigation-survey or road-network observations.",
+     "Synthetic irrigation record; not a verified irrigation survey or registry entry"
+    ],
+    "limitations": [
+     "Synthetic irrigation record, NOT an irrigation survey or registry entry",
+     "Irrigation drought-erosion factors in the water availability index are Phase 2 assumptions"
+    ]
+   },
+   "rainfall_drought": {
+    "indicator_group": "weather_drought",
+    "status": "ok",
+    "source": "sarjan_phase2_synthetic:pilot",
+    "source_type": "synthetic",
+    "is_synthetic": true,
+    "method": "calculated_from_recorded",
+    "observation_period": [
+     "KHARIF_2021",
+     "RABI_2021_22",
+     "KHARIF_2022",
+     "RABI_2022_23",
+     "KHARIF_2023"
+    ],
+    "coverage_sufficient": true,
+    "coverage": {
+     "seasons_with_rainfall": 4,
+     "seasons": 5
+    },
+    "missing_values": [],
+    "imputed": true,
+    "imputed_items": [
+     "rainfall_deviation_pct:KHARIF_2021"
+    ],
+    "imputation_method": "Phase 2 district x season median within the synthetic dataset",
+    "warnings": [],
+    "notes": [
+     "Synthetic proxy values generated by the SARJAN Phase 2 simulator. They are NOT satellite, weather-station, irrigation-survey or road-network observations.",
+     "Synthetic seasonal weather and regional drought index; not station or gridded observations"
+    ],
+    "limitations": [
+     "Synthetic rainfall and drought values, NOT weather-station or gridded observations",
+     "The drought index is a district-level (regional) indicator, identical for parcels in the same district and season"
+    ]
+   },
+   "temperature_heat_stress": {
+    "indicator_group": "weather_drought",
+    "status": "ok",
+    "source": "sarjan_phase2_synthetic:pilot",
+    "source_type": "synthetic",
+    "is_synthetic": true,
+    "method": "calculated_from_recorded",
+    "observation_period": [
+     "KHARIF_2021",
+     "RABI_2021_22",
+     "KHARIF_2022",
+     "RABI_2022_23",
+     "KHARIF_2023"
+    ],
+    "coverage_sufficient": true,
+    "coverage": {
+     "seasons_with_rainfall": 4,
+     "seasons": 5
+    },
+    "missing_values": [],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [],
+    "notes": [
+     "Synthetic proxy values generated by the SARJAN Phase 2 simulator. They are NOT satellite, weather-station, irrigation-survey or road-network observations.",
+     "Synthetic seasonal weather and regional drought index; not station or gridded observations"
+    ],
+    "limitations": [
+     "Synthetic temperature values, NOT weather-station or gridded observations",
+     "Heat-stress thresholds are 35 C (Kharif) and 32 C (Rabi), as in Phase 2"
+    ]
+   },
+   "market_road_access": {
+    "indicator_group": "market_access",
+    "status": "ok",
+    "source": "request_payload",
+    "source_type": "user_supplied",
+    "is_synthetic": null,
+    "method": "supplied",
+    "observation_period": [
+     "static at prediction point"
+    ],
+    "coverage_sufficient": true,
+    "coverage": {
+     "centroid": {
+      "lon": 75.70187,
+      "lat": 30.95423
+     },
+     "distance_to_market_method": "straight_line"
+    },
+    "missing_values": [],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [],
+    "notes": [
+     "Values supplied in the request; SARJAN has not verified their origin."
+    ],
+    "limitations": [
+     "Supplied by the caller; origin not verified by SARJAN",
+     "The model was trained on road-network market distance",
+     "Straight-line distance understates road travel distance"
+    ]
+   }
+  },
+  "parcel_geometry": {
+   "source_id": "sarjan_phase2_synthetic:pilot",
+   "source_type": "synthetic",
+   "is_synthetic": true,
+   "method": "calculated_from_recorded",
+   "observation_period": [],
+   "coverage_sufficient": true,
+   "coverage": {
+    "area_ha": 2.120162,
+    "area_method": "geodesic area on the WGS84 ellipsoid (pyproj.Geod)"
+   },
+   "imputed": false,
+   "imputed_items": [],
+   "imputation_method": null,
+   "notes": [
+    "Synthetic parcel boundary (rotated rectangle generated in Phase 2). Phase 2 sized it with a spherical 111,320 m/degree approximation, so its geodesic area is ~0.5% below the recorded farm_area_ha.",
+    "Synthetic proxy values generated by the SARJAN Phase 2 simulator. They are NOT satellite, weather-station, irrigation-survey or road-network observations."
+   ]
+  },
+  "soil_type": {
+   "source_id": "sarjan_phase2_synthetic:pilot",
+   "source_type": "synthetic",
+   "is_synthetic": true,
+   "method": "recorded",
+   "observation_period": [],
+   "coverage_sufficient": true,
+   "coverage": {},
+   "imputed": false,
+   "imputed_items": [],
+   "imputation_method": null,
+   "notes": [
+    "Synthetic proxy values generated by the SARJAN Phase 2 simulator. They are NOT satellite, weather-station, irrigation-survey or road-network observations."
+   ]
+  },
+  "summary": {
+   "overall_status": "complete",
+   "group_status": {
+    "vegetation": "ok",
+    "weather_drought": "ok",
+    "irrigation": "ok",
+    "market_access": "ok"
+   },
+   "uses_synthetic_data": true,
+   "uses_real_declared_data": false,
+   "uses_unverified_supplied_data": true,
+   "imputed_values": [
+    "weather_drought:rainfall_deviation_pct:KHARIF_2021"
+   ],
+   "insufficient_coverage": [],
+   "messages": []
+  },
+  "sources": [
+   {
+    "source_id": "request_payload",
+    "source_type": "user_supplied",
+    "is_synthetic": null
+   },
+   {
+    "source_id": "sarjan_phase2_synthetic:pilot",
+    "source_type": "synthetic",
+    "is_synthetic": true
+   }
+  ]
+ },
+ "disclaimers": {
+  "decision_support": "Decision-support information for agricultural credit officers. This is NOT an automated lending decision: it does not approve or reject any loan. Final decisions require officer review under the lender's policy.",
+  "not_an_automated_lending_decision": "This assessment does not approve, reject or price any loan and must not be used as the sole basis for a credit decision.",
+  "synthetic_data": "The risk model was trained on synthetic Phase 2 data with proxy outcome labels. Synthetic indicator values are simulated and are not verified real-world agricultural evidence (not satellite, weather, irrigation, market or road observations).",
+  "this_assessment": "This assessment uses SYNTHETIC indicator data. It is a demonstration of the workflow, not evidence about a real farm.",
+  "model_performance": "District-held-out test ROC-AUC 0.703 (target 0.75 not met); scores are indicative only."
+ },
+ "limitations": [
+  "No real Sentinel-2, weather-station, irrigation-registry, market or road-network data is integrated; indicators come from synthetic Phase 2 records, caller-supplied values or locally configured files.",
+  "Straight-line market distances from local map layers are not accepted as the road-distance model feature.",
+  "Assessment results are stored in process memory only: lost on restart and not shared between workers.",
+  "Model performance is limited (district-held-out test ROC-AUC below the 0.75 target); see model info."
+ ],
+ "storage": {
+  "backend": "in_memory",
+  "name": "assessment_results",
+  "durable": false,
+  "shared_across_workers": false,
+  "max_items": 1000,
+  "stored": true,
+  "note": "In-memory storage: results are lost on restart and are not shared between workers",
+  "retrieval": "calculated"
+ },
+ "processing_ms": 3.8
+}

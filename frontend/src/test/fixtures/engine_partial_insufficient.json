@@ -1,0 +1,550 @@
+{
+ "assessment_id": "3e3d5e4223084c4ba3ae369e68daa2fa",
+ "status": "partially_available",
+ "assessment_version": "5.0.0",
+ "assessed_at_utc": "2026-12-17T09:07:43+00:00",
+ "error": {
+  "code": "INSUFFICIENT_INDICATOR_DATA",
+  "message": "36 required feature(s) could not be produced; missing values are not imputed or substituted",
+  "details": [
+   "INSUFFICIENT_INDICATOR_DATA"
+  ]
+ },
+ "issues": [
+  {
+   "code": "INSUFFICIENT_INDICATOR_DATA",
+   "severity": "blocking",
+   "check": "required_features_present_and_valid",
+   "message": "36 required feature(s) could not be produced; missing values are not imputed or substituted"
+  }
+ ],
+ "parcel": {
+  "parcel_id": "FARM-NEW-1",
+  "farm_area_ha": 1.059389,
+  "farm_area_basis": "geodesic_boundary_area",
+  "geodesic_area_ha": 1.059389,
+  "recorded_area_ha": null,
+  "geodesic_vs_recorded_pct": null,
+  "geometry_valid": true,
+  "geometry_type": "MultiPolygon",
+  "perimeter_m": 412.84,
+  "centroid": {
+   "lon": 75.7005,
+   "lat": 30.9505
+  },
+  "bounds_wgs84": [
+   75.7,
+   30.95,
+   75.701,
+   30.951
+  ],
+  "crs": {
+   "input": "EPSG:4326 (WGS 84)",
+   "input_epsg": 4326,
+   "output_epsg": 4326,
+   "transformed_to_wgs84": false,
+   "axis_order": "longitude, latitude"
+  },
+  "geometry_warnings": [],
+  "soil_type": null,
+  "held_by_record_provider": false,
+  "boundary_source": "request_payload"
+ },
+ "loan_terms": {
+  "loan_amount_inr": 60000.0,
+  "scale_of_finance_inr_ha": 45000.0,
+  "financed_crop": null,
+  "financed_season": "RABI_2023_24",
+  "loan_to_sof_ratio": null,
+  "loan_to_sof_ratio_basis": "loan_amount_inr / (scale_of_finance_inr_ha x parcel area (geodesic_boundary_area))",
+  "loan_amount_per_ha": null,
+  "loan_amount_per_ha_basis": "loan_amount_inr / parcel area (geodesic_boundary_area)",
+  "provenance": {
+   "source_type": "user_supplied",
+   "is_synthetic": null,
+   "method": "supplied",
+   "note": "Proposed terms supplied by the caller at sanction"
+  }
+ },
+ "agricultural_indicators": {
+  "crop_vegetation_health": {
+   "status": "unavailable",
+   "indicator_group": "vegetation",
+   "values": {
+    "vigour_mean_5s": null,
+    "vigour_min_5s": null,
+    "vigour_std_5s": null,
+    "vigour_trend_slope": null,
+    "poor_vigour_seasons": null,
+    "cropped_seasons": null,
+    "fallow_seasons": null,
+    "crop_diversity_count": null,
+    "primary_crop": null
+   },
+   "messages": [
+    "No NDVI or crop-history source available for this parcel; supply ndvi_seasons and crop_seasons or configure an NDVI raster catalog"
+   ]
+  },
+  "seasonal_ndvi": {
+   "status": "unavailable",
+   "indicator_group": "vegetation",
+   "values": {
+    "ndvi_mean_5s": null,
+    "ndvi_min_5s": null,
+    "ndvi_max_5s": null,
+    "ndvi_seasonal_std_5s": null,
+    "ndvi_intra_season_std_mean": null,
+    "ndvi_trend_slope": null
+   },
+   "messages": [
+    "No NDVI or crop-history source available for this parcel; supply ndvi_seasons and crop_seasons or configure an NDVI raster catalog"
+   ]
+  },
+  "irrigation": {
+   "status": "unavailable",
+   "indicator_group": "irrigation",
+   "values": {
+    "irrigation_available": null,
+    "irrigation_type": null,
+    "irrigation_reliability": null,
+    "irrigated_area_fraction": null,
+    "water_availability_index": null
+   },
+   "messages": [
+    "No irrigation record available for this parcel; supply irrigation"
+   ]
+  },
+  "rainfall_drought": {
+   "status": "unavailable",
+   "indicator_group": "weather_drought",
+   "values": {
+    "rainfall_dev_mean_pct": null,
+    "rainfall_dev_std_pct": null,
+    "rainfall_dev_min_pct": null,
+    "drought_index_mean": null,
+    "drought_index_max": null,
+    "drought_exposure_seasons": null,
+    "severe_drought_seasons": null
+   },
+   "messages": [
+    "No weather source available for this parcel; supply weather_seasons"
+   ]
+  },
+  "temperature_heat_stress": {
+   "status": "unavailable",
+   "indicator_group": "weather_drought",
+   "values": {
+    "tmax_mean_c": null,
+    "tmax_anomaly_std_c": null,
+    "heat_stress_days_mean": null
+   },
+   "messages": [
+    "No weather source available for this parcel; supply weather_seasons"
+   ]
+  },
+  "market_road_access": {
+   "status": "unavailable",
+   "indicator_group": "market_access",
+   "values": {
+    "distance_to_market_km": null,
+    "distance_to_paved_road_km": null,
+    "road_type": null,
+    "road_access_index": null,
+    "market_access_index": null
+   },
+   "messages": [
+    "No market-access source available for this parcel; supply market values or configure market/road GeoJSON layers"
+   ],
+   "distance_to_market_method": null,
+   "distance_to_market_definition": null
+  }
+ },
+ "model_input_validation": {
+  "status": "failed",
+  "model_input_status": "unavailable",
+  "required_input_fields": 38,
+  "expected_encoded_features": 59,
+  "checks": [
+   {
+    "name": "required_features_present_and_valid",
+    "passed": false,
+    "blocking": true,
+    "detail": "36 required feature(s) could not be produced; missing values are not imputed or substituted",
+    "error_code": "INSUFFICIENT_INDICATOR_DATA",
+    "data": {
+     "missing_features": [
+      "irrigation_available",
+      "irrigation_reliability",
+      "irrigated_area_fraction",
+      "water_availability_index",
+      "distance_to_market_km",
+      "distance_to_paved_road_km",
+      "road_access_index",
+      "market_access_index",
+      "ndvi_mean_5s",
+      "ndvi_min_5s",
+      "ndvi_max_5s",
+      "ndvi_seasonal_std_5s",
+      "ndvi_intra_season_std_mean",
+      "ndvi_trend_slope",
+      "vigour_mean_5s",
+      "vigour_min_5s",
+      "vigour_std_5s",
+      "vigour_trend_slope",
+      "poor_vigour_seasons",
+      "cropped_seasons",
+      "fallow_seasons",
+      "crop_diversity_count",
+      "rainfall_dev_mean_pct",
+      "rainfall_dev_std_pct",
+      "rainfall_dev_min_pct",
+      "tmax_mean_c",
+      "tmax_anomaly_std_c",
+      "heat_stress_days_mean",
+      "drought_index_mean",
+      "drought_index_max",
+      "drought_exposure_seasons",
+      "severe_drought_seasons",
+      "soil_type",
+      "irrigation_type",
+      "road_type",
+      "primary_crop"
+     ]
+    }
+   },
+   {
+    "name": "loaded_model_feature_schema",
+    "passed": true,
+    "blocking": true,
+    "detail": "Loaded model expects the 59 contract features in order",
+    "error_code": null,
+    "data": {}
+   },
+   {
+    "name": "prediction_point",
+    "passed": true,
+    "blocking": true,
+    "detail": "Indicators use KHARIF_2021..KHARIF_2023; financed season RABI_2023_24 is unobserved (Phase 3 prediction point)",
+    "error_code": null,
+    "data": {
+     "observation_seasons": [
+      "KHARIF_2021",
+      "RABI_2021_22",
+      "KHARIF_2022",
+      "RABI_2022_23",
+      "KHARIF_2023"
+     ],
+     "financed_season": "RABI_2023_24"
+    }
+   },
+   {
+    "name": "loan_amount_per_ha_area_basis",
+    "passed": true,
+    "blocking": false,
+    "detail": "Geodesic area of the supplied boundary (no recorded area for this boundary)",
+    "error_code": null,
+    "data": {
+     "model_area_basis": "geodesic_boundary_area",
+     "model_area_ha": 1.059389,
+     "geodesic_area_ha": 1.059389,
+     "recorded_area_ha": null,
+     "geodesic_vs_recorded_pct": null
+    }
+   }
+  ],
+  "missing_features": [
+   "irrigation_available",
+   "irrigation_reliability",
+   "irrigated_area_fraction",
+   "water_availability_index",
+   "distance_to_market_km",
+   "distance_to_paved_road_km",
+   "road_access_index",
+   "market_access_index",
+   "ndvi_mean_5s",
+   "ndvi_min_5s",
+   "ndvi_max_5s",
+   "ndvi_seasonal_std_5s",
+   "ndvi_intra_season_std_mean",
+   "ndvi_trend_slope",
+   "vigour_mean_5s",
+   "vigour_min_5s",
+   "vigour_std_5s",
+   "vigour_trend_slope",
+   "poor_vigour_seasons",
+   "cropped_seasons",
+   "fallow_seasons",
+   "crop_diversity_count",
+   "rainfall_dev_mean_pct",
+   "rainfall_dev_std_pct",
+   "rainfall_dev_min_pct",
+   "tmax_mean_c",
+   "tmax_anomaly_std_c",
+   "heat_stress_days_mean",
+   "drought_index_mean",
+   "drought_index_max",
+   "drought_exposure_seasons",
+   "severe_drought_seasons",
+   "soil_type",
+   "irrigation_type",
+   "road_type",
+   "primary_crop"
+  ],
+  "features": null
+ },
+ "risk_prediction": null,
+ "explainability": null,
+ "data_provenance": {
+  "indicator_groups": {
+   "crop_vegetation_health": {
+    "indicator_group": "vegetation",
+    "status": "unavailable",
+    "source": null,
+    "source_type": null,
+    "is_synthetic": null,
+    "method": null,
+    "observation_period": null,
+    "coverage_sufficient": null,
+    "coverage": null,
+    "missing_values": [
+     "vigour_mean_5s",
+     "vigour_min_5s",
+     "vigour_std_5s",
+     "vigour_trend_slope",
+     "poor_vigour_seasons",
+     "cropped_seasons",
+     "fallow_seasons",
+     "crop_diversity_count",
+     "primary_crop"
+    ],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [
+     "No NDVI or crop-history source available for this parcel; supply ndvi_seasons and crop_seasons or configure an NDVI raster catalog"
+    ],
+    "notes": [],
+    "limitations": [
+     "No data source was available for this indicator group",
+     "Crop reference peak NDVI values used for vigour are Phase 2 modelling assumptions"
+    ]
+   },
+   "seasonal_ndvi": {
+    "indicator_group": "vegetation",
+    "status": "unavailable",
+    "source": null,
+    "source_type": null,
+    "is_synthetic": null,
+    "method": null,
+    "observation_period": null,
+    "coverage_sufficient": null,
+    "coverage": null,
+    "missing_values": [
+     "ndvi_mean_5s",
+     "ndvi_min_5s",
+     "ndvi_max_5s",
+     "ndvi_seasonal_std_5s",
+     "ndvi_intra_season_std_mean",
+     "ndvi_trend_slope"
+    ],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [
+     "No NDVI or crop-history source available for this parcel; supply ndvi_seasons and crop_seasons or configure an NDVI raster catalog"
+    ],
+    "notes": [],
+    "limitations": [
+     "No data source was available for this indicator group",
+     "Zonal NDVI uses pixel centres; mixed edge pixels are not area-weighted"
+    ]
+   },
+   "irrigation": {
+    "indicator_group": "irrigation",
+    "status": "unavailable",
+    "source": null,
+    "source_type": null,
+    "is_synthetic": null,
+    "method": null,
+    "observation_period": null,
+    "coverage_sufficient": null,
+    "coverage": null,
+    "missing_values": [
+     "irrigation_available",
+     "irrigation_type",
+     "irrigation_reliability",
+     "irrigated_area_fraction",
+     "water_availability_index"
+    ],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [
+     "No irrigation record available for this parcel; supply irrigation"
+    ],
+    "notes": [],
+    "limitations": [
+     "No data source was available for this indicator group",
+     "Irrigation drought-erosion factors in the water availability index are Phase 2 assumptions"
+    ]
+   },
+   "rainfall_drought": {
+    "indicator_group": "weather_drought",
+    "status": "unavailable",
+    "source": null,
+    "source_type": null,
+    "is_synthetic": null,
+    "method": null,
+    "observation_period": null,
+    "coverage_sufficient": null,
+    "coverage": null,
+    "missing_values": [
+     "rainfall_dev_mean_pct",
+     "rainfall_dev_std_pct",
+     "rainfall_dev_min_pct",
+     "drought_index_mean",
+     "drought_index_max",
+     "drought_exposure_seasons",
+     "severe_drought_seasons"
+    ],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [
+     "No weather source available for this parcel; supply weather_seasons"
+    ],
+    "notes": [],
+    "limitations": [
+     "No data source was available for this indicator group",
+     "The drought index is a district-level (regional) indicator, identical for parcels in the same district and season"
+    ]
+   },
+   "temperature_heat_stress": {
+    "indicator_group": "weather_drought",
+    "status": "unavailable",
+    "source": null,
+    "source_type": null,
+    "is_synthetic": null,
+    "method": null,
+    "observation_period": null,
+    "coverage_sufficient": null,
+    "coverage": null,
+    "missing_values": [
+     "tmax_mean_c",
+     "tmax_anomaly_std_c",
+     "heat_stress_days_mean"
+    ],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [
+     "No weather source available for this parcel; supply weather_seasons"
+    ],
+    "notes": [],
+    "limitations": [
+     "No data source was available for this indicator group",
+     "Heat-stress thresholds are 35 C (Kharif) and 32 C (Rabi), as in Phase 2"
+    ]
+   },
+   "market_road_access": {
+    "indicator_group": "market_access",
+    "status": "unavailable",
+    "source": null,
+    "source_type": null,
+    "is_synthetic": null,
+    "method": null,
+    "observation_period": null,
+    "coverage_sufficient": null,
+    "coverage": null,
+    "missing_values": [
+     "distance_to_market_km",
+     "distance_to_paved_road_km",
+     "road_type",
+     "road_access_index",
+     "market_access_index"
+    ],
+    "imputed": false,
+    "imputed_items": [],
+    "imputation_method": null,
+    "warnings": [
+     "No market-access source available for this parcel; supply market values or configure market/road GeoJSON layers"
+    ],
+    "notes": [],
+    "limitations": [
+     "No data source was available for this indicator group",
+     "The model was trained on road-network market distance"
+    ]
+   }
+  },
+  "parcel_geometry": {
+   "source_id": "request_payload",
+   "source_type": "user_supplied",
+   "is_synthetic": null,
+   "method": "calculated_from_supplied",
+   "observation_period": [],
+   "coverage_sufficient": true,
+   "coverage": {
+    "area_ha": 1.059389,
+    "area_method": "geodesic area on the WGS84 ellipsoid (pyproj.Geod)"
+   },
+   "imputed": false,
+   "imputed_items": [],
+   "imputation_method": null,
+   "notes": [
+    "Values supplied in the request; SARJAN has not verified their origin."
+   ]
+  },
+  "soil_type": null,
+  "summary": {
+   "overall_status": "partial",
+   "group_status": {
+    "vegetation": "unavailable",
+    "weather_drought": "unavailable",
+    "irrigation": "unavailable",
+    "market_access": "unavailable"
+   },
+   "uses_synthetic_data": false,
+   "uses_real_declared_data": false,
+   "uses_unverified_supplied_data": true,
+   "imputed_values": [],
+   "insufficient_coverage": [],
+   "messages": [
+    "vegetation: No NDVI or crop-history source available for this parcel; supply ndvi_seasons and crop_seasons or configure an NDVI raster catalog",
+    "weather_drought: No weather source available for this parcel; supply weather_seasons",
+    "irrigation: No irrigation record available for this parcel; supply irrigation",
+    "market_access: No market-access source available for this parcel; supply market values or configure market/road GeoJSON layers"
+   ]
+  },
+  "sources": [
+   {
+    "source_id": "request_payload",
+    "source_type": "user_supplied",
+    "is_synthetic": null
+   }
+  ]
+ },
+ "disclaimers": {
+  "decision_support": "Decision-support information for agricultural credit officers. This is NOT an automated lending decision: it does not approve or reject any loan. Final decisions require officer review under the lender's policy.",
+  "not_an_automated_lending_decision": "This assessment does not approve, reject or price any loan and must not be used as the sole basis for a credit decision.",
+  "synthetic_data": "The risk model was trained on synthetic Phase 2 data with proxy outcome labels. Synthetic indicator values are simulated and are not verified real-world agricultural evidence (not satellite, weather, irrigation, market or road observations).",
+  "this_assessment": "This assessment uses caller-supplied data whose origin SARJAN has not verified.",
+  "model_performance": "District-held-out test ROC-AUC 0.703 (target 0.75 not met); scores are indicative only."
+ },
+ "limitations": [
+  "No real Sentinel-2, weather-station, irrigation-registry, market or road-network data is integrated; indicators come from synthetic Phase 2 records, caller-supplied values or locally configured files.",
+  "Straight-line market distances from local map layers are not accepted as the road-distance model feature.",
+  "Assessment results are stored in process memory only: lost on restart and not shared between workers.",
+  "Model performance is limited (district-held-out test ROC-AUC below the 0.75 target); see model info."
+ ],
+ "storage": {
+  "backend": "in_memory",
+  "name": "assessment_results",
+  "durable": false,
+  "shared_across_workers": false,
+  "max_items": 1000,
+  "stored": true,
+  "note": "In-memory storage: results are lost on restart and are not shared between workers",
+  "retrieval": "calculated"
+ },
+ "processing_ms": 2.3
+}

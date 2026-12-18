@@ -1,0 +1,138 @@
+{
+  "dataset_name": "pilot",
+  "generated_at_utc": "2026-12-17T07:09:19Z",
+  "synthetic": true,
+  "config": {
+    "n_parcels": 5000,
+    "seed": 42,
+    "target_prevalence": 0.18,
+    "history_start_year": 2021,
+    "n_history_seasons": 5,
+    "ndvi_obs_per_season": 10,
+    "min_valid_ndvi_obs": 3,
+    "rainfall_gap_rate": 0.01,
+    "parcels_per_village": 40,
+    "formats": [
+      "csv",
+      "parquet"
+    ],
+    "dataset_name": "pilot"
+  },
+  "regenerate_command": "python -m app.datasets.synthetic --n-parcels 5000 --seed 42 --target-prevalence 0.18 --name pilot",
+  "content_hashes": {
+    "parcels": "baa67e92f3ed8abac96e1860091f7050da5094ef91c0b444e85dee1fe650434a",
+    "crop_history": "a55b8692244828930107073876c31ba03f40c80225d19f1f0bef75f2654df0a2",
+    "seasonal_ndvi": "dbc4276ca1f13ac90a615c7f97a96dc1b764358d14cc226d21ad18a20323fac0",
+    "irrigation": "ca3faeab8fefb0995c6b1b1194d152f07610451034d226622883f17eb5ed0cff",
+    "weather_seasonal": "afebfe2cb6f799f72ee00b50f98f812da54af20607c6821cadf41feb82b3b47f",
+    "market_access": "fe02db020af6294aed5e179711c1ce1fd7aa89bdb4830602920721ffe595cf48",
+    "credit_outcomes": "9a03045b34751219c1bf0a7bd30a37a5873f1fb4b8dd036e59543c53b78ec19b",
+    "agri_indicators": "49b85cff129e27df43b4390c64b63001a90539cf674fe4a1a2527eb45c156739",
+    "weather_drought_indicators": "f1658212e02508b56226be5c6e65ae3f7a7de8309992d385716fe381aa345926",
+    "model_features": "b82a00c6023c0d433fa06de8916889f205334f31fbc8f8f170e8e3930e43afc6"
+  },
+  "files": {
+    "raw/parcels.parquet": {
+      "rows": 5000,
+      "columns": 15,
+      "sha256": "10a5fbfc68496737d38e68a0d2e205282bbb3b97b5f87adf2a6e24cb66cb5356"
+    },
+    "raw/parcels.csv": {
+      "rows": 5000,
+      "columns": 15,
+      "sha256": "9e871788b6ddbf0ab2591ec34c0148d460ece05861d29fc5c09362163a6d3e4b"
+    },
+    "raw/crop_history.parquet": {
+      "rows": 25000,
+      "columns": 13,
+      "sha256": "2f4d5d440d6b37c3b4ae0f3e46f4a36cf105d20b3a8ea529d44865507fbe27b9"
+    },
+    "raw/crop_history.csv": {
+      "rows": 25000,
+      "columns": 13,
+      "sha256": "5113e0a65da76560554b5e3ed4a7b13b5cce7d92e3224c282bde1748d6f1540d"
+    },
+    "raw/seasonal_ndvi.parquet": {
+      "rows": 25000,
+      "columns": 13,
+      "sha256": "3f722298086e2717f4a1638a1a864bccf6a3f12528743dd898d8380f868c3060"
+    },
+    "raw/seasonal_ndvi.csv": {
+      "rows": 25000,
+      "columns": 13,
+      "sha256": "e5e1bd4cb0be2417659591590c97f5a5c7ba87df3e08e79be124e19f2a281cde"
+    },
+    "raw/irrigation.parquet": {
+      "rows": 5000,
+      "columns": 6,
+      "sha256": "806f7010ed23c53a0d6ec62102f65f4c8500627a24699b1331f826d1bc475192"
+    },
+    "raw/irrigation.csv": {
+      "rows": 5000,
+      "columns": 6,
+      "sha256": "2992a10157e424e6cb51ad3bee44f39d65c162b7d2cefaf910dbe82c8698dcfa"
+    },
+    "raw/weather_seasonal.parquet": {
+      "rows": 25000,
+      "columns": 15,
+      "sha256": "02a838e063dc171f384b595d3bff0d23adf2a505fd1cf750345cd703c79403ef"
+    },
+    "raw/weather_seasonal.csv": {
+      "rows": 25000,
+      "columns": 15,
+      "sha256": "b6ff960217a75db9cae672364a49003b242e631043e6236bfe72266a24e4fca6"
+    },
+    "raw/market_access.parquet": {
+      "rows": 5000,
+      "columns": 7,
+      "sha256": "5e6580b4dec0a27dc5e3dca7bf98a1901597b957be262db4d9624a9f4bc4a108"
+    },
+    "raw/market_access.csv": {
+      "rows": 5000,
+      "columns": 7,
+      "sha256": "b58f0ce0165b268746364761d0a7dd81802d2059a908ec700fce69d292cb7ced"
+    },
+    "raw/credit_outcomes.parquet": {
+      "rows": 5000,
+      "columns": 14,
+      "sha256": "f1ec0165c8eab334fd7c4a263443298c92e1b8f606e51a64846bb3cbeacc488b"
+    },
+    "raw/credit_outcomes.csv": {
+      "rows": 5000,
+      "columns": 14,
+      "sha256": "7adf22e1b41723f30185f5d25c113749712605dc4ab4c1249cf09bfa2bf0936b"
+    },
+    "interim/agri_indicators.parquet": {
+      "rows": 5000,
+      "columns": 17,
+      "sha256": "c6ee32dc8bb965cd679938f70af665951cbaab11f7821da33f2a036d962316a7"
+    },
+    "interim/agri_indicators.csv": {
+      "rows": 5000,
+      "columns": 17,
+      "sha256": "eb45cbd00130aa81e972c3ef25f3ffa95f3aa6a97cc23933cca7f6976fd1b55f"
+    },
+    "interim/weather_drought_indicators.parquet": {
+      "rows": 5000,
+      "columns": 13,
+      "sha256": "720d852d06965edf138aa5c08066a4082872748427adcd496830f2aefb9cef2e"
+    },
+    "interim/weather_drought_indicators.csv": {
+      "rows": 5000,
+      "columns": 13,
+      "sha256": "0d101967dcd7ca655cda2fc776f4fa4f79ae0c17f0ffa5bcc3e38d765752b777"
+    },
+    "processed/model_features.parquet": {
+      "rows": 5000,
+      "columns": 66,
+      "sha256": "f101f302ae2e245cdbc321c643ce5fc08352bdec560ece1d3212d29614a80d96"
+    },
+    "processed/model_features.csv": {
+      "rows": 5000,
+      "columns": 66,
+      "sha256": "36accaff55a5246a25dc11c6aed86e3bbde2e5813e40cca665fcf165246852d4"
+    }
+  },
+  "checks_passed": 54,
+  "checks_total": 54
+}

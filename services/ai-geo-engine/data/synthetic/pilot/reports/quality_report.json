@@ -1,0 +1,837 @@
+{
+  "generated_at_utc": "2026-12-17T07:09:19Z",
+  "dataset_name": "pilot",
+  "config": {
+    "n_parcels": 5000,
+    "seed": 42,
+    "target_prevalence": 0.18,
+    "history_start_year": 2021,
+    "n_history_seasons": 5,
+    "ndvi_obs_per_season": 10,
+    "min_valid_ndvi_obs": 3,
+    "rainfall_gap_rate": 0.01,
+    "parcels_per_village": 40,
+    "formats": [
+      "csv",
+      "parquet"
+    ],
+    "dataset_name": "pilot"
+  },
+  "synthetic_notice": "All records are synthetic. NDVI values are simulated satellite proxies, not Sentinel-2 observations. Credit outcomes are proxy labels and cannot establish real-world creditworthiness.",
+  "counts": {
+    "parcels": 5000,
+    "seasonal_records_per_table": 25000,
+    "seasonal_records_total": 75000,
+    "seasons_per_parcel": 5,
+    "states": 13,
+    "districts": 21,
+    "villages": 125,
+    "model_features": 64,
+    "table_rows": {
+      "parcels": 5000,
+      "crop_history": 25000,
+      "seasonal_ndvi": 25000,
+      "irrigation": 5000,
+      "weather_seasonal": 25000,
+      "market_access": 5000,
+      "credit_outcomes": 5000,
+      "agri_indicators": 5000,
+      "weather_drought_indicators": 5000,
+      "model_features": 5000
+    }
+  },
+  "seasons": [
+    {
+      "season_index": 1,
+      "season_id": "KHARIF_2021",
+      "season_type": "KHARIF",
+      "role": "history (exported)"
+    },
+    {
+      "season_index": 2,
+      "season_id": "RABI_2021_22",
+      "season_type": "RABI",
+      "role": "history (exported)"
+    },
+    {
+      "season_index": 3,
+      "season_id": "KHARIF_2022",
+      "season_type": "KHARIF",
+      "role": "history (exported)"
+    },
+    {
+      "season_index": 4,
+      "season_id": "RABI_2022_23",
+      "season_type": "RABI",
+      "role": "history (exported)"
+    },
+    {
+      "season_index": 5,
+      "season_id": "KHARIF_2023",
+      "season_type": "KHARIF",
+      "role": "history (exported)"
+    },
+    {
+      "season_index": 6,
+      "season_id": "RABI_2023_24",
+      "season_type": "RABI",
+      "role": "outcome (internal only)"
+    }
+  ],
+  "target": {
+    "definition": "1 = synthetic loan reached >= 90 days past due or was restructured within 12 months",
+    "prevalence": 0.1758,
+    "positives": 879,
+    "negatives": 4121,
+    "restructured_share_of_positives": 0.2878,
+    "prevalence_by_state": {
+      "Andhra Pradesh": {
+        "parcels": 491,
+        "prevalence": 0.2648
+      },
+      "Bihar": {
+        "parcels": 245,
+        "prevalence": 0.1592
+      },
+      "Gujarat": {
+        "parcels": 425,
+        "prevalence": 0.1506
+      },
+      "Haryana": {
+        "parcels": 477,
+        "prevalence": 0.109
+      },
+      "Karnataka": {
+        "parcels": 460,
+        "prevalence": 0.2391
+      },
+      "Madhya Pradesh": {
+        "parcels": 461,
+        "prevalence": 0.0933
+      },
+      "Maharashtra": {
+        "parcels": 495,
+        "prevalence": 0.1859
+      },
+      "Punjab": {
+        "parcels": 516,
+        "prevalence": 0.1337
+      },
+      "Rajasthan": {
+        "parcels": 227,
+        "prevalence": 0.2467
+      },
+      "Tamil Nadu": {
+        "parcels": 209,
+        "prevalence": 0.1148
+      },
+      "Telangana": {
+        "parcels": 253,
+        "prevalence": 0.336
+      },
+      "Uttar Pradesh": {
+        "parcels": 505,
+        "prevalence": 0.1584
+      },
+      "West Bengal": {
+        "parcels": 236,
+        "prevalence": 0.1483
+      }
+    },
+    "prevalence_by_irrigation_available": {
+      "0": 0.2838,
+      "1": 0.1179
+    },
+    "prevalence_by_drought_exposure_seasons": {
+      "0": {
+        "parcels": 1458,
+        "prevalence": 0.1324
+      },
+      "1": {
+        "parcels": 1657,
+        "prevalence": 0.1273
+      },
+      "2": {
+        "parcels": 935,
+        "prevalence": 0.2374
+      },
+      "3": {
+        "parcels": 950,
+        "prevalence": 0.2663
+      }
+    }
+  },
+  "learnability": {
+    "observable_signal_auc_ceiling": 0.7665,
+    "generator_probability_auc": 0.7909,
+    "max_univariate_auc": 0.7047,
+    "top_univariate_auc": {
+      "vigour_mean_5s": 0.7047,
+      "vigour_min_5s": 0.6937,
+      "ndvi_mean_5s": 0.6831,
+      "ndvi_intra_season_std_mean": 0.6817,
+      "water_availability_index": 0.6682,
+      "ndvi_max_5s": 0.6667,
+      "irrigated_area_fraction": 0.6406,
+      "irrigation_reliability": 0.6328,
+      "irrigation_available": 0.63,
+      "irrigation_type__none": 0.63
+    },
+    "interpretation": "observable_signal_auc_ceiling is the AUC of the generator's own observable risk score; a model trained on the exported features should not be expected to exceed it materially. Values well above it would indicate leakage or overfitting."
+  },
+  "missing_values": {
+    "raw_ndvi_seasons_missing": 14,
+    "raw_ndvi_missing_pct": 0.056,
+    "raw_rainfall_seasons_missing": 252,
+    "raw_rainfall_missing_pct": 1.008,
+    "fallow_seasons_structural_null_dates": 2083,
+    "interim_missing_cells": 0,
+    "processed_missing_cells": 0
+  },
+  "distributions": {
+    "crop_type_share": {
+      "RICE": 0.2321,
+      "COTTON": 0.1289,
+      "WHEAT": 0.1174,
+      "CHICKPEA": 0.0905,
+      "FALLOW": 0.0833,
+      "MAIZE": 0.0684,
+      "SOYBEAN": 0.0644,
+      "GROUNDNUT": 0.0564,
+      "MUSTARD": 0.0553,
+      "PEARL_MILLET": 0.0396,
+      "SORGHUM": 0.0322,
+      "PIGEON_PEA": 0.0314
+    },
+    "irrigation_type_share": {
+      "NONE": 0.3488,
+      "TUBEWELL": 0.3296,
+      "CANAL": 0.2146,
+      "OPEN_WELL": 0.059,
+      "DRIP_SPRINKLER": 0.0302,
+      "TANK": 0.0178
+    },
+    "drought_class_share": {
+      "NONE": 0.6077,
+      "MILD": 0.1372,
+      "MODERATE": 0.1237,
+      "SEVERE": 0.0988,
+      "EXTREME": 0.0326
+    },
+    "vigour_class_share": {
+      "GOOD": 0.4335,
+      "EXCELLENT": 0.315,
+      "FAIR": 0.1463,
+      "NOT_APPLICABLE": 0.0833,
+      "POOR": 0.0214,
+      "UNOBSERVED": 0.0006
+    },
+    "road_type_share": {
+      "PAVED_ALL_WEATHER": 0.592,
+      "GRAVEL": 0.2394,
+      "KUCHCHA": 0.1686
+    },
+    "parcels_by_state": {
+      "Punjab": 516,
+      "Uttar Pradesh": 505,
+      "Maharashtra": 495,
+      "Andhra Pradesh": 491,
+      "Haryana": 477,
+      "Madhya Pradesh": 461,
+      "Karnataka": 460,
+      "Gujarat": 425,
+      "Telangana": 253,
+      "Bihar": 245,
+      "West Bengal": 236,
+      "Rajasthan": 227,
+      "Tamil Nadu": 209
+    }
+  },
+  "numeric_summary": {
+    "parcels": {
+      "latitude": {
+        "mean": 22.9613,
+        "std": 5.8616,
+        "min": 10.5859,
+        "median": 23.1186,
+        "max": 31.2129
+      },
+      "longitude": {
+        "mean": 77.6226,
+        "std": 4.0323,
+        "min": 70.4521,
+        "median": 77.4513,
+        "max": 88.0359
+      },
+      "farm_area_ha": {
+        "mean": 2.3445,
+        "std": 2.513,
+        "min": 0.2,
+        "median": 1.573,
+        "max": 25.0
+      }
+    },
+    "seasonal_ndvi": {
+      "ndvi_mean": {
+        "mean": 0.4076,
+        "std": 0.0982,
+        "min": 0.0825,
+        "median": 0.4193,
+        "max": 0.8172
+      },
+      "ndvi_min": {
+        "mean": 0.1895,
+        "std": 0.0519,
+        "min": 0.0312,
+        "median": 0.1862,
+        "max": 0.7487
+      },
+      "ndvi_max": {
+        "mean": 0.6446,
+        "std": 0.1653,
+        "min": 0.1,
+        "median": 0.6697,
+        "max": 0.95
+      },
+      "ndvi_std": {
+        "mean": 0.1613,
+        "std": 0.0554,
+        "min": 0.0043,
+        "median": 0.1668,
+        "max": 0.3697
+      },
+      "ndvi_obs_valid": {
+        "mean": 8.1874,
+        "std": 1.4833,
+        "min": 1.0,
+        "median": 8.0,
+        "max": 10.0
+      }
+    },
+    "weather_seasonal": {
+      "rainfall_mm": {
+        "mean": 458.2498,
+        "std": 404.344,
+        "min": 6.0,
+        "median": 386.05,
+        "max": 2237.4
+      },
+      "rainfall_deviation_pct": {
+        "mean": -2.1919,
+        "std": 44.5044,
+        "min": -75.51,
+        "median": -7.47,
+        "max": 194.55
+      },
+      "tmax_mean_c": {
+        "mean": 31.5658,
+        "std": 3.9722,
+        "min": 21.86,
+        "median": 32.59,
+        "max": 39.03
+      },
+      "tmin_mean_c": {
+        "mean": 20.966,
+        "std": 5.6734,
+        "min": 8.2,
+        "median": 23.47,
+        "max": 30.96
+      },
+      "heat_stress_days": {
+        "mean": 17.77,
+        "std": 14.6487,
+        "min": 0.0,
+        "median": 16.0,
+        "max": 74.0
+      },
+      "drought_index": {
+        "mean": 0.5553,
+        "std": 0.6374,
+        "min": 0.0,
+        "median": 0.297,
+        "max": 2.1387
+      }
+    },
+    "irrigation": {
+      "irrigation_reliability": {
+        "mean": 0.4616,
+        "std": 0.3661,
+        "min": 0.0,
+        "median": 0.5808,
+        "max": 0.998
+      },
+      "irrigated_area_fraction": {
+        "mean": 0.521,
+        "std": 0.3965,
+        "min": 0.0,
+        "median": 0.7056,
+        "max": 0.9998
+      },
+      "water_availability_index": {
+        "mean": 0.7467,
+        "std": 0.1282,
+        "min": 0.4222,
+        "median": 0.767,
+        "max": 0.9889
+      }
+    },
+    "market_access": {
+      "distance_to_market_km": {
+        "mean": 12.5073,
+        "std": 8.3534,
+        "min": 0.72,
+        "median": 10.31,
+        "max": 80.0
+      },
+      "distance_to_paved_road_km": {
+        "mean": 1.0704,
+        "std": 2.1101,
+        "min": 0.0,
+        "median": 0.27,
+        "max": 25.0
+      },
+      "road_access_index": {
+        "mean": 0.7502,
+        "std": 0.2939,
+        "min": 0.0154,
+        "median": 0.9568,
+        "max": 1.0
+      },
+      "market_access_index": {
+        "mean": 0.7087,
+        "std": 0.1564,
+        "min": 0.1136,
+        "median": 0.7352,
+        "max": 0.9843
+      }
+    },
+    "credit_outcomes": {
+      "loan_amount_inr": {
+        "mean": 93809.34,
+        "std": 115894.5408,
+        "min": 3700.0,
+        "median": 57400.0,
+        "max": 1444900.0
+      },
+      "loan_to_sof_ratio": {
+        "mean": 0.876,
+        "std": 0.2264,
+        "min": 0.355,
+        "median": 0.849,
+        "max": 1.8
+      },
+      "max_days_past_due": {
+        "mean": 45.1628,
+        "std": 80.4738,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 364.0
+      }
+    },
+    "agri_indicators": {
+      "ndvi_mean_5s": {
+        "mean": 0.4076,
+        "std": 0.0572,
+        "min": 0.2239,
+        "median": 0.406,
+        "max": 0.5911
+      },
+      "ndvi_seasonal_std_5s": {
+        "mean": 0.0703,
+        "std": 0.0379,
+        "min": 0.0039,
+        "median": 0.06,
+        "max": 0.201
+      },
+      "ndvi_trend_slope": {
+        "mean": 0.0036,
+        "std": 0.0213,
+        "min": -0.0896,
+        "median": 0.0033,
+        "max": 0.0919
+      },
+      "vigour_mean_5s": {
+        "mean": 0.949,
+        "std": 0.087,
+        "min": 0.6481,
+        "median": 0.9505,
+        "max": 1.1977
+      },
+      "vigour_trend_slope": {
+        "mean": 0.0047,
+        "std": 0.0297,
+        "min": -0.1475,
+        "median": 0.0046,
+        "max": 0.1446
+      },
+      "crop_diversity_count": {
+        "mean": 2.2838,
+        "std": 0.6601,
+        "min": 1.0,
+        "median": 2.0,
+        "max": 5.0
+      }
+    },
+    "weather_drought_indicators": {
+      "rainfall_dev_std_pct": {
+        "mean": 34.1568,
+        "std": 13.372,
+        "min": 10.357,
+        "median": 30.2324,
+        "max": 77.5304
+      },
+      "drought_index_mean": {
+        "mean": 0.5553,
+        "std": 0.2919,
+        "min": 0.1717,
+        "median": 0.5405,
+        "max": 1.0881
+      },
+      "drought_exposure_seasons": {
+        "mean": 1.2754,
+        "std": 1.0784,
+        "min": 0.0,
+        "median": 1.0,
+        "max": 3.0
+      },
+      "tmax_anomaly_std_c": {
+        "mean": 0.6662,
+        "std": 0.2609,
+        "min": 0.0821,
+        "median": 0.6256,
+        "max": 1.5605
+      }
+    }
+  },
+  "checks": {
+    "total": 54,
+    "passed": 54,
+    "failed": 0,
+    "results": [
+      {
+        "name": "parcel_count_matches_config",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 parcels (config 5000)"
+      },
+      {
+        "name": "unique_parcel_ids",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 unique of 5000"
+      },
+      {
+        "name": "one_row_per_parcel[irrigation]",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 rows, unique=True"
+      },
+      {
+        "name": "one_row_per_parcel[market_access]",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 rows, unique=True"
+      },
+      {
+        "name": "one_row_per_parcel[credit_outcomes]",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 rows, unique=True"
+      },
+      {
+        "name": "one_row_per_parcel[agri_indicators]",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 rows, unique=True"
+      },
+      {
+        "name": "one_row_per_parcel[weather_drought_indicators]",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 rows, unique=True"
+      },
+      {
+        "name": "one_row_per_parcel[model_features]",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "5000 rows, unique=True"
+      },
+      {
+        "name": "unique_loan_ids",
+        "category": "uniqueness",
+        "passed": true,
+        "detail": "one synthetic loan per parcel"
+      },
+      {
+        "name": "no_duplicate_parcel_rows",
+        "category": "duplicates",
+        "passed": true,
+        "detail": "0 duplicate attribute rows"
+      },
+      {
+        "name": "no_duplicate_coordinates",
+        "category": "duplicates",
+        "passed": true,
+        "detail": "0 duplicate centroids"
+      },
+      {
+        "name": "no_duplicate_season_records[crop_history]",
+        "category": "duplicates",
+        "passed": true,
+        "detail": "25000 parcel-season rows"
+      },
+      {
+        "name": "no_duplicate_season_records[seasonal_ndvi]",
+        "category": "duplicates",
+        "passed": true,
+        "detail": "25000 parcel-season rows"
+      },
+      {
+        "name": "no_duplicate_season_records[weather_seasonal]",
+        "category": "duplicates",
+        "passed": true,
+        "detail": "25000 parcel-season rows"
+      },
+      {
+        "name": "no_duplicate_feature_rows",
+        "category": "duplicates",
+        "passed": true,
+        "detail": "0 duplicate model rows"
+      },
+      {
+        "name": "coordinates_within_india_bbox",
+        "category": "geography",
+        "passed": true,
+        "detail": "lat [10.5859, 31.2129], lon [70.4521, 88.0359]"
+      },
+      {
+        "name": "coordinates_within_assigned_district",
+        "category": "geography",
+        "passed": true,
+        "detail": "max offset 0.390 deg from district centroid"
+      },
+      {
+        "name": "boundary_polygons_valid",
+        "category": "geography",
+        "passed": true,
+        "detail": "max area error 0.036%, max centroid offset 1.46e-14 deg"
+      },
+      {
+        "name": "ndvi_values_in_valid_range",
+        "category": "ndvi",
+        "passed": true,
+        "detail": "seasonal mean NDVI [0.083, 0.817], max NDVI 0.950"
+      },
+      {
+        "name": "ndvi_min_le_mean_le_max",
+        "category": "ndvi",
+        "passed": true,
+        "detail": "ordering holds for every observed season"
+      },
+      {
+        "name": "ndvi_missing_only_when_insufficient_obs",
+        "category": "ndvi",
+        "passed": true,
+        "detail": "14 seasons below 3 clear acquisitions"
+      },
+      {
+        "name": "ndvi_tagged_as_synthetic_proxy",
+        "category": "ndvi",
+        "passed": true,
+        "detail": "source column == SYNTHETIC_SATELLITE_PROXY"
+      },
+      {
+        "name": "fallow_ndvi_below_cropped_ndvi",
+        "category": "ndvi",
+        "passed": true,
+        "detail": "fallow mean 0.180 vs cropped mean 0.428"
+      },
+      {
+        "name": "rainfall_valid_and_consistent",
+        "category": "weather",
+        "passed": true,
+        "detail": "rainfall [6.0, 2237.4] mm"
+      },
+      {
+        "name": "temperature_valid",
+        "category": "weather",
+        "passed": true,
+        "detail": "tmax [21.9, 39.0] C, tmin [8.2, 31.0] C"
+      },
+      {
+        "name": "drought_fields_consistent",
+        "category": "weather",
+        "passed": true,
+        "detail": "class <-> level <-> index thresholds agree"
+      },
+      {
+        "name": "water_availability_in_unit_interval",
+        "category": "weather",
+        "passed": true,
+        "detail": "seasonal water availability within [0, 1]"
+      },
+      {
+        "name": "irrigation_fields_valid",
+        "category": "irrigation",
+        "passed": true,
+        "detail": "65.1% irrigated; types ['CANAL', 'DRIP_SPRINKLER', 'NONE', 'OPEN_WELL', 'TANK', 'TUBEWELL']"
+      },
+      {
+        "name": "five_season_completeness[crop_history]",
+        "category": "completeness",
+        "passed": true,
+        "detail": "25000 rows = 5000 x 5"
+      },
+      {
+        "name": "five_season_completeness[seasonal_ndvi]",
+        "category": "completeness",
+        "passed": true,
+        "detail": "25000 rows = 5000 x 5"
+      },
+      {
+        "name": "five_season_completeness[weather_seasonal]",
+        "category": "completeness",
+        "passed": true,
+        "detail": "25000 rows = 5000 x 5"
+      },
+      {
+        "name": "raw_missing_only_in_documented_columns",
+        "category": "missing",
+        "passed": true,
+        "detail": "undocumented nulls: none"
+      },
+      {
+        "name": "structural_nulls_match_fallow_and_cloud_gaps",
+        "category": "missing",
+        "passed": true,
+        "detail": "2083 fallow seasons; vigour null 2097"
+      },
+      {
+        "name": "raw_missing_rates_within_limits",
+        "category": "missing",
+        "passed": true,
+        "detail": "NDVI 0.06% (limit 5%), rainfall 1.01%"
+      },
+      {
+        "name": "no_missing_values[interim]",
+        "category": "missing",
+        "passed": true,
+        "detail": "{'agri_indicators': 0, 'weather_drought_indicators': 0}"
+      },
+      {
+        "name": "no_missing_values[processed]",
+        "category": "missing",
+        "passed": true,
+        "detail": "{'model_features': 0}"
+      },
+      {
+        "name": "no_infinite_numeric_values",
+        "category": "missing",
+        "passed": true,
+        "detail": "0 infinite values"
+      },
+      {
+        "name": "imputation_counts_match_raw_gaps",
+        "category": "missing",
+        "passed": true,
+        "detail": "14 NDVI and 252 rainfall season values imputed"
+      },
+      {
+        "name": "agricultural_ranges_realistic",
+        "category": "agronomy",
+        "passed": true,
+        "detail": "area [0.2, 25.0] ha; durations within crop ranges; sowing months valid; rainfed Rabi parcels grow only rainfed-capable crops"
+      },
+      {
+        "name": "crop_seasons_do_not_overlap",
+        "category": "agronomy",
+        "passed": true,
+        "detail": "0 seasons sown before the previous crop was harvested"
+      },
+      {
+        "name": "market_access_ranges_valid",
+        "category": "agronomy",
+        "passed": true,
+        "detail": "market distance [0.72, 80.0] km"
+      },
+      {
+        "name": "loan_fields_valid",
+        "category": "agronomy",
+        "passed": true,
+        "detail": "ratio within [0.3, 1.8]; positive amounts"
+      },
+      {
+        "name": "seasonal_and_aggregate_indicators_consistent",
+        "category": "consistency",
+        "passed": true,
+        "detail": "5-season NDVI/vigour/drought/fallow/water aggregates recomputed from seasonal rows"
+      },
+      {
+        "name": "target_is_binary",
+        "category": "target",
+        "passed": true,
+        "detail": "values [0, 1]"
+      },
+      {
+        "name": "target_prevalence_near_config",
+        "category": "target",
+        "passed": true,
+        "detail": "prevalence 0.1758 (config 0.18, tolerance +/-0.020)"
+      },
+      {
+        "name": "target_matches_label_definition",
+        "category": "target",
+        "passed": true,
+        "detail": "target == (max DPD >= 90) OR restructured"
+      },
+      {
+        "name": "no_outcome_columns_in_features",
+        "category": "leakage",
+        "passed": true,
+        "detail": "64 features; excluded ['max_days_past_due', 'restructured_flag', 'target_high_risk', 'sanction_season_id']"
+      },
+      {
+        "name": "features_documented_as_trainable",
+        "category": "leakage",
+        "passed": true,
+        "detail": "undocumented/non-trainable: none"
+      },
+      {
+        "name": "no_feature_highly_correlated_with_target",
+        "category": "leakage",
+        "passed": true,
+        "detail": "max |corr| 0.281 (vigour_mean_5s); limit 0.628"
+      },
+      {
+        "name": "no_single_feature_separates_target",
+        "category": "leakage",
+        "passed": true,
+        "detail": "max univariate AUC 0.705 (vigour_mean_5s); limit 0.819"
+      },
+      {
+        "name": "no_protected_or_personal_attributes",
+        "category": "fairness",
+        "passed": true,
+        "detail": "matches: none (no personal, demographic or borrower identity fields)"
+      },
+      {
+        "name": "location_identifiers_excluded_from_features",
+        "category": "fairness",
+        "passed": true,
+        "detail": "geo identifiers in features: []"
+      },
+      {
+        "name": "reproducible_with_same_seed",
+        "category": "reproducibility",
+        "passed": true,
+        "detail": "all tables identical for seed 42"
+      },
+      {
+        "name": "different_seed_changes_data",
+        "category": "reproducibility",
+        "passed": true,
+        "detail": "seed 43 produces different data"
+      }
+    ]
+  }
+}

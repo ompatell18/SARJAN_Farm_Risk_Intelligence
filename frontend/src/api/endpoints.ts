@@ -1,0 +1,29 @@
+import type { ApiClient } from './client';
+import type {
+  AssessmentFilters, AssessmentResponse, AssessmentSummary, AuditEventResponse, AuditFilters, CreateAssessmentRequest,
+  CurrentUser, DecisionFilters, DecisionResponse, ModelInfo, PageResponse, ParcelResponse, RecordDecisionRequest,
+  RegisterParcelRequest,
+} from './types';
+
+/** Every Core API endpoint the web app uses (docs/06-security/04_authorization_matrix.md). */
+export function endpoints(api: ApiClient) {
+  return {
+    me: () => api.get<CurrentUser>('/api/v1/me'),
+    registerParcel: (body: RegisterParcelRequest) => api.post<ParcelResponse>('/api/v1/parcels', body).then((r) => r.data),
+    getParcel: (parcelId: string) => api.get<ParcelResponse>(`/api/v1/parcels/${encodeURIComponent(parcelId)}`),
+    createAssessment: (body: CreateAssessmentRequest, idempotencyKey: string) =>
+      api.post<AssessmentResponse>('/api/v1/assessments', body, { headers: { 'Idempotency-Key': idempotencyKey } })
+        .then((r) => ({ assessment: r.data, created: r.status === 201 })),
+    getAssessment: (id: string) => api.get<AssessmentResponse>(`/api/v1/assessments/${encodeURIComponent(id)}`),
+    listAssessments: (f: AssessmentFilters = {}) =>
+      api.get<PageResponse<AssessmentSummary>>('/api/v1/assessments', { query: { ...f } }),
+    recordDecision: (assessmentId: string, body: RecordDecisionRequest) =>
+      api.post<DecisionResponse>(`/api/v1/assessments/${encodeURIComponent(assessmentId)}/decision`, body).then((r) => r.data),
+    listDecisions: (f: DecisionFilters = {}) => api.get<PageResponse<DecisionResponse>>('/api/v1/decisions', { query: { ...f } }),
+    listAuditEvents: (f: AuditFilters = {}) =>
+      api.get<PageResponse<AuditEventResponse>>('/api/v1/audit-events', { query: { ...f } }),
+    modelInfo: () => api.get<ModelInfo>('/api/v1/model-info'),
+  };
+}
+
+export type Endpoints = ReturnType<typeof endpoints>;

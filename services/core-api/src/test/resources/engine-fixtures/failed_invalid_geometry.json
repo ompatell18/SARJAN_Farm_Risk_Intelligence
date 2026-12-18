@@ -1,0 +1,41 @@
+{
+ "assessment_id": "f75f76aa632b464ea4f029e041ebf0fa",
+ "status": "failed",
+ "assessment_version": "5.0.0",
+ "assessed_at_utc": "2026-12-17T09:07:43+00:00",
+ "error": {
+  "code": "INVALID_GEOMETRY",
+  "message": "Parcel geometry is invalid",
+  "details": [
+   "Invalid polygon geometry: Self-intersection[75.7005 30.9505]"
+  ]
+ },
+ "issues": [
+  {
+   "code": "INVALID_GEOMETRY",
+   "severity": "blocking",
+   "check": "request",
+   "message": "Parcel geometry is invalid"
+  }
+ ],
+ "parcel": null,
+ "loan_terms": null,
+ "agricultural_indicators": null,
+ "model_input_validation": null,
+ "risk_prediction": null,
+ "explainability": null,
+ "data_provenance": null,
+ "disclaimers": {
+  "decision_support": "Decision-support information for agricultural credit officers. This is NOT an automated lending decision: it does not approve or reject any loan. Final decisions require officer review under the lender's policy.",
+  "not_an_automated_lending_decision": "This assessment does not approve, reject or price any loan and must not be used as the sole basis for a credit decision.",
+  "synthetic_data": "The risk model was trained on synthetic Phase 2 data with proxy outcome labels. Synthetic indicator values are simulated and are not verified real-world agricultural evidence (not satellite, weather, irrigation, market or road observations)."
+ },
+ "limitations": [
+  "No real Sentinel-2, weather-station, irrigation-registry, market or road-network data is integrated; indicators come from synthetic Phase 2 records, caller-supplied values or locally configured files.",
+  "Straight-line market distances from local map layers are not accepted as the road-distance model feature.",
+  "Assessment results are stored in process memory only: lost on restart and not shared between workers.",
+  "Model performance is limited (district-held-out test ROC-AUC below the 0.75 target); see model info."
+ ],
+ "storage": null,
+ "processing_ms": 1.0
+}

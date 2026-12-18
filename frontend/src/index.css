@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* SARJAN design tokens: deep agricultural green, warm neutrals, restrained status accents. */
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  --color-surface: #f6f7f4;
+  --color-panel: #ffffff;
+  --color-line: #e3e6df;
+  --color-line-strong: #cfd5ca;
+  --color-ink: #17211b;
+  --color-ink-soft: #46514a;
+  --color-ink-muted: #6b756e;
+
+  --color-brand-50: #eef7f0;
+  --color-brand-100: #d6ecdc;
+  --color-brand-200: #acd8b9;
+  --color-brand-500: #2f7d4a;
+  --color-brand-600: #22653a;
+  --color-brand-700: #1a522f;
+  --color-brand-800: #143f25;
+  --color-brand-900: #0e2e1b;
+
+  --color-risk-low: #1f7a46;
+  --color-risk-low-bg: #e5f4ea;
+  --color-risk-medium: #8a5a00;
+  --color-risk-medium-bg: #fbf0d9;
+  --color-risk-high: #a4262c;
+  --color-risk-high-bg: #fbe6e6;
+  --color-info: #1f5f8b;
+  --color-info-bg: #e6f0f7;
+}
+
+@layer base {
+  html { font-family: var(--font-sans); }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}

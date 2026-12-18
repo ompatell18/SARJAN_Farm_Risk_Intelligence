@@ -1,0 +1,23 @@
+# Test profile. Database URL/credentials and the engine URL are supplied by IntegrationTestBase
+# (Testcontainers + in-process stub); nothing here is a real credential.
+sarjan:
+  assessment-engine:
+    connect-timeout: 500ms
+    read-timeout: 1s
+  # Tests sign tokens with a local test key (support/TestJwts) or use a Keycloak container (KeycloakIT).
+  security:
+    issuer-uri: https://test-issuer.sarjan.invalid/realms/sarjan
+    audience: sarjan-backend
+    clock-skew: 30s
+    cors-allowed-origins: http://localhost:5173
+  # high limits: test classes share one token subject per role (UserRateLimitFilterTest / RateLimitIT test limits)
+  rate-limit:
+    enabled: true
+    requests-per-minute: 100000
+    writes-per-minute: 100000
+
+logging:
+  level:
+    org.testcontainers: WARN
+    tc: WARN
+    com.github.dockerjava: WARN

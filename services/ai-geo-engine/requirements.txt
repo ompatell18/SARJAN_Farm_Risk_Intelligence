@@ -1,0 +1,32 @@
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi==0.168.1
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# ── Data & ML ─────────────────────────────────────────────────────────────────
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+xgboost==3.4.1
+lightgbm==4.7.0
+shap==0.54.1
+joblib==1.6.0
+# Parquet I/O engine for pandas (Phase 2 synthetic dataset storage).
+pyarrow==26.0.1
+
+# ── Geospatial ────────────────────────────────────────────────────────────────
+rasterio==1.5.2
+# Phase 4: geometry validation/operations (Shapely) and CRS transforms + geodesic
+# area/distance (pyproj). GeoPandas is intentionally not added: the engine works
+# parcel-by-parcel and reads small GeoJSON layers with the standard json module.
+shapely==2.2.0
+pyproj==3.8.0
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest==8.3.4
+# Starlette 1.10 (via FastAPI 0.168) TestClient imports `httpx2` first and only
+# falls back to `httpx` with a StarletteDeprecationWarning, so `httpx2` is the
+# required test transport. `httpx` is kept as the standard client / fallback.
+httpx==0.28.1
+httpx2==2.18.1

@@ -1,0 +1,18 @@
+{
+ "error": "Validation error",
+ "detail": [
+  {
+   "type": "value_error",
+   "loc": [
+    "body",
+    "loan_terms",
+    "financed_season"
+   ],
+   "msg": "Value error, The Phase 3 model was trained to assess loans financing RABI_2023_24 after five observed history seasons; financed_season 'KHARIF_2024' is not supported",
+   "input": "KHARIF_2024",
+   "ctx": {
+    "error": "The Phase 3 model was trained to assess loans financing RABI_2023_24 after five observed history seasons; financed_season 'KHARIF_2024' is not supported"
+   }
+  }
+ ]
+}

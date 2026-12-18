@@ -1,0 +1,58 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+*.so
+*.dylib
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Model artefacts (tracked separately via DVC or model registry)
+models/
+*.pkl
+*.joblib
+*.h5
+*.onnx
+
+# Raster / satellite data
+*.tif
+*.tiff
+*.nc
+*.geojson
+data/raw/
+data/processed/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated synthetic datasets (fully reproducible via `python -m app.datasets.synthetic`;
+# reports/ and manifest.json stay trackable for review)
+data/synthetic/*/raw/
+data/synthetic/*/interim/
+data/synthetic/*/processed/

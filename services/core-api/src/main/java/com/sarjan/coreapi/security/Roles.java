@@ -1,0 +1,36 @@
+package com.sarjan.coreapi.security;
+
+import java.util.Set;
+
+/**
+ * SARJAN roles (Keycloak realm roles of the same names, mapped to Spring authorities {@code ROLE_<name>}) and
+ * the authorization rules used in {@code @PreAuthorize}. This class is the single source of truth for the
+ * endpoint authorization matrix (docs/06-security/04_authorization_matrix.md).
+ */
+public final class Roles {
+
+    public static final String ADMIN = "ADMIN";
+    public static final String LOAN_OFFICER = "LOAN_OFFICER";
+    public static final String CREDIT_MANAGER = "CREDIT_MANAGER";
+    public static final String RISK_ANALYST = "RISK_ANALYST";
+
+    /** Only these realm roles become authorities; any other role in a token is ignored. */
+    public static final Set<String> ALL = Set.of(ADMIN, LOAN_OFFICER, CREDIT_MANAGER, RISK_ANALYST);
+
+    private static final String ANY_SARJAN_ROLE = "hasAnyRole('ADMIN','LOAN_OFFICER','CREDIT_MANAGER','RISK_ANALYST')";
+
+    public static final String REGISTER_PARCEL = "hasAnyRole('LOAN_OFFICER','ADMIN')";
+    public static final String VIEW_PARCEL = ANY_SARJAN_ROLE;
+    public static final String CREATE_ASSESSMENT = "hasAnyRole('LOAN_OFFICER','ADMIN')";
+    public static final String VIEW_ASSESSMENT = ANY_SARJAN_ROLE;
+    public static final String LIST_ASSESSMENTS = ANY_SARJAN_ROLE;
+    public static final String RECORD_DECISION = "hasAnyRole('LOAN_OFFICER','ADMIN')";
+    public static final String REVIEW_DECISIONS = "hasAnyRole('CREDIT_MANAGER','ADMIN')";
+    public static final String VIEW_MODEL_INFO = "hasAnyRole('RISK_ANALYST','CREDIT_MANAGER','ADMIN')";
+    public static final String VIEW_AUDIT = "hasRole('ADMIN')";
+    /** /me works for any valid token, so a user without SARJAN roles can see why access is denied. */
+    public static final String VIEW_SELF = "isAuthenticated()";
+
+    private Roles() {
+    }
+}

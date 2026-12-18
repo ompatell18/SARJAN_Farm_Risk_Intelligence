@@ -1,0 +1,829 @@
+{
+  "run_started_utc": "2026-12-17T12:34:41Z",
+  "run_finished_utc": "2026-12-17T12:40:15Z",
+  "roles_verified_live": [
+    "ADMIN",
+    "CREDIT_MANAGER",
+    "LOAN_OFFICER",
+    "RISK_ANALYST"
+  ],
+  "outage_drills": true,
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.17",
+    "machine": "AMD64",
+    "cpu_count": 12,
+    "api": "http://127.0.0.1:8080",
+    "engine": "http://127.0.0.1:8000",
+    "note": "single developer workstation; all services local; Docker Desktop for PostGIS/Keycloak"
+  },
+  "methodology": "Python urllib client on the same host; wall-clock per request with time.perf_counter; tokens from Keycloak password grant (sarjan-dev-cli); synthetic parcels from the Phase 2 pilot dataset; writes paced under the per-user rate limit; DB timings from EXPLAIN ANALYZE inside the container.",
+  "summary": {
+    "checks": 116,
+    "passed": 116,
+    "failed": 0
+  },
+  "timings": {
+    "parcel_registration_single_ms": 111.4,
+    "assessment_creation_single_ms": 240.1,
+    "parcel_lookup": {
+      "n": 30,
+      "min_ms": 9.0,
+      "p50_ms": 25.8,
+      "p95_ms": 36.6,
+      "max_ms": 38.0,
+      "mean_ms": 23.8
+    },
+    "assessment_list_page20": {
+      "n": 20,
+      "min_ms": 13.1,
+      "p50_ms": 17.2,
+      "p95_ms": 40.6,
+      "max_ms": 44.1,
+      "mean_ms": 21.8
+    },
+    "assessment_detail": {
+      "n": 20,
+      "min_ms": 11.9,
+      "p50_ms": 36.4,
+      "p95_ms": 48.6,
+      "max_ms": 51.2,
+      "mean_ms": 31.6
+    },
+    "risk_engine_direct_wall": {
+      "n": 20,
+      "min_ms": 22.3,
+      "p50_ms": 24.4,
+      "p95_ms": 49.1,
+      "max_ms": 52.4,
+      "mean_ms": 28.3
+    },
+    "risk_engine_processing_ms_reported": {
+      "n": 20,
+      "min_ms": 18.8,
+      "p50_ms": 20.4,
+      "p95_ms": 22.9,
+      "max_ms": 35.4,
+      "mean_ms": 21.1
+    },
+    "assessment_creation_sequential": {
+      "n": 10,
+      "min_ms": 53.8,
+      "p50_ms": 67.0,
+      "p95_ms": 105.8,
+      "max_ms": 105.8,
+      "mean_ms": 72.5
+    },
+    "assessment_creation_concurrent": {
+      "n": 8,
+      "min_ms": 71.1,
+      "p50_ms": 244.2,
+      "p95_ms": 261.4,
+      "max_ms": 261.4,
+      "mean_ms": 216.2,
+      "concurrency": 8,
+      "batch_wall_ms": 271.9
+    },
+    "database_queries": {
+      "assessments_list_newest_20": {
+        "execution_ms": 0.134,
+        "planning_ms": 0.495,
+        "top_node": "Limit"
+      },
+      "assessments_by_parcel": {
+        "execution_ms": 0.1,
+        "planning_ms": 0.731,
+        "top_node": "Limit"
+      },
+      "audit_by_actor": {
+        "execution_ms": 0.062,
+        "planning_ms": 0.674,
+        "top_node": "Limit"
+      },
+      "parcel_by_id": {
+        "execution_ms": 0.046,
+        "planning_ms": 0.327,
+        "top_node": "Index Scan"
+      },
+      "row_counts": {
+        "parcels": "5",
+        "assessments": "24",
+        "officer_decisions": "4",
+        "audit_events": "58"
+      }
+    },
+    "engine_down_failfast_ms": 62.9,
+    "engine_restart_to_ready_s": 4.6,
+    "db_down_response_ms": 30050.6,
+    "db_restart_to_api_recovered_s": 5.3
+  },
+  "checks": [
+    {
+      "check": "Core API health is UP and reveals no details",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "Python engine reachable from this host (server side)",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "Keycloak realm 'sarjan' published",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "GET /api/v1/me without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "GET /api/v1/parcels/SYN-PB-LDH-000001 without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "POST /api/v1/parcels without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "GET /api/v1/assessments without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "POST /api/v1/assessments without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "GET /api/v1/decisions without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "GET /api/v1/model-info without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "GET /api/v1/audit-events without token -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 UNAUTHENTICATED"
+    },
+    {
+      "check": "Forged/unsigned token -> 401 INVALID_TOKEN",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401 INVALID_TOKEN"
+    },
+    {
+      "check": "X-User-Id header grants nothing -> 401",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "check": "GET /me returns own identity and exactly this role",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 200 roles=['LOAN_OFFICER']"
+    },
+    {
+      "check": "POST /api/v1/parcels allowed",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 400 VALIDATION_FAILED"
+    },
+    {
+      "check": "GET /api/v1/parcels/SYN-PB-LDH-000001 allowed",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "POST /api/v1/assessments allowed",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 400 VALIDATION_FAILED"
+    },
+    {
+      "check": "GET /api/v1/assessments?size=1 allowed",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/assessments/{random} allowed",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 404 ASSESSMENT_NOT_FOUND"
+    },
+    {
+      "check": "POST /api/v1/assessments/{random}/decision allowed",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 400 VALIDATION_FAILED"
+    },
+    {
+      "check": "GET /api/v1/decisions?size=1 denied (403 before validation)",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/model-info denied (403 before validation)",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/audit-events?size=1 denied (403 before validation)",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /internal/anything denied (403 before validation)",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /me returns own identity and exactly this role",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 200 roles=['CREDIT_MANAGER']"
+    },
+    {
+      "check": "POST /api/v1/parcels denied (403 before validation)",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/parcels/SYN-PB-LDH-000001 allowed",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "POST /api/v1/assessments denied (403 before validation)",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/assessments?size=1 allowed",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/assessments/{random} allowed",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 404 ASSESSMENT_NOT_FOUND"
+    },
+    {
+      "check": "POST /api/v1/assessments/{random}/decision denied (403 before validation)",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/decisions?size=1 allowed",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/model-info allowed",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/audit-events?size=1 denied (403 before validation)",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /internal/anything denied (403 before validation)",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /me returns own identity and exactly this role",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 200 roles=['RISK_ANALYST']"
+    },
+    {
+      "check": "POST /api/v1/parcels denied (403 before validation)",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/parcels/SYN-PB-LDH-000001 allowed",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "POST /api/v1/assessments denied (403 before validation)",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/assessments?size=1 allowed",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/assessments/{random} allowed",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 404 ASSESSMENT_NOT_FOUND"
+    },
+    {
+      "check": "POST /api/v1/assessments/{random}/decision denied (403 before validation)",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/decisions?size=1 denied (403 before validation)",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /api/v1/model-info allowed",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/audit-events?size=1 denied (403 before validation)",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /internal/anything denied (403 before validation)",
+      "role": "RISK_ANALYST",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "GET /me returns own identity and exactly this role",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 200 roles=['ADMIN']"
+    },
+    {
+      "check": "POST /api/v1/parcels allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 400 VALIDATION_FAILED"
+    },
+    {
+      "check": "GET /api/v1/parcels/SYN-PB-LDH-000001 allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "POST /api/v1/assessments allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 400 VALIDATION_FAILED"
+    },
+    {
+      "check": "GET /api/v1/assessments?size=1 allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/assessments/{random} allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 404 ASSESSMENT_NOT_FOUND"
+    },
+    {
+      "check": "POST /api/v1/assessments/{random}/decision allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 400 VALIDATION_FAILED"
+    },
+    {
+      "check": "GET /api/v1/decisions?size=1 allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/model-info allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /api/v1/audit-events?size=1 allowed",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 200 "
+    },
+    {
+      "check": "GET /internal/anything denied (403 before validation)",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "HTTP 403 ACCESS_DENIED"
+    },
+    {
+      "check": "assessments stored before this run (Phase 8) are still listed",
+      "role": null,
+      "passed": true,
+      "detail": "2 earlier assessments"
+    },
+    {
+      "check": "register synthetic parcel -> 201",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 201 area=2.7372"
+    },
+    {
+      "check": "duplicate registration -> 409",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "self-intersecting boundary rejected (4xx, not stored)",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 422 INVALID_GEOMETRY"
+    },
+    {
+      "check": "SQL-injection-shaped parcel id rejected by validation",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 400 VALIDATION_FAILED"
+    },
+    {
+      "check": "create assessment -> 201 COMPLETED",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 201 status=COMPLETED 240 ms"
+    },
+    {
+      "check": "probability in [0,1], score = round(100 x p)",
+      "role": null,
+      "passed": true,
+      "detail": "p=0.100638 score=10"
+    },
+    {
+      "check": "risk band consistent with probability and thresholds",
+      "role": null,
+      "passed": true,
+      "detail": "band=Low expected=Low"
+    },
+    {
+      "check": "SHAP additivity recomputed: base + sum(SHAP) = logit(p)",
+      "role": null,
+      "passed": true,
+      "detail": "error=0.000016 log-odds"
+    },
+    {
+      "check": "top contributors equal the SHAP values with the right sign",
+      "role": null,
+      "passed": true,
+      "detail": "5 increasing, 5 protective"
+    },
+    {
+      "check": "every reason code matches its feature's SHAP contribution and direction",
+      "role": null,
+      "passed": true,
+      "detail": "9 codes"
+    },
+    {
+      "check": "provenance present for every indicator group",
+      "role": null,
+      "passed": true,
+      "detail": "crop_vegetation_health:synthetic, seasonal_ndvi:synthetic, irrigation:synthetic, rainfall_drought:synthetic, temperature_heat_stress:synthetic, market_road_access:synthetic"
+    },
+    {
+      "check": "every value from the synthetic provider is labelled synthetic (never as real data)",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no group claims real (declared) satellite or weather data",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "decision-support-only flag and disclaimers present",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no automated loan decision in the assessment",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "model version on assessment = active model version",
+      "role": null,
+      "passed": true,
+      "detail": "3.0.0-xgboost-f101f302"
+    },
+    {
+      "check": "honest test ROC-AUC reported (0.703, below the 0.75 target)",
+      "role": null,
+      "passed": true,
+      "detail": "test roc_auc=0.7032"
+    },
+    {
+      "check": "model info carries the synthetic-data warning",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "model info exposes no absolute host paths",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "idempotent replay -> 200 with the same assessment",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "same key, different body -> 409 IDEMPOTENCY_KEY_REUSED",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 409 IDEMPOTENCY_KEY_REUSED"
+    },
+    {
+      "check": "unsupported season: no score produced",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 422 status=422 code=ENGINE_REJECTED_REQUEST"
+    },
+    {
+      "check": "parcel without indicator data: stored as partial/failed, no score, no synthetic substitute",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 201 status=PARTIALLY_AVAILABLE error=INSUFFICIENT_INDICATOR_DATA"
+    },
+    {
+      "check": "decision with someone else's officerId -> 403 OFFICER_IDENTITY_MISMATCH",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 403 OFFICER_IDENTITY_MISMATCH"
+    },
+    {
+      "check": "APPROVE without a score needs an override reason -> 422",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 422 OVERRIDE_REASON_REQUIRED"
+    },
+    {
+      "check": "override recorded with reason, flagged override=true",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "check": "officer decision recorded as the token subject",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 201 override=False"
+    },
+    {
+      "check": "second decision on the same assessment -> 409",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 409 DECISION_ALREADY_RECORDED"
+    },
+    {
+      "check": "re-assessing a decided application -> 409",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 409 DECISION_ALREADY_RECORDED"
+    },
+    {
+      "check": "assessment detail shows the recorded decision",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "history filter hasDecision=true/false splits decided and awaiting",
+      "role": "LOAN_OFFICER",
+      "passed": true,
+      "detail": "yes=1 no=0"
+    },
+    {
+      "check": "manager sees the officer's decisions with verified identity",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": "4 decisions"
+    },
+    {
+      "check": "override filter returns the override with its reason",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "manager can open the assessment with explanation",
+      "role": "CREDIT_MANAGER",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "8 concurrent assessments all succeed with distinct ids",
+      "role": null,
+      "passed": true,
+      "detail": "statuses=[201, 201, 201, 201, 201, 201, 201, 201] batch 272 ms"
+    },
+    {
+      "check": "8 concurrent duplicates (same Idempotency-Key) create exactly one assessment",
+      "role": null,
+      "passed": true,
+      "detail": "statuses=[200, 200, 200, 200, 200, 200, 200, 201]"
+    },
+    {
+      "check": "database holds exactly one row for that key",
+      "role": null,
+      "passed": true,
+      "detail": "rows=1"
+    },
+    {
+      "check": "writes beyond the per-minute limit get 429 RATE_LIMITED with Retry-After",
+      "role": null,
+      "passed": true,
+      "detail": "first 429 at request 31, Retry-After=58"
+    },
+    {
+      "check": "rate-limited requests write nothing",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "assessment while engine is down -> 503 ENGINE_UNAVAILABLE, nothing stored",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 503 ENGINE_UNAVAILABLE in 63 ms"
+    },
+    {
+      "check": "error response leaks no host, port or exception text",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "stored assessments stay readable without the engine",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "engine failure audited (outcome FAILURE)",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "engine restarts and reports ready (model loaded at startup)",
+      "role": null,
+      "passed": true,
+      "detail": "4.6 s"
+    },
+    {
+      "check": "first assessment after engine restart -> 201 COMPLETED",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "check": "API answers with a 5xx problem while the database is down",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 500 INTERNAL_ERROR after 30051 ms"
+    },
+    {
+      "check": "no SQL, JDBC or host details in the error",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "health endpoint reports DOWN (503)",
+      "role": null,
+      "passed": true,
+      "detail": "HTTP 503"
+    },
+    {
+      "check": "API recovers by itself after the database returns (no restart)",
+      "role": null,
+      "passed": true,
+      "detail": "5.3 s"
+    },
+    {
+      "check": "data intact after database restart",
+      "role": null,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "officer's actions are audited under the officer's subject",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "types=['ACCESS_DENIED', 'ASSESSMENT_CREATED', 'ASSESSMENT_ENGINE_FAILURE', 'OFFICER_DECISION_RECORDED', 'PARCEL_REGISTERED']"
+    },
+    {
+      "check": "every audited officer event is verified and carries LOAN_OFFICER",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "34 events"
+    },
+    {
+      "check": "audit details hold no tokens, WKT or loan amounts",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "403s by LOAN_OFFICER are audited with the actor and request id",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "4/4"
+    },
+    {
+      "check": "403s by CREDIT_MANAGER are audited with the actor and request id",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "5/5"
+    },
+    {
+      "check": "403s by RISK_ANALYST are audited with the actor and request id",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "6/6"
+    },
+    {
+      "check": "403s by ADMIN are audited with the actor and request id",
+      "role": "ADMIN",
+      "passed": true,
+      "detail": "1/1"
+    },
+    {
+      "check": "database: no audit row contains WKT or a JWT",
+      "role": null,
+      "passed": true,
+      "detail": "rows=0"
+    }
+  ],
+  "created": {
+    "parcels": [
+      "SYN-PB-LDH-000011",
+      "SYN-PB-LDH-000012"
+    ],
+    "completed": "9406f578-4359-4ff1-93f0-c798080d6265",
+    "unscored": "134ad837-affb-4acc-a375-d7a63080cd79",
+    "override_decision": "235524f6-a8b9-4015-8642-9ea779533e23",
+    "decision": "c352be7f-685c-4b5e-a208-c0137b1ef57d"
+  },
+  "assessments_created": 12
+}

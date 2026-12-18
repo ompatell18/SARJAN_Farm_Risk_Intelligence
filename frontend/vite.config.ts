@@ -1,0 +1,22 @@
+/// <reference types="vitest/config" />
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+// The dev server must run on http://localhost:5173: that origin is registered in Keycloak (sarjan-web
+// redirect URI and web origin) and in the Core API's CORS allow-list.
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  server: { host: 'localhost', port: 5173, strictPort: true },
+  preview: { host: 'localhost', port: 5173, strictPort: true },
+  build: { sourcemap: false, chunkSizeWarningLimit: 700 },
+  // MapLibre starts its worker as a module worker (see src/components/map/mapEngine.ts)
+  worker: { format: 'es' },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.ts'],
+    css: false,
+    restoreMocks: true,
+  },
+});
