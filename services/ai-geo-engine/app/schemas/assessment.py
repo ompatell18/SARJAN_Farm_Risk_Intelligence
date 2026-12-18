@@ -114,6 +114,8 @@ class FarmAssessmentResponse(BaseModel):
     risk_prediction: dict[str, Any] | None = None
     explainability: dict[str, Any] | None = None
     data_provenance: dict[str, Any] | None = None
+    agricultural_intelligence: dict[str, Any] | None = None
+    benchmark_registry_version: str | None = None
     disclaimers: dict[str, str]
     limitations: list[str] = Field(default_factory=list)
     storage: dict[str, Any] | None = None

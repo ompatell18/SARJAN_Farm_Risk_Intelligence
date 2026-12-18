@@ -91,6 +91,89 @@ export interface Explainability {
   consistencyPassed: boolean | null;
 }
 
+// ── Agricultural intelligence (benchmark comparison, YES/NO findings, evidence quality, red flags) ─────
+
+export type BenchmarkStatus = 'MEETS' | 'ABOVE' | 'BELOW' | 'REQUIRES_ATTENTION' | 'INSUFFICIENT_DATA';
+export type Finding = 'YES' | 'NO' | 'INSUFFICIENT_EVIDENCE';
+export type Severity = 'critical' | 'high' | 'moderate' | 'low' | 'informational';
+export type EvidenceClass = 'HIGH' | 'MODERATE' | 'LOW' | 'INSUFFICIENT';
+
+export interface BenchmarkSource {
+  id: string;
+  description: string;
+  isIllustrative: boolean;
+  referencePeriod: string;
+}
+
+export interface BenchmarkRow {
+  indicatorId: string;
+  label: string;
+  section: string;
+  valueKey: string;
+  unit: string;
+  op: string;
+  higherIs: 'better' | 'worse' | 'neutral';
+  observedValue: unknown;
+  expectedRange: { low: number | null; high: number | null };
+  status: BenchmarkStatus;
+  severity: Severity;
+  deviation: number | null;
+  deviationPct: number | null;
+  reason: string;
+  source: BenchmarkSource;
+  cropContext: string | null;
+  districtCode: string | null;
+  note: string;
+}
+
+export interface BenchmarkFinding {
+  indicatorId: string;
+  label: string;
+  finding: Finding;
+  severity: Severity;
+  reason: string;
+  benchmarkSourceId: string;
+  isIllustrativeBenchmark: boolean;
+}
+
+export interface EvidenceQuality {
+  score: number;
+  classification: EvidenceClass;
+  factors: Record<string, number>;
+  factorWeights: Record<string, number>;
+  explanation: string;
+}
+
+export interface RedFlag {
+  indicatorId: string;
+  label: string;
+  severity: Severity;
+  status: BenchmarkStatus;
+  observedValue: unknown;
+  expected: string;
+  deviation: number | null;
+  deviationPct: number | null;
+  reason: string;
+  sourceId: string;
+  isIllustrativeBenchmark: boolean;
+  recommendedFollowUp: string;
+}
+
+export interface AgriculturalIntelligence {
+  registryVersion: string;
+  comparisonCrop: string | null;
+  districtCode: string | null;
+  summary: {
+    total: number; meets: number; above: number; below: number;
+    requiresAttention: number; insufficient: number; criticalOrHighRedFlags: number;
+  };
+  benchmarks: BenchmarkRow[];
+  findings: BenchmarkFinding[];
+  evidenceQuality: EvidenceQuality | null;
+  redFlags: RedFlag[];
+  disclaimer: string;
+}
+
 export interface EngineView {
   status: string | null;
   error: { code: string; message: string; details: string[] } | null;
@@ -118,6 +201,119 @@ export interface EngineView {
   disclaimers: Record<string, string>;
   assessedAt: string | null;
   assessmentVersion: string | null;
+  agriculturalIntelligence: AgriculturalIntelligence | null;
+  benchmarkRegistryVersion: string | null;
+}
+
+function readBenchmark(v: unknown): BenchmarkRow | null {
+  if (!isObj(v)) return null;
+  const indicatorId = str(v.indicator_id);
+  const status = str(v.status) as BenchmarkStatus | null;
+  const severity = (str(v.severity) ?? 'informational') as Severity;
+  if (!indicatorId || !status) return null;
+  const src = isObj(v.source) ? v.source : {};
+  const range = isObj(v.expected_range) ? v.expected_range : {};
+  const higher = str(v.higher_is);
+  return {
+    indicatorId,
+    label: str(v.label) ?? indicatorId,
+    section: str(v.section) ?? '',
+    valueKey: str(v.value_key) ?? '',
+    unit: str(v.unit) ?? '',
+    op: str(v.op) ?? 'at_least',
+    higherIs: higher === 'better' || higher === 'worse' || higher === 'neutral' ? higher : 'neutral',
+    observedValue: v.observed_value,
+    expectedRange: { low: num(range.low), high: num(range.high) },
+    status,
+    severity,
+    deviation: num(v.deviation),
+    deviationPct: num(v.deviation_pct),
+    reason: str(v.reason) ?? '',
+    source: {
+      id: str(src.id) ?? 'UNKNOWN',
+      description: str(src.description) ?? '',
+      isIllustrative: src.is_illustrative !== false,                   // default true: honest about synthetic
+      referencePeriod: str(src.reference_period) ?? '',
+    },
+    cropContext: str(v.crop_context),
+    districtCode: str(v.district_code),
+    note: str(v.note) ?? '',
+  };
+}
+
+function readFinding(v: unknown): BenchmarkFinding | null {
+  if (!isObj(v)) return null;
+  const indicatorId = str(v.indicator_id);
+  const finding = str(v.finding) as Finding | null;
+  if (!indicatorId || !finding) return null;
+  return {
+    indicatorId,
+    label: str(v.label) ?? indicatorId,
+    finding,
+    severity: (str(v.severity) ?? 'informational') as Severity,
+    reason: str(v.reason) ?? '',
+    benchmarkSourceId: str(v.benchmark_source_id) ?? '',
+    isIllustrativeBenchmark: v.is_illustrative_benchmark !== false,
+  };
+}
+
+function readRedFlag(v: unknown): RedFlag | null {
+  if (!isObj(v)) return null;
+  const indicatorId = str(v.indicator_id);
+  const severity = str(v.severity) as Severity | null;
+  if (!indicatorId || !severity) return null;
+  return {
+    indicatorId,
+    label: str(v.label) ?? indicatorId,
+    severity,
+    status: (str(v.status) ?? 'BELOW') as BenchmarkStatus,
+    observedValue: v.observed_value,
+    expected: str(v.expected) ?? '',
+    deviation: num(v.deviation),
+    deviationPct: num(v.deviation_pct),
+    reason: str(v.reason) ?? '',
+    sourceId: str(v.source_id) ?? '',
+    isIllustrativeBenchmark: v.is_illustrative_benchmark !== false,
+    recommendedFollowUp: str(v.recommended_follow_up) ?? '',
+  };
+}
+
+function readAgriculturalIntelligence(v: unknown): AgriculturalIntelligence | null {
+  if (!isObj(v)) return null;
+  const summary = isObj(v.summary) ? v.summary : {};
+  const eq = isObj(v.evidence_quality) ? v.evidence_quality : null;
+  const evClass = (str(eq?.classification) ?? 'MODERATE') as EvidenceClass;
+  const factors = eq && isObj(eq.factors)
+    ? Object.fromEntries(Object.entries(eq.factors).map(([k, x]) => [k, num(x) ?? 0]))
+    : {};
+  const weights = eq && isObj(eq.factor_weights)
+    ? Object.fromEntries(Object.entries(eq.factor_weights).map(([k, x]) => [k, num(x) ?? 0]))
+    : {};
+  return {
+    registryVersion: str(v.registry_version) ?? '',
+    comparisonCrop: str(v.comparison_crop),
+    districtCode: str(v.district_code),
+    summary: {
+      total: num(summary.total) ?? 0,
+      meets: num(summary.meets) ?? 0,
+      above: num(summary.above) ?? 0,
+      below: num(summary.below) ?? 0,
+      requiresAttention: num(summary.requires_attention) ?? 0,
+      insufficient: num(summary.insufficient) ?? 0,
+      criticalOrHighRedFlags: num(summary.critical_or_high_red_flags) ?? 0,
+    },
+    benchmarks: arr(v.benchmarks).map(readBenchmark).filter((b): b is BenchmarkRow => !!b),
+    findings: arr(v.findings).map(readFinding).filter((f): f is BenchmarkFinding => !!f),
+    evidenceQuality: eq ? {
+      score: num(eq.score) ?? 0,
+      classification: evClass,
+      factors,
+      factorWeights: weights,
+      explanation: str(eq.explanation) ?? '',
+    } : null,
+    redFlags: arr(v.red_flags).map(readRedFlag).filter((f): f is RedFlag => !!f),
+    disclaimer: str(v.disclaimer) ?? '',
+  };
 }
 
 function contributor(v: unknown): Contributor | null {
@@ -222,6 +418,8 @@ export function readEngineResult(result: unknown): EngineView {
       : {},
     assessedAt: str(r.assessed_at_utc),
     assessmentVersion: str(r.assessment_version),
+    agriculturalIntelligence: readAgriculturalIntelligence(r.agricultural_intelligence),
+    benchmarkRegistryVersion: str(r.benchmark_registry_version),
   };
 }
 

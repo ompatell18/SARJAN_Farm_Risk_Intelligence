@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/errors';
 import { useAssessment, useCurrentUser, useModelInfo } from '../api/queries';
 import type { AssessmentResponse } from '../api/types';
+import { BenchmarkComparison, BenchmarkFindings, EvidenceQualityPanel, RedFlagsPanel } from '../components/assessment/AgriculturalIntelligence';
 import { RiskBandBadge, StatusBadge } from '../components/assessment/Badges';
 import { DecisionSummary } from '../components/assessment/DecisionSummary';
 import { ExplanationPanel } from '../components/assessment/Explanation';
@@ -22,8 +23,18 @@ import { readEngineResult, type EngineView } from '../lib/engine';
 import { formatDateTime, formatInr, formatNumber, humanize, shortId } from '../lib/format';
 
 const SECTIONS = [
-  ['overview', 'Overview'], ['parcel', 'Parcel & loan'], ['indicators', 'Indicators'], ['risk', 'Risk estimate'],
-  ['explanation', 'Explanation'], ['provenance', 'Data sources'], ['warnings', 'Warnings & limitations'], ['model', 'Model'],
+  ['overview', 'Overview'],
+  ['risk', 'Risk estimate'],
+  ['benchmarks', 'Benchmark comparison'],
+  ['findings', 'YES / NO findings'],
+  ['red-flags', 'Red flags'],
+  ['evidence', 'Evidence quality'],
+  ['indicators', 'Indicators'],
+  ['explanation', 'Explanation'],
+  ['parcel', 'Parcel & loan'],
+  ['provenance', 'Data sources'],
+  ['warnings', 'Warnings & limitations'],
+  ['model', 'Model'],
 ] as const;
 
 function Section({ id, title, subtitle, children }: { id: string; title: string; subtitle?: string; children: ReactNode }) {
@@ -86,31 +97,51 @@ export function AssessmentDetailPage() {
           </div>
         </Section>
 
-        <Section id="parcel" title="2. Parcel and loan terms" subtitle="As assessed by the engine">
-          <ParcelAndLoan view={view} />
-        </Section>
-
-        <Section id="indicators" title="3. Agricultural indicators">
-          <IndicatorsPanel groups={view.indicators} missingFeatures={view.missingFeatures} />
-        </Section>
-
-        <Section id="risk" title="4. Risk estimate">
+        <Section id="risk" title="2. Risk estimate">
           <RiskEstimate assessment={a} view={view} />
         </Section>
 
-        <Section id="explanation" title="5. Explanation and reason codes" subtitle="SHAP contributions to the model's log-odds">
+        <Section id="benchmarks" title="3. Agricultural benchmark comparison"
+          subtitle="Observed values versus the expected range for the comparison crop and district">
+          <BenchmarkComparison ai={view.agriculturalIntelligence} />
+        </Section>
+
+        <Section id="findings" title="4. YES / NO indicator findings"
+          subtitle="Each benchmark produces one verdict with its reason. Not a loan decision.">
+          <BenchmarkFindings ai={view.agriculturalIntelligence} />
+        </Section>
+
+        <Section id="red-flags" title="5. Agricultural risk indicators and red flags"
+          subtitle="Deficiencies prioritised by severity, with recommended follow-up">
+          <RedFlagsPanel ai={view.agriculturalIntelligence} />
+        </Section>
+
+        <Section id="evidence" title="6. Evidence quality and reliability"
+          subtitle="How reliable the agricultural evidence is. Separate from model accuracy or risk probability.">
+          <EvidenceQualityPanel ai={view.agriculturalIntelligence} />
+        </Section>
+
+        <Section id="indicators" title="7. Agricultural indicators (raw engine output)">
+          <IndicatorsPanel groups={view.indicators} missingFeatures={view.missingFeatures} />
+        </Section>
+
+        <Section id="explanation" title="8. Explanation and reason codes" subtitle="SHAP contributions to the model's log-odds">
           <ExplanationPanel explainability={a.status === 'COMPLETED' ? view.explainability : null} />
         </Section>
 
-        <Section id="provenance" title="6. Data sources and provenance">
+        <Section id="parcel" title="9. Parcel and loan terms" subtitle="As assessed by the engine">
+          <ParcelAndLoan view={view} />
+        </Section>
+
+        <Section id="provenance" title="10. Data sources and provenance">
           <ProvenancePanel view={view} />
         </Section>
 
-        <Section id="warnings" title="7. Warnings and limitations">
+        <Section id="warnings" title="11. Warnings and limitations">
           <WarningsPanel view={view} />
         </Section>
 
-        <Section id="model" title="8. Model information">
+        <Section id="model" title="12. Model information">
           <ModelSection view={view} canSeeModelInfo={canAccess(roles, 'modelInfo')} />
         </Section>
       </div>
