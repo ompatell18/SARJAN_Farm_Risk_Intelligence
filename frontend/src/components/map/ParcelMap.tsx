@@ -109,7 +109,8 @@ function editHandles(draw: DrawState | undefined) {
 
 const featureCollection = (features: Feature[]) => ({ type: 'FeatureCollection' as const, features }) as unknown as GeoJSONSourceData;
 
-export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDraw, fitKey, className, emptyMessage }: ParcelMapProps) {
+export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDraw, fitKey, className,
+  emptyMessage, fillColor, fillOpacity }: ParcelMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const layerIds = useRef<{ base: string[]; overlay: string[] }>({ base: [], overlay: [] });
@@ -230,6 +231,16 @@ export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDr
 
   // basemap switch: visibility only
   useEffect(() => { if (status === 'ready' && mapRef.current) applyBasemap(mapRef.current, mode); }, [mode, status]);
+
+  // parcel choropleth: the farm-health map changes the fill colour per indicator without recreating the map.
+  // Only runs when a caller actually overrides the fill, so ParcelWorkspace (which passes neither) stays a no-op.
+  useEffect(() => {
+    if (fillColor === undefined && fillOpacity === undefined) return;
+    const m = mapRef.current;
+    if (status !== 'ready' || !m || !m.getLayer('parcel-fill')) return;
+    m.setPaintProperty('parcel-fill', 'fill-color', fillColor ?? '#2f7d4a');
+    m.setPaintProperty('parcel-fill', 'fill-opacity', fillOpacity ?? 0.18);
+  }, [fillColor, fillOpacity, status]);
 
   function applyBasemap(m: MlMap, id: BasemapId) {
     const vis = (ids: readonly string[], on: boolean) => ids.forEach((l) => { if (m.getLayer(l)) m.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none'); });

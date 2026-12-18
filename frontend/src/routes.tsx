@@ -27,6 +27,7 @@ export const routes: RouteObject[] = [
       { index: true, element: guard('dashboard', <DashboardPage />) },
       { path: 'parcels', element: guard('parcelManagement', page(() => import('./pages/ParcelManagementPage'), 'ParcelManagementPage')) },
       { path: 'parcels/new', element: guard('registerParcel', page(() => import('./pages/ParcelRegisterPage'), 'ParcelRegisterPage')) },
+      { path: 'parcels/new-farm', element: guard('registerParcel', page(() => import('./pages/NewFarmPage'), 'NewFarmPage')) },
       { path: 'parcels/:parcelId', element: guard('viewParcel', page(() => import('./pages/ParcelDetailPage'), 'ParcelDetailPage')) },
       { path: 'assessments', element: guard('assessments', page(() => import('./pages/AssessmentListPage'), 'AssessmentListPage')) },
       { path: 'assessments/new', element: guard('createAssessment', page(() => import('./pages/AssessmentNewPage'), 'AssessmentNewPage')) },

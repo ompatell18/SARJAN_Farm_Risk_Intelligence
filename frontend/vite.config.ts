@@ -20,6 +20,10 @@ export default defineConfig({
     restoreMocks: true,
     // user.type into the WKT textarea re-parses on every keystroke; the heavier GIS component test file also
     // dynamically imports the (mocked) map engine. 15s keeps the suite stable under parallel load.
-    testTimeout: 15_000,
+    testTimeout: 30_000,
+    // On Windows the ParcelWorkspace user.type on a long WKT string, running in parallel with other
+    // jsdom suites that import the map engine, times out before the button stabilises. One worker is slower
+    // overall but removes the flakiness and is still under 30s.
+    fileParallelism: false,
   },
 });

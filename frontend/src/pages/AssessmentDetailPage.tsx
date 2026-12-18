@@ -5,6 +5,7 @@ import { ApiError } from '../api/errors';
 import { useAssessment, useCurrentUser, useModelInfo } from '../api/queries';
 import type { AssessmentResponse } from '../api/types';
 import { BenchmarkComparison, BenchmarkFindings, EvidenceQualityPanel, RedFlagsPanel } from '../components/assessment/AgriculturalIntelligence';
+import { FarmHealthMap } from '../components/assessment/FarmHealthMap';
 import { RiskBandBadge, StatusBadge } from '../components/assessment/Badges';
 import { DecisionSummary } from '../components/assessment/DecisionSummary';
 import { ExplanationPanel } from '../components/assessment/Explanation';
@@ -28,6 +29,7 @@ const SECTIONS = [
   ['benchmarks', 'Benchmark comparison'],
   ['findings', 'YES / NO findings'],
   ['red-flags', 'Red flags'],
+  ['heatmap', 'Farm health map'],
   ['evidence', 'Evidence quality'],
   ['indicators', 'Indicators'],
   ['explanation', 'Explanation'],
@@ -116,32 +118,37 @@ export function AssessmentDetailPage() {
           <RedFlagsPanel ai={view.agriculturalIntelligence} />
         </Section>
 
-        <Section id="evidence" title="6. Evidence quality and reliability"
+        <Section id="heatmap" title="6. Interactive farm health map"
+          subtitle="Parcel-level colouring per indicator. NDVI is observed per parcel per season, not per pixel.">
+          <FarmHealthMap view={view} />
+        </Section>
+
+        <Section id="evidence" title="7. Evidence quality and reliability"
           subtitle="How reliable the agricultural evidence is. Separate from model accuracy or risk probability.">
           <EvidenceQualityPanel ai={view.agriculturalIntelligence} />
         </Section>
 
-        <Section id="indicators" title="7. Agricultural indicators (raw engine output)">
+        <Section id="indicators" title="8. Agricultural indicators (raw engine output)">
           <IndicatorsPanel groups={view.indicators} missingFeatures={view.missingFeatures} />
         </Section>
 
-        <Section id="explanation" title="8. Explanation and reason codes" subtitle="SHAP contributions to the model's log-odds">
+        <Section id="explanation" title="9. Explanation and reason codes" subtitle="SHAP contributions to the model's log-odds">
           <ExplanationPanel explainability={a.status === 'COMPLETED' ? view.explainability : null} />
         </Section>
 
-        <Section id="parcel" title="9. Parcel and loan terms" subtitle="As assessed by the engine">
+        <Section id="parcel" title="10. Parcel and loan terms" subtitle="As assessed by the engine">
           <ParcelAndLoan view={view} />
         </Section>
 
-        <Section id="provenance" title="10. Data sources and provenance">
+        <Section id="provenance" title="11. Data sources and provenance">
           <ProvenancePanel view={view} />
         </Section>
 
-        <Section id="warnings" title="11. Warnings and limitations">
+        <Section id="warnings" title="12. Warnings and limitations">
           <WarningsPanel view={view} />
         </Section>
 
-        <Section id="model" title="12. Model information">
+        <Section id="model" title="13. Model information">
           <ModelSection view={view} canSeeModelInfo={canAccess(roles, 'modelInfo')} />
         </Section>
       </div>

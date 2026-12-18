@@ -69,6 +69,12 @@ export class FakeMap {
   }
   getLayer(id: string) { return this.layers.find((l) => l.id === id); }
   setLayoutProperty(id: string, k: string, v: unknown) { const l = this.getLayer(id); if (l) l.layout = { ...l.layout, [k]: v }; }
+  paint = new Map<string, Record<string, unknown>>();
+  setPaintProperty(id: string, k: string, v: unknown) {
+    const existing = this.paint.get(id) ?? {};
+    this.paint.set(id, { ...existing, [k]: v });
+  }
+  paintOf(id: string) { return this.paint.get(id) ?? {}; }
   visibility(id: string) { return this.getLayer(id)?.layout?.visibility ?? 'visible'; }
   setSprite(url: string) { this.sprite = url; }
   fitBounds(bounds: [[number, number], [number, number]], options: unknown) { this.fitCalls.push({ bounds, options }); }
