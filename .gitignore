@@ -39,7 +39,7 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 *~
-.claude/settings.local.json
+.claude/
 
 # --- Node / TypeScript / Vite (frontend) ---
 node_modules/

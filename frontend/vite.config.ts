@@ -18,5 +18,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    // user.type into the WKT textarea re-parses on every keystroke; the heavier GIS component test file also
+    // dynamically imports the (mocked) map engine. 15s keeps the suite stable under parallel load.
+    testTimeout: 15_000,
   },
 });

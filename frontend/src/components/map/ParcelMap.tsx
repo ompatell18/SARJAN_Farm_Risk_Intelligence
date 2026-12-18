@@ -25,6 +25,13 @@ export interface ParcelMapProps {
   fitKey?: string | number;
   className?: string;
   emptyMessage?: string;
+  /**
+   * Optional override of the parcel polygon's fill (choropleth colour). When omitted the map uses its
+   * default green fill. The outline colour stays constant so the parcel shape is always readable regardless
+   * of the chosen indicator.
+   */
+  fillColor?: string;
+  fillOpacity?: number;
 }
 
 const INDIA_CENTER: [number, number] = [78.9, 22.6];

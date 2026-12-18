@@ -86,10 +86,13 @@ describe('assessment details', () => {
     handlers: [http.get(`${API}/api/v1/assessments/:id`, () => HttpResponse.json(a)), http.get(`${API}/api/v1/model-info`, () => HttpResponse.json(modelInfo))],
   });
 
-  it('renders all eight sections and splits factors by SHAP direction', async () => {
+  it('renders all twelve dashboard sections and splits factors by SHAP direction', async () => {
     detail(completedAssessment);
-    for (const h of ['1. Overview', '2. Parcel and loan terms', '3. Agricultural indicators', '4. Risk estimate', '5. Explanation and reason codes',
-      '6. Data sources and provenance', '7. Warnings and limitations', '8. Model information']) {
+    for (const h of ['1. Overview', '2. Risk estimate', '3. Agricultural benchmark comparison',
+      '4. YES / NO indicator findings', '5. Agricultural risk indicators and red flags',
+      '6. Evidence quality and reliability', '7. Agricultural indicators (raw engine output)',
+      '8. Explanation and reason codes', '9. Parcel and loan terms',
+      '10. Data sources and provenance', '11. Warnings and limitations', '12. Model information']) {
       expect(await screen.findByRole('heading', { name: h })).toBeInTheDocument();
     }
     const inc = within(screen.getByTestId('risk-increasing')).getAllByRole('listitem');
