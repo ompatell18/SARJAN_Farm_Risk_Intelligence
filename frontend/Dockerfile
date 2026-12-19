@@ -1,0 +1,29 @@
+# Multi-stage: build the Vite SPA, then serve it (and reverse-proxy /api, /auth)
+# with nginx. This is the ONLY service the portal publishes on ${PORT}.
+
+# ---------- build ----------
+FROM node:20-alpine AS build
+WORKDIR /src
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+# Allow the build to pick up an API base at bake time if provided; defaults to
+# relative URLs so the same bundle works behind the nginx proxy on any host.
+ARG VITE_API_BASE_URL=/api
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+RUN npm run build
+
+# ---------- runtime ----------
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+# nginx-unprivileged already drops to UID 101; declare it explicitly for the gate.
+USER 101
+
+COPY --chown=101:101 frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build --chown=101:101 /src/dist /usr/share/nginx/html
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 \
+  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1

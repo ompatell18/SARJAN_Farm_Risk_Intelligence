@@ -1,0 +1,17 @@
+**/.git
+**/.gitignore
+**/node_modules
+**/dist
+**/target
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.idea
+**/.vscode
+**/*.log
+**/.env
+**/.env.*
+!/.env.prod
+docs/
+infra/monitoring
+infra/helm
