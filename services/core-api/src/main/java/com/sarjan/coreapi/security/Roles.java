@@ -31,6 +31,11 @@ public final class Roles {
     /** /me works for any valid token, so a user without SARJAN roles can see why access is denied. */
     public static final String VIEW_SELF = "isAuthenticated()";
 
+    /** Tier-1 AI narrative: reading briefs and farmer-facing explanations. Any SARJAN role may use them. */
+    public static final String USE_NARRATIVE = ANY_SARJAN_ROLE;
+    /** Drafting officer comments / override justifications is restricted to those who can record decisions. */
+    public static final String DRAFT_DECISION_NARRATIVE = "hasAnyRole('LOAN_OFFICER','ADMIN')";
+
     private Roles() {
     }
 }

@@ -88,6 +88,9 @@ public class Parcel {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 
+    public void setBoundary(MultiPolygon boundary) { this.boundary = boundary; }
+    public void setCentroid(Point centroid) { this.centroid = centroid; }
+    public void setGeodesicAreaHa(BigDecimal geodesicAreaHa) { this.geodesicAreaHa = geodesicAreaHa; }
     public void setRecordedAreaHa(BigDecimal recordedAreaHa) { this.recordedAreaHa = recordedAreaHa; }
     public void setStateName(String stateName) { this.stateName = stateName; }
     public void setDistrictName(String districtName) { this.districtName = districtName; }

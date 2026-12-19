@@ -11,6 +11,7 @@ from app.api.v1.router import v1_router
 from app.schemas.health import HealthResponse, RootResponse
 from app.assessment.service import FarmAssessmentService
 from app.indicators.engine import IndicatorEngine
+from app.narrative import NarrativeService
 from app.indicators.providers.raster import RasterNDVIProvider
 from app.indicators.providers.synthetic import SyntheticPhase2Provider
 from app.indicators.providers.vector import VectorAccessProvider
@@ -61,14 +62,29 @@ def build_assessment_repository() -> ResultRepository:
     return InMemoryResultRepository(settings.assessment_cache_size, name="assessment_results")
 
 
+def build_narrative_service() -> NarrativeService:
+    """OpenAI-backed narrative service; stays disabled when the key or kill switch says so."""
+    return NarrativeService(
+        enabled=settings.narrative_enabled,
+        api_key=settings.openai_api_key,
+        model=settings.openai_model,
+        temperature=settings.openai_temperature,
+        max_tokens=settings.openai_max_tokens,
+        request_timeout_s=settings.openai_request_timeout_s,
+        cache_size=settings.narrative_cache_size,
+    )
+
+
 def create_app(risk_service: RiskModelService | None = None,
                indicator_engine: IndicatorEngine | None = None,
-               assessment_repository: ResultRepository | None = None) -> FastAPI:
+               assessment_repository: ResultRepository | None = None,
+               narrative_service: NarrativeService | None = None) -> FastAPI:
     service = risk_service or build_risk_service()
     engine = indicator_engine or build_indicator_engine()
     # Reuses the startup-loaded model and indicator providers; nothing is loaded per request.
     assessment = FarmAssessmentService(engine, service, assessment_repository or build_assessment_repository(),
                                        max_batch_size=settings.assessment_max_batch_size)
+    narrative = narrative_service or build_narrative_service()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -91,6 +107,7 @@ def create_app(risk_service: RiskModelService | None = None,
     app.state.risk_service = service
     app.state.indicator_engine = engine
     app.state.assessment_service = assessment
+    app.state.narrative_service = narrative
 
     register_exception_handlers(app)
     app.include_router(v1_router, prefix="/api/v1")

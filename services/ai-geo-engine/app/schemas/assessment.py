@@ -12,7 +12,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.indicators.seasons import OUTCOME_SEASON
 from app.schemas.indicators import (
+    AgriculturalIndicatorsIn,
     CropSeasonIn,
+    DataMode,
     IrrigationIn,
     MarketIn,
     NdviSeasonIn,
@@ -74,6 +76,7 @@ class AssessmentSources(_Strict):
 class FarmAssessmentRequest(_Strict):
     parcel_id: str = ParcelId
     loan_terms: AssessmentLoanTerms
+    data_mode: DataMode = "auto"
     boundary_wkt: str | None = Field(default=None, min_length=1, max_length=200_000,
                                      description="Optional parcel boundary WKT (lon lat). Required for parcels "
                                                  "not held by a configured provider.")
@@ -81,12 +84,30 @@ class FarmAssessmentRequest(_Strict):
     declared_area_ha: float | None = Field(default=None, gt=0, le=10_000)
     soil_type: SoilType | None = None
     sources: AssessmentSources = Field(default_factory=AssessmentSources)
+    agricultural_indicators: AgriculturalIndicatorsIn | None = None
     ndvi_seasons: list[NdviSeasonIn] | None = Field(default=None, min_length=1, max_length=10)
     crop_seasons: list[CropSeasonIn] | None = Field(default=None, min_length=1, max_length=10)
     weather_seasons: list[WeatherSeasonIn] | None = Field(default=None, min_length=1, max_length=10)
     irrigation: IrrigationIn | None = None
     market: MarketIn | None = None
     store_result: bool = Field(default=True, description="Keep the result in the (in-memory) repository")
+
+    @model_validator(mode="after")
+    def _no_conflicting_indicator_inputs(self) -> "FarmAssessmentRequest":
+        ag = self.agricultural_indicators
+        if ag is not None:
+            if ag.vegetation is not None:
+                if ag.vegetation.ndvi_seasons is not None and self.ndvi_seasons is not None:
+                    raise ValueError("Provide ndvi_seasons either at top-level or inside agricultural_indicators.vegetation, not both")
+                if ag.vegetation.crop_seasons is not None and self.crop_seasons is not None:
+                    raise ValueError("Provide crop_seasons either at top-level or inside agricultural_indicators.vegetation, not both")
+            if ag.weather is not None and ag.weather.weather_seasons is not None and self.weather_seasons is not None:
+                raise ValueError("Provide weather_seasons either at top-level or inside agricultural_indicators.weather, not both")
+            if ag.irrigation is not None and self.irrigation is not None:
+                raise ValueError("Provide irrigation either at top-level or inside agricultural_indicators.irrigation, not both")
+            if ag.market is not None and self.market is not None:
+                raise ValueError("Provide market either at top-level or inside agricultural_indicators.market, not both")
+        return self
 
 
 class FarmAssessmentBatchRequest(_Strict):
@@ -105,6 +126,11 @@ class FarmAssessmentResponse(BaseModel):
     status: Literal["completed", "partially_available", "failed"]
     assessment_version: str
     assessed_at_utc: str
+    data_mode: Literal["synthetic_demonstration", "real_supplied", "mixed"] | None = None
+    data_completeness: dict[str, Any] | None = None
+    available_indicator_groups: list[str] = Field(default_factory=list)
+    missing_indicator_groups: list[str] = Field(default_factory=list)
+    prediction_available: bool = False
     error: AssessmentError | None = None
     issues: list[dict[str, Any]] = Field(default_factory=list)
     parcel: dict[str, Any] | None = None

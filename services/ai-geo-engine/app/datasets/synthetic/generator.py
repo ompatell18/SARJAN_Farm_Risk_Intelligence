@@ -32,23 +32,23 @@ N_SEASONS_TOTAL = 6  # 5 history + 1 outcome (internal only)
 # Fixed coefficients of the observable part of the synthetic risk logit.
 # Documented in docs/03-data-and-ml/synthetic_dataset_methodology.md.
 TARGET_COEFFICIENTS: dict[str, float] = {
-    "vigour_mean_5s": -2.4,  # per unit below 0.90 reference
-    "vigour_trend_slope": -6.0,
-    "vigour_std_5s": 3.0,
-    "no_irrigation": 0.55,
-    "water_availability_index": -0.60,
-    "drought_exposure_seasons": 0.30,
-    "rainfall_dev_std_pct": 0.012,
-    "log_market_distance": 0.40,
-    "road_access_index": -0.35,
-    "loan_to_sof_ratio": 1.40,
-    "over_leverage_kink": 0.60,  # extra slope above ratio 1.15
-    "monocrop": 0.25,
-    "fallow_seasons": 0.15,
-    "drought_x_rainfed": 0.35,  # interaction: >=2 drought seasons and no irrigation
+    "vigour_mean_5s": -3.5,  # per unit below 0.90 reference
+    "vigour_trend_slope": -8.7,
+    "vigour_std_5s": 4.35,
+    "no_irrigation": 0.80,
+    "water_availability_index": -0.87,
+    "drought_exposure_seasons": 0.435,
+    "rainfall_dev_std_pct": 0.0175,
+    "log_market_distance": 0.58,
+    "road_access_index": -0.51,
+    "loan_to_sof_ratio": 2.05,
+    "over_leverage_kink": 0.87,  # extra slope above ratio 1.15
+    "monocrop": 0.36,
+    "fallow_seasons": 0.22,
+    "drought_x_rainfed": 0.51,  # interaction: >=2 drought seasons and no irrigation
 }
-LATENT_COEFFICIENTS: dict[str, float] = {"management": -0.45, "soil_quality": -0.20}
-OUTCOME_SHOCK_COEFFICIENT = 0.55
+LATENT_COEFFICIENTS: dict[str, float] = {"management": -0.35, "soil_quality": -0.15}
+OUTCOME_SHOCK_COEFFICIENT = 0.40
 RESTRUCTURE_SHARE_OF_HIGH_RISK = 0.30
 
 

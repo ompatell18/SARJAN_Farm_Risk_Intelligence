@@ -3,7 +3,7 @@ import { checkWkt } from './wkt';
 import { isOverride } from './override';
 import { readEngineResult, noScoreReason } from './engine';
 import { navFor, canAccess } from './access';
-import { validateLoanTerms, toLoanTerms, EMPTY_TERMS } from './loanTerms';
+import { validateLoanTerms, toLoanTerms, EMPTY_TERMS, formatLoanTenure } from './loanTerms';
 import { validateParcel } from '../pages/ParcelRegisterPage';
 import { validateDecision } from '../pages/DecisionPage';
 import { completedAssessment, partialAssessment, failedAssessment } from '../test/utils';
@@ -85,7 +85,7 @@ describe('engine result reader', () => {
 describe('role access map', () => {
   it('shows each role only its own navigation', () => {
     const labels = (r: Parameters<typeof navFor>[0]) => navFor(r).map((i) => i.label);
-    expect(labels(['LOAN_OFFICER'])).toEqual(['Dashboard', 'Register parcel', 'New assessment', 'Assessment history', 'Record decisions']);
+    expect(labels(['LOAN_OFFICER'])).toEqual(['Dashboard', 'Register parcel', 'Assessment history', 'Record decisions']);
     expect(labels(['CREDIT_MANAGER'])).toEqual(['Dashboard', 'Assessment history', 'Decision review', 'Model information']);
     expect(labels(['RISK_ANALYST'])).toEqual(['Dashboard', 'Assessment history', 'Indicators & explanations', 'Model information']);
     expect(labels(['ADMIN'])).toEqual(['Dashboard', 'Parcel management', 'Assessment history', 'Model information', 'Audit events']);
@@ -106,9 +106,15 @@ describe('form validation', () => {
     expect(validateLoanTerms({ ...EMPTY_TERMS, loanAmountInr: '100000' }).loanToSofRatio).toMatch(/or both/);
     expect(validateLoanTerms({ ...EMPTY_TERMS, loanAmountInr: '100000', loanToSofRatio: '6' }).loanToSofRatio).toBeDefined();
     expect(validateLoanTerms({ ...EMPTY_TERMS, loanAmountInr: '100000', loanToSofRatio: '0.8', financedSeason: 'SUMMER' }).financedSeason).toBeDefined();
-    const ok = { ...EMPTY_TERMS, loanAmountInr: '150000', scaleOfFinanceInrHa: '60000' };
+    const ok = { ...EMPTY_TERMS, loanAmountInr: '150000', scaleOfFinanceInrHa: '60000', loanTenureMonths: '18' };
     expect(validateLoanTerms(ok)).toEqual({});
     expect(toLoanTerms(ok)).toEqual({ loanAmountInr: 150000, scaleOfFinanceInrHa: 60000, financedSeason: 'RABI_2023_24' });
+    expect(validateLoanTerms({ ...ok, loanTenureMonths: '0' }).loanTenureMonths).toBeDefined();
+    expect(validateLoanTerms({ ...ok, loanTenureMonths: '361' }).loanTenureMonths).toBeDefined();
+    expect(validateLoanTerms({ ...ok, loanTenureMonths: '12.5' }).loanTenureMonths).toBeDefined();
+    expect(formatLoanTenure('6')).toBe('6 months');
+    expect(formatLoanTenure('12')).toBe('12 months (1 year)');
+    expect(formatLoanTenure('18')).toBe('18 months (1 year 6 months)');
   });
   it('validates parcel registration fields', () => {
     const base = { parcelId: 'SYN-TEST-1', boundaryWkt: SQUARE, recordedAreaHa: '', stateName: '', districtName: '', villageName: '', soilType: '' as const };

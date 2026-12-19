@@ -3,15 +3,23 @@ import { cx } from '../ui/cx';
 
 export type StageStatus = 'pending' | 'current' | 'completed' | 'warning' | 'blocked';
 
-export interface Stage { id: string; label: string; description: string; status: StageStatus }
+export interface Stage {
+  id: string;
+  label: string;
+  description: string;
+  status: StageStatus;
+  stepLabel?: string;
+  stepNumber?: string;
+}
 
 /**
- * Horizontal five-stage progress tracker. A stage is clickable only when it's completed (go back and review)
+ * Horizontal multi-stage progress tracker. A stage is clickable only when it's completed (go back and review)
  * or current; pending/blocked stages are not reachable until their validations pass.
  */
 export function StageProgress({ stages, onJump }: { stages: Stage[]; onJump: (id: string) => void }) {
+  const gridCols = stages.length >= 6 ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-5';
   return (
-    <ol className="relative mb-6 grid gap-2 overflow-x-auto rounded-2xl border border-line bg-panel p-4 shadow-sm sm:grid-cols-5"
+    <ol className={cx('relative mb-6 grid gap-2 overflow-x-auto rounded-2xl border border-line bg-panel p-4 shadow-sm', gridCols)}
       aria-label="Farm registration progress">
       {stages.map((s, i) => {
         const clickable = s.status === 'completed' || s.status === 'current';
@@ -35,10 +43,12 @@ export function StageProgress({ stages, onJump }: { stages: Stage[]; onJump: (id
               <span className={cx('mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold', circle)}>
                 {s.status === 'completed' ? <Check className="size-3.5" aria-hidden />
                   : s.status === 'warning' || s.status === 'blocked' ? <AlertTriangle className="size-3.5" aria-hidden />
-                  : i + 1}
+                  : (s.stepNumber ?? i + 1)}
               </span>
               <span className="min-w-0">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-brand-600">Stage {i + 1}</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-brand-600">
+                  {s.stepLabel ?? `Stage ${i + 1}`}
+                </span>
                 <span className="block truncate text-sm font-semibold text-ink">{s.label}</span>
                 <span className="mt-0.5 block text-xs text-ink-muted">{s.description}</span>
               </span>

@@ -28,10 +28,24 @@ def _weather_season(w: Any) -> WeatherSeason:
                          w.tmax_anomaly_c, heat, w.drought_index, w.drought_severity_level, w.rainfall_imputed)
 
 
-def to_domain(req: IndicatorCalculateRequest) -> IndicatorRequest:
+def to_domain(req: IndicatorCalculateRequest, *, data_mode: str = "auto",
+              indicator_metadata: dict[str, Any] | None = None) -> IndicatorRequest:
+    irr = None
+    if req.irrigation is not None:
+        d = req.irrigation.model_dump()
+        irr = IrrigationRecord(
+            irrigation_available=d["irrigation_available"],
+            irrigation_type=d["irrigation_type"],
+            irrigation_reliability=d["irrigation_reliability"],
+            irrigated_area_fraction=d["irrigated_area_fraction"],
+            water_availability_index=d.get("water_availability_index"),
+            seasonal_water_availability=d.get("seasonal_water_availability"),
+        )
     return IndicatorRequest(
         parcel_id=req.parcel_id, boundary_wkt=req.boundary_wkt, crs_epsg=req.crs_epsg,
         declared_area_ha=req.declared_area_ha, soil_type=req.soil_type, sources=req.sources.model_dump(),
+        data_mode=data_mode,
+        indicator_metadata=indicator_metadata or {},
         ndvi_seasons=[SeasonNDVI(s.season_id, s.ndvi_mean, s.ndvi_min, s.ndvi_max, s.ndvi_std,
                                  valid_observations=s.valid_observations, imputed=s.imputed,
                                  status="ok" if s.ndvi_mean is not None else "insufficient_data")
@@ -39,7 +53,7 @@ def to_domain(req: IndicatorCalculateRequest) -> IndicatorRequest:
         crop_seasons=[CropSeason(c.season_id, c.crop_type, c.vigour_index) for c in req.crop_seasons]
         if req.crop_seasons else None,
         weather_seasons=[_weather_season(w) for w in req.weather_seasons] if req.weather_seasons else None,
-        irrigation=IrrigationRecord(**req.irrigation.model_dump()) if req.irrigation else None,
+        irrigation=irr,
         market=req.market.model_dump(exclude_none=True) if req.market else None,
         loan_terms=LoanTerms(**req.loan_terms.model_dump()) if req.loan_terms else None,
         include_model_input=req.include_model_input,

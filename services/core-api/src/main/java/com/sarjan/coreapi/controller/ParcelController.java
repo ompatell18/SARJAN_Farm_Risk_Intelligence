@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,5 +42,12 @@ public class ParcelController {
     @PreAuthorize(Roles.VIEW_PARCEL)
     public ParcelResponse get(@PathVariable @Size(max = 64) @Pattern(regexp = Patterns.PARCEL_ID) String parcelId) {
         return service.get(parcelId);
+    }
+
+    @PutMapping(path = "/{parcelId}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize(Roles.REGISTER_PARCEL)
+    public ParcelResponse update(@PathVariable @Size(max = 64) @Pattern(regexp = Patterns.PARCEL_ID) String parcelId,
+                                 @Valid @RequestBody RegisterParcelRequest request) {
+        return service.update(parcelId, request);
     }
 }

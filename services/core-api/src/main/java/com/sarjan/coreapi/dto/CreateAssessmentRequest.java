@@ -18,7 +18,18 @@ public record CreateAssessmentRequest(
         UUID applicationId,
 
         @Valid
-        LoanTermsRequest loanTerms) {
+        LoanTermsRequest loanTerms,
+
+        @Pattern(regexp = "^(auto|synthetic_demonstration|real_supplied|AUTO|SYNTHETIC_DEMONSTRATION|REAL_SUPPLIED)$",
+                message = "dataMode must be auto, synthetic_demonstration, or real_supplied")
+        String dataMode,
+
+        @Valid
+        AgriculturalIndicatorsRequest agriculturalIndicators) {
+
+    public CreateAssessmentRequest(String parcelId, UUID applicationId, LoanTermsRequest loanTerms) {
+        this(parcelId, applicationId, loanTerms, null, null);
+    }
 
     @AssertTrue(message = "provide exactly one of loanTerms (new application) or applicationId (re-assessment)")
     public boolean isExactlyOneOfLoanTermsOrApplication() {

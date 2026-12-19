@@ -80,5 +80,16 @@ class Settings:
         # In-memory store of calculated indicators (process-local, not persisted).
         self.indicator_cache_size: int = int(os.getenv("INDICATOR_CACHE_SIZE", "1000"))
 
+        # Tier-1 narrative (OpenAI). NARRATIVE_ENABLED is the kill switch; the service also disables
+        # itself when OPENAI_API_KEY is empty. Everything stays off by default so the engine runs
+        # unchanged until the key is provisioned.
+        self.narrative_enabled: bool = os.getenv("NARRATIVE_ENABLED", "false").lower() == "true"
+        self.openai_api_key: str = os.getenv("OPENAI_API_KEY", "").strip()
+        self.openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
+        self.openai_temperature: float = float(os.getenv("OPENAI_TEMPERATURE", "0.3"))
+        self.openai_max_tokens: int = int(os.getenv("OPENAI_MAX_TOKENS", "600"))
+        self.openai_request_timeout_s: float = float(os.getenv("OPENAI_REQUEST_TIMEOUT_S", "30"))
+        self.narrative_cache_size: int = int(os.getenv("NARRATIVE_CACHE_SIZE", "512"))
+
 
 settings = Settings()

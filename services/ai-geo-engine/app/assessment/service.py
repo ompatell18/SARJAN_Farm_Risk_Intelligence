@@ -222,21 +222,46 @@ class FarmAssessmentService:
     def _prepare(self, req: FarmAssessmentRequest) -> _Context | dict[str, Any]:
         aid, t0 = uuid.uuid4().hex, time.perf_counter()
         pid = req.parcel_id
-        if not req.boundary_wkt and not self.engine.knows_parcel(pid):
+        if req.data_mode == "synthetic_demonstration" and not self.engine.knows_parcel(pid):
             syn = self.engine.synthetic
             if syn is None or not getattr(syn, "available", False):
+                return self._failed(aid, t0, pid, ErrorCode.PROVIDER_ERROR,
+                                    "Synthetic parcel record provider is unavailable")
+            return self._failed(aid, t0, pid, ErrorCode.PARCEL_NOT_FOUND,
+                                f"Parcel {pid!r} is not in the synthetic demonstration dataset")
+        if not req.boundary_wkt and (req.data_mode == "real_supplied" or not self.engine.knows_parcel(pid)):
+            syn = self.engine.synthetic
+            if req.data_mode != "real_supplied" and (syn is None or not getattr(syn, "available", False)):
                 return self._failed(aid, t0, pid, ErrorCode.PROVIDER_ERROR,
                                     "Parcel record provider is unavailable and no boundary was supplied")
             return self._failed(aid, t0, pid, ErrorCode.PARCEL_NOT_FOUND,
                                 f"Parcel {pid!r} is not held by any configured provider; supply boundary_wkt and "
                                 "indicator data to assess it")
+        ag = req.agricultural_indicators
+        ndvi_seasons = req.ndvi_seasons or (ag.vegetation.ndvi_seasons if ag and ag.vegetation else None)
+        crop_seasons = req.crop_seasons or (ag.vegetation.crop_seasons if ag and ag.vegetation else None)
+        weather_seasons = req.weather_seasons or (ag.weather.weather_seasons if ag and ag.weather else None)
+        irrigation = req.irrigation or (ag.irrigation if ag else None)
+        if irrigation is not None and ag and ag.drought_water:
+            updates = {}
+            if irrigation.water_availability_index is None and ag.drought_water.water_availability_index is not None:
+                updates["water_availability_index"] = ag.drought_water.water_availability_index
+            if irrigation.seasonal_water_availability is None and ag.drought_water.seasonal_water_availability is not None:
+                updates["seasonal_water_availability"] = ag.drought_water.seasonal_water_availability
+            if irrigation.seasonal_water_stress is None and ag.drought_water.seasonal_water_stress is not None:
+                updates["seasonal_water_stress"] = ag.drought_water.seasonal_water_stress
+            if updates:
+                irrigation = irrigation.model_copy(update=updates)
+        market = req.market or (ag.market if ag else None)
+        indicator_metadata = ag.model_dump(exclude_none=True, exclude={"vegetation", "weather", "drought_water", "irrigation", "market"}) if ag else {}
         try:
             ireq = to_domain(IndicatorCalculateRequest(
                 parcel_id=pid, boundary_wkt=req.boundary_wkt, crs_epsg=req.crs_epsg,
                 declared_area_ha=req.declared_area_ha, soil_type=req.soil_type,
                 sources={**req.sources.model_dump(), "loan_terms": "supplied"},
-                ndvi_seasons=req.ndvi_seasons, crop_seasons=req.crop_seasons, weather_seasons=req.weather_seasons,
-                irrigation=req.irrigation, market=req.market, include_model_input=True))
+                ndvi_seasons=ndvi_seasons, crop_seasons=crop_seasons, weather_seasons=weather_seasons,
+                irrigation=irrigation, market=market, include_model_input=True),
+                data_mode=req.data_mode, indicator_metadata=indicator_metadata)
             lt = req.loan_terms
             ireq.loan_terms = LoanTerms(loan_to_sof_ratio=lt.loan_to_sof_ratio, loan_amount_inr=lt.loan_amount_inr,
                                         scale_of_finance_inr_ha=lt.scale_of_finance_inr_ha,
@@ -314,7 +339,9 @@ class FarmAssessmentService:
     def _failed(self, aid: str, t0: float, pid: str | None, code: ErrorCode, message: str,
                 details: list | None = None) -> dict[str, Any]:
         doc = {"assessment_id": aid, "status": AssessmentStatus.FAILED.value, "assessment_version": ASSESSMENT_VERSION,
-               "assessed_at_utc": _now(), "error": {"code": code.value, "message": message, "details": details or []},
+               "assessed_at_utc": _now(), "data_mode": None, "data_completeness": None,
+               "available_indicator_groups": [], "missing_indicator_groups": [], "prediction_available": False,
+               "error": {"code": code.value, "message": message, "details": details or []},
                "issues": [{"code": code.value, "severity": "blocking", "check": "request", "message": message}],
                "parcel": None, "loan_terms": None, "agricultural_indicators": None, "model_input_validation": None,
                "risk_prediction": None, "explainability": None, "data_provenance": None,
@@ -328,6 +355,34 @@ class FarmAssessmentService:
                consistency: dict | None = None) -> dict[str, Any]:
         r, req = ctx.result, ctx.req
         mi = r["model_input"] or {}
+        dq = r.get("data_quality") or {}
+        group_status = dq.get("group_status") or {}
+        available_groups = [g for g, s in group_status.items() if s == "ok"]
+        missing_groups = [g for g, s in group_status.items() if s != "ok"]
+        total_groups = len(group_status)
+        req_total = int(mi.get("required_input_fields") or 38)
+        missing_feat_count = len(mi.get("missing_features") or [])
+        req_present = max(0, req_total - missing_feat_count) if mi else 0
+        ind_groups = (r.get("indicators") or {}).values()
+        ind_syn = any((g.get("provenance") or {}).get("is_synthetic") is True for g in ind_groups)
+        ind_sup = any((g.get("provenance") or {}).get("source_type") == "user_supplied" for g in ind_groups)
+        if req.data_mode == "synthetic_demonstration" or (ind_syn and not ind_sup):
+            resolved_mode = "synthetic_demonstration"
+        elif ind_syn and ind_sup:
+            resolved_mode = "mixed"
+        else:
+            resolved_mode = "real_supplied"
+        completeness = {
+            "available_groups": available_groups,
+            "missing_groups": missing_groups,
+            "available_count": len(available_groups),
+            "total_groups": total_groups,
+            "completeness_pct": round((len(available_groups) / total_groups) * 100, 1) if total_groups else 0.0,
+            "required_features_present": req_present,
+            "required_features_total": req_total,
+            "encoded_features_total": int(mi.get("expected_feature_count") or 59),
+            "requested_data_mode": req.data_mode,
+        }
         blocking = [i for i in ctx.issues if i["severity"] == "blocking"]
         error = None
         if blocking:
@@ -338,6 +393,11 @@ class FarmAssessmentService:
             "status": status.value,
             "assessment_version": ASSESSMENT_VERSION,
             "assessed_at_utc": _now(),
+            "data_mode": resolved_mode,
+            "data_completeness": completeness,
+            "available_indicator_groups": available_groups,
+            "missing_indicator_groups": missing_groups,
+            "prediction_available": status == AssessmentStatus.COMPLETED and pred is not None,
             "error": error,
             "issues": ctx.issues,
             "parcel": self._parcel_section(r),
@@ -507,6 +567,8 @@ class FarmAssessmentService:
             d["this_assessment"] = "This assessment uses caller-supplied data whose origin SARJAN has not verified."
         if self.risk.ready:
             test = self.risk.loaded.metadata["metrics"]["selected"]["test"]
-            d["model_performance"] = (f"District-held-out test ROC-AUC {test['roc_auc']:.3f} (target 0.75 not met); "
+            auc = float(test["roc_auc"])
+            status = "target 0.75 met" if auc >= 0.75 else "target 0.75 not met"
+            d["model_performance"] = (f"District-held-out test ROC-AUC {auc:.3f} ({status}); "
                                       "scores are indicative only.")
         return d

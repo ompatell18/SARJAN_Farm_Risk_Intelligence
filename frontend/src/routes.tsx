@@ -20,6 +20,11 @@ function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, n
 const guard = (screen: Screen, el: ReactNode) => <RequireScreen screen={screen}>{el}</RequireScreen>;
 
 export const routes: RouteObject[] = [
+  // Report route is OUTSIDE the AppShell so the printable page has no sidebar/header on print.
+  {
+    path: '/assessments/:assessmentId/report/:audience',
+    element: guard('assessments', page(() => import('./pages/ReportPage'), 'ReportPage')),
+  },
   {
     path: '/',
     element: <AppShell />,

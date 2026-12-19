@@ -79,6 +79,34 @@ export function baseHandlers(roles: Role[], requests: Request[] = []): HttpHandl
     http.get(`${API}/api/v1/assessments`, ({ request }) => { log(request); return HttpResponse.json(page([])); }),
     http.get(`${API}/api/v1/decisions`, ({ request }) => { log(request); return HttpResponse.json(page([])); }),
     http.get(`${API}/api/v1/audit-events`, ({ request }) => { log(request); return HttpResponse.json(page([])); }),
+    // Narrative is disabled by default in tests so the AI cards stay hidden; AI-specific tests
+    // override this handler with narrativeEnabledHandlers().
+    http.get(`${API}/api/v1/narrative/health`, ({ request }) => {
+      log(request);
+      return HttpResponse.json({ enabled: false, model: null, cache_size: 0 });
+    }),
+  ];
+}
+
+/** Opt-in: narrative enabled, with fake brief/draft/coach/letter responders. */
+export function narrativeEnabledHandlers(opts: {
+  briefText?: string; draftText?: string; coachText?: string; letterText?: string;
+} = {}): HttpHandler[] {
+  const meta = {
+    model: 'fake-model', cached: false, prompt_tokens: 10, completion_tokens: 20,
+    duration_ms: 42, generated_at: 1700000000,
+  };
+  return [
+    http.get(`${API}/api/v1/narrative/health`, () =>
+      HttpResponse.json({ enabled: true, model: 'fake-model', cache_size: 0 })),
+    http.post(`${API}/api/v1/narrative/brief`, () =>
+      HttpResponse.json({ text: opts.briefText ?? 'AI brief text.', meta: { ...meta, kind: 'brief' } })),
+    http.post(`${API}/api/v1/narrative/draft-comment`, () =>
+      HttpResponse.json({ text: opts.draftText ?? 'AI draft comment.', meta: { ...meta, kind: 'draft_comment' } })),
+    http.post(`${API}/api/v1/narrative/override-coach`, () =>
+      HttpResponse.json({ text: opts.coachText ?? 'AI override coach.', meta: { ...meta, kind: 'override_coach' } })),
+    http.post(`${API}/api/v1/narrative/farmer-letter`, () =>
+      HttpResponse.json({ text: opts.letterText ?? 'AI farmer letter.', meta: { ...meta, kind: 'farmer_letter' } })),
   ];
 }
 

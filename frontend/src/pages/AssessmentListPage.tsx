@@ -1,21 +1,17 @@
-import { FilePlus2 } from 'lucide-react';
-import { useAssessments, useCurrentUser } from '../api/queries';
+import { useAssessments } from '../api/queries';
 import type { AssessmentStatus, RiskBand } from '../api/types';
 import { AssessmentTable } from '../components/assessment/AssessmentTable';
-import { ButtonLink } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/ui/Feedback';
 import { FilterBar, FilterField } from '../components/ui/FilterBar';
 import { Input, Select } from '../components/ui/Form';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Pagination } from '../components/ui/Table';
-import { canAccess } from '../lib/access';
 import { toIso, useUrlFilters } from '../lib/useFilters';
 
 const KEYS = ['parcelId', 'status', 'riskBand', 'modelVersion', 'from', 'to'] as const;
 
 export function AssessmentListPage() {
-  const me = useCurrentUser();
   const { values: f, page, set, clear } = useUrlFilters(KEYS);
   const q = useAssessments({
     parcelId: f.parcelId || undefined,
@@ -26,8 +22,7 @@ export function AssessmentListPage() {
   });
   return (
     <>
-      <PageHeader eyebrow="Assessments" title="Assessment history" description="All stored farm assessments, newest first. Filters are applied by the SARJAN API."
-        actions={canAccess(me.data?.roles, 'createAssessment') ? <ButtonLink to="/assessments/new" icon={<FilePlus2 className="size-4" />}>New assessment</ButtonLink> : undefined} />
+      <PageHeader eyebrow="Assessments" title="Assessment history" description="All stored farm assessments, newest first. Filters are applied by the SARJAN API." />
       <Card>
         <FilterBar onClear={clear}>
           <FilterField label="Parcel ID">{(id) => <Input id={id} value={f.parcelId} onChange={(e) => set({ parcelId: e.target.value })} />}</FilterField>

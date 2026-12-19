@@ -60,6 +60,8 @@ class IndicatorRequest:
     declared_area_ha: float | None = None
     soil_type: str | None = None
     sources: dict[str, Source] = field(default_factory=dict)
+    data_mode: str = "auto"
+    indicator_metadata: dict[str, Any] = field(default_factory=dict)
     ndvi_seasons: list[SeasonNDVI] | None = None
     crop_seasons: list[CropSeason] | None = None
     weather_seasons: list[WeatherSeason] | None = None
@@ -114,7 +116,7 @@ class IndicatorEngine:
             rep = self.validate_geometry(req.boundary_wkt, req.crs_epsg, req.declared_area_ha)
             prov = Provenance("request_payload", "user_supplied", None, "calculated_from_supplied",
                               notes=[USER_SUPPLIED_NOTICE])
-        elif self._syn(req.parcel_id):
+        elif req.data_mode != "real_supplied" and self._syn(req.parcel_id):
             rec = self.synthetic.parcel(req.parcel_id)
             rep = self.validate_geometry(rec.boundary_wkt, rec.crs_epsg, rec.declared_area_ha)
             prov = Provenance(self.synthetic.source_id, "synthetic", True, "calculated_from_recorded",
@@ -131,7 +133,7 @@ class IndicatorEngine:
 
     def parcel_area(self, req: IndicatorRequest, geom: GeometryReport) -> dict[str, Any]:
         """Geodesic, recorded and model areas (see ``select_model_area``)."""
-        rec = self.synthetic.parcel(req.parcel_id) if self._syn(req.parcel_id) else None
+        rec = self.synthetic.parcel(req.parcel_id) if (req.data_mode != "real_supplied" and self._syn(req.parcel_id)) else None
         recorded = rec.declared_area_ha if rec else None
         area, basis = select_model_area(geodesic_area_ha=geom.area_ha, recorded_area_ha=recorded,
                                         boundary_supplied=bool(req.boundary_wkt))
@@ -172,6 +174,34 @@ class IndicatorEngine:
     def _choose(self, req: IndicatorRequest, domain: str, supplied: Any, extra: str | None = None,
                 extra_available: bool = False) -> str | None:
         choice = req.sources.get(domain, "auto")
+        if req.data_mode == "synthetic_demonstration":
+            if domain != "loan_terms":
+                if supplied is not None:
+                    raise IndicatorInputError([f"Supplied {domain} data is not allowed in synthetic_demonstration mode; "
+                                               "synthetic records cannot be overridden"])
+                if choice in ("supplied", "raster", "vector"):
+                    raise IndicatorInputError([f"sources.{domain}={choice!r} is not allowed in synthetic_demonstration mode"])
+            if not self._syn(req.parcel_id):
+                raise IndicatorInputError([f"synthetic_demonstration mode requires a synthetic parcel, but "
+                                           f"{req.parcel_id!r} is not in the synthetic dataset"])
+            return "supplied" if domain == "loan_terms" and supplied is not None else "synthetic"
+        if req.data_mode == "real_supplied":
+            if choice == "synthetic":
+                raise IndicatorInputError([f"sources.{domain}='synthetic' is not allowed in real_supplied mode"])
+            if choice == "supplied" and supplied is None:
+                raise IndicatorInputError([f"sources.{domain}='supplied' but no {domain} data was supplied"])
+            if choice in ("raster", "vector") and choice != extra:
+                raise IndicatorInputError([f"sources.{domain}={choice!r} is not valid for {domain}"])
+            if choice in ("raster", "vector") and not extra_available:
+                raise IndicatorInputError([f"sources.{domain}={choice!r} requested but that provider is not configured"])
+            if choice in ("raster", "vector"):
+                return choice
+            if supplied is not None:
+                return "supplied"
+            if extra and extra_available:
+                return extra
+            return None
+
         if choice == "auto":
             if supplied is not None:
                 return "supplied"
@@ -344,7 +374,7 @@ class IndicatorEngine:
     def _soil(self, req: IndicatorRequest) -> tuple[str | None, Provenance | None]:
         if req.soil_type:
             return req.soil_type, self._sup_prov("supplied")
-        if self._syn(req.parcel_id):
+        if req.data_mode != "real_supplied" and self._syn(req.parcel_id):
             return self.synthetic.parcel(req.parcel_id).soil_type, self._syn_prov("recorded")
         return None, None
 

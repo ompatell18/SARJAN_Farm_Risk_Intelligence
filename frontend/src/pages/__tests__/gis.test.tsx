@@ -282,8 +282,9 @@ describe('GIS parcel map: backend integration', () => {
 
   it('shows a stored parcel read-only and only reuses its boundary as a NEW registration', async () => {
     const user = userEvent.setup();
-    open('/parcels', ['ADMIN'], [http.get(`${API}/api/v1/parcels/:id`, () => HttpResponse.json(stored()))]);
+    open('/parcels/new', ['ADMIN'], [http.get(`${API}/api/v1/parcels/:id`, () => HttpResponse.json(stored()))]);
     const map = await mapReady();
+    await user.click(screen.getByRole('tab', { name: /Find parcel/ }));
     expect(screen.getByText(/Find a parcel by ID/)).toBeInTheDocument();
     await user.type(screen.getByLabelText('Parcel ID'), 'SYN-PB-LDH-000002');
     await user.click(screen.getByRole('button', { name: 'Find' }));

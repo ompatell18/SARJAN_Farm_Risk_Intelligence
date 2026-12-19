@@ -1,5 +1,5 @@
 import {
-  BarChart3, ClipboardCheck, FilePlus2, FileSearch, Gauge, History, LayoutDashboard, MapPinned, ScrollText, ShieldCheck,
+  BarChart3, ClipboardCheck, FileSearch, Gauge, History, LayoutDashboard, MapPinned, ScrollText, ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '../api/types';
@@ -43,9 +43,8 @@ export interface NavItem {
 /** Sidebar entries per role, as specified for Phase 8. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, screen: 'dashboard', shownTo: ['LOAN_OFFICER', 'CREDIT_MANAGER', 'RISK_ANALYST', 'ADMIN'] },
-  { label: 'Register parcel', to: '/parcels/new', icon: MapPinned, screen: 'registerParcel', shownTo: ['LOAN_OFFICER'] },
+  { label: 'Register parcel', to: '/parcels/new-farm', icon: MapPinned, screen: 'registerParcel', shownTo: ['LOAN_OFFICER'] },
   { label: 'Parcel management', to: '/parcels', icon: MapPinned, screen: 'parcelManagement', shownTo: ['ADMIN'] },
-  { label: 'New assessment', to: '/assessments/new', icon: FilePlus2, screen: 'createAssessment', shownTo: ['LOAN_OFFICER'] },
   { label: 'Assessment history', to: '/assessments', icon: History, screen: 'assessments', shownTo: ['LOAN_OFFICER', 'CREDIT_MANAGER', 'RISK_ANALYST', 'ADMIN'] },
   { label: 'Record decisions', to: '/decisions/pending', icon: ClipboardCheck, screen: 'recordDecision', shownTo: ['LOAN_OFFICER'] },
   { label: 'Decision review', to: '/decisions', icon: FileSearch, screen: 'decisionReview', shownTo: ['CREDIT_MANAGER'] },

@@ -86,30 +86,57 @@ describe('assessment details', () => {
     handlers: [http.get(`${API}/api/v1/assessments/:id`, () => HttpResponse.json(a)), http.get(`${API}/api/v1/model-info`, () => HttpResponse.json(modelInfo))],
   });
 
-  it('renders all thirteen dashboard sections and splits factors by SHAP direction', async () => {
+  it('organizes details into Summary, Evidence, and Technical tabs and splits factors by SHAP direction', async () => {
+    const user = userEvent.setup();
     detail(completedAssessment);
-    for (const h of ['1. Overview', '2. Risk estimate', '3. Agricultural benchmark comparison',
-      '4. YES / NO indicator findings', '5. Agricultural risk indicators and red flags',
-      '6. Interactive farm health map', '7. Evidence quality and reliability',
-      '8. Agricultural indicators (raw engine output)', '9. Explanation and reason codes',
-      '10. Parcel and loan terms', '11. Data sources and provenance', '12. Warnings and limitations',
-      '13. Model information']) {
-      expect(await screen.findByRole('heading', { name: h })).toBeInTheDocument();
+
+    // Default tab: Summary (risk + top factors + decision)
+    expect(await screen.findByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
+    for (const h of ['Overview', 'Risk estimate', 'Top SHAP factors', 'Officer decision']) {
+      expect(screen.getByRole('heading', { name: h })).toBeInTheDocument();
+    }
+    expect(screen.getByTestId('decision-summary')).toHaveTextContent('dev-officer');
+    expect(screen.queryByRole('link', { name: 'Record officer decision' })).not.toBeInTheDocument();
+
+    // Evidence tab (indicators + heatmap + red flags)
+    await user.click(screen.getByRole('tab', { name: 'Evidence' }));
+    for (const h of [
+      'Agricultural risk indicators and red flags',
+      'Interactive farm health map',
+      'Agricultural benchmark comparison',
+      'YES / NO indicator findings',
+      'Evidence quality and reliability',
+      'Agricultural indicators (raw engine output)',
+    ]) {
+      expect(screen.getByRole('heading', { name: h })).toBeInTheDocument();
+    }
+
+    // Technical tab (SHAP + model + provenance)
+    await user.click(screen.getByRole('tab', { name: 'Technical' }));
+    for (const h of [
+      'Explanation and reason codes',
+      'Model information',
+      'Data sources and provenance',
+      'Parcel and loan terms',
+      'Warnings and limitations',
+    ]) {
+      expect(screen.getByRole('heading', { name: h })).toBeInTheDocument();
     }
     const inc = within(screen.getByTestId('risk-increasing')).getAllByRole('listitem');
     const prot = within(screen.getByTestId('risk-protective')).getAllByRole('listitem');
     expect(inc[0]).toHaveTextContent('+0.302');
     expect(prot[0]).toHaveTextContent('-0.459');
-    expect(screen.getByTestId('decision-summary')).toHaveTextContent('dev-officer');
     expect(screen.getByText('Reason codes')).toBeInTheDocument();
     expect(await screen.findByText('from GET /model-info')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Record officer decision' })).not.toBeInTheDocument();
   });
 
   it('never shows a score for partial results, even if risk were present', async () => {
+    const user = userEvent.setup();
     detail({ ...partialAssessment, risk: { probability: 0.5, score: 50, band: 'High', modelVersion: 'x' } });
     expect(await screen.findByTestId('no-score')).toBeInTheDocument();
     expect(screen.queryByTestId('risk-score')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Technical' }));
     expect(screen.getByText('No explanation available')).toBeInTheDocument();
     expect(screen.getByText(/Missing model inputs \(36\)/)).toBeInTheDocument();
   });
@@ -121,11 +148,14 @@ describe('assessment details', () => {
     expect(screen.queryByRole('link', { name: 'Record officer decision' })).not.toBeInTheDocument();
   });
 
-  it('does not request model info for loan officers (not permitted by the API)', async () => {
+  it('shows Record officer decision in a sticky bottom bar and does not request model info for loan officers', async () => {
     const requests: Request[] = [];
     renderApp(`/assessments/${undecidedCompleted.assessmentId}`, { roles: ['LOAN_OFFICER'], requests,
       handlers: [http.get(`${API}/api/v1/assessments/:id`, () => HttpResponse.json(undecidedCompleted))] });
-    expect(await screen.findByRole('link', { name: 'Record officer decision' })).toBeInTheDocument();
+    const bar = await screen.findByRole('region', { name: 'Decision action bar' });
+    expect(bar.className).toContain('sticky');
+    expect(bar.className).toContain('bottom-0');
+    expect(within(bar).getByRole('link', { name: 'Record officer decision' })).toBeInTheDocument();
     expect(requests.some((r) => r.url.includes('model-info'))).toBe(false);
   });
 

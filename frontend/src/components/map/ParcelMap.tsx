@@ -319,7 +319,7 @@ export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDr
             The interactive map is unavailable in this browser (WebGL could not start). Boundary entry by coordinates and registration still work.
           </div>
         )}
-        {status === 'ready' && !hasContent && (
+        {status === 'ready' && !hasContent && emptyMessage !== '' && (
           <div className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit max-w-sm -translate-y-1/2 rounded-lg bg-panel/90 px-4 py-3 text-center text-sm text-ink-soft shadow">
             <Layers className="mx-auto mb-1 size-5 text-brand-600" aria-hidden />
             {emptyMessage ?? 'No parcel selected.'}

@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import { useCreateAssessment, useParcel } from '../api/queries';
 import { FINANCED_CROPS, type AssessmentResponse } from '../api/types';
 import { ExplanationPanel } from '../components/assessment/Explanation';
+import { AgriculturalIndicatorForm } from '../components/assessment/AgriculturalIndicatorForm';
 import { RiskEstimate } from '../components/assessment/RiskEstimate';
 import { Disclaimers, WarningsPanel } from '../components/assessment/Warnings';
 import { ParcelLookup } from '../components/parcel/ParcelLookup';
@@ -17,7 +18,8 @@ import { Stepper } from '../components/ui/Stepper';
 import { ApiError } from '../api/errors';
 import { readEngineResult } from '../lib/engine';
 import { formatInr, humanize } from '../lib/format';
-import { DEFAULT_SEASON, EMPTY_TERMS, newIdempotencyKey, toLoanTerms, validateLoanTerms, type LoanTermsForm } from '../lib/loanTerms';
+import { DEFAULT_SEASON, EMPTY_TERMS, formatLoanTenure, newIdempotencyKey, toLoanTerms, validateLoanTerms, type LoanTermsForm } from '../lib/loanTerms';
+import { createEmptyIndicators, toAgriculturalIndicators, validateIndicators, type IndicatorFormState } from '../lib/indicators';
 
 const STEPS = ['Select parcel', 'Loan terms', 'Review', 'Submit', 'Result'];
 
@@ -26,23 +28,33 @@ export function AssessmentNewPage() {
   const [step, setStep] = useState(0);
   const [parcelId, setParcelId] = useState(params.get('parcelId') ?? '');
   const [terms, setTerms] = useState<LoanTermsForm>(EMPTY_TERMS);
+  const [indicators, setIndicators] = useState<IndicatorFormState>(() => createEmptyIndicators('AUTO'));
   const [touched, setTouched] = useState(false);
   const [idemKey, setIdemKey] = useState(newIdempotencyKey);
   const parcel = useParcel(parcelId || undefined);
   const create = useCreateAssessment();
   const errors = validateLoanTerms(terms);
+  const indicatorValidation = validateIndicators(indicators);
   const set = (k: keyof LoanTermsForm) => (v: string) => { setTerms((t) => ({ ...t, [k]: v })); setIdemKey(newIdempotencyKey()); };
   const show = (k: keyof LoanTermsForm) => (touched ? errors[k] : undefined);
 
   function submit() {
     setStep(3);
-    create.mutate({ body: { parcelId, loanTerms: toLoanTerms(terms) }, idempotencyKey: idemKey }, {
+    const ag = toAgriculturalIndicators(indicators);
+    const body = {
+      parcelId,
+      loanTerms: toLoanTerms(terms),
+      ...(indicators.dataMode !== 'AUTO' ? { dataMode: indicators.dataMode } : {}),
+      ...(ag ? { agriculturalIndicators: ag } : {}),
+    };
+    create.mutate({ body, idempotencyKey: idemKey }, {
       onSuccess: () => setStep(4),
     });
   }
 
   function restart() {
-    create.reset(); setStep(0); setParcelId(''); setTerms(EMPTY_TERMS); setTouched(false); setIdemKey(newIdempotencyKey());
+    create.reset(); setStep(0); setParcelId(''); setTerms(EMPTY_TERMS);
+    setIndicators(createEmptyIndicators('AUTO')); setTouched(false); setIdemKey(newIdempotencyKey());
   }
 
   return (
@@ -58,7 +70,7 @@ export function AssessmentNewPage() {
             <ParcelLookup initial={parcelId} onSelect={setParcelId} />
             {parcelId && (parcel.isPending ? <Spinner label="Looking up parcel…" />
               : parcel.isError ? (parcel.error instanceof ApiError && parcel.error.isNotFound
-                ? <Alert tone="warning" title="Parcel not registered">No registered parcel has the ID “{parcelId}”. <Link className="underline" to="/parcels/new">Register it first</Link> if your role allows.</Alert>
+                ? <Alert tone="warning" title="Parcel not registered">No registered parcel has the ID “{parcelId}”. <Link className="underline" to="/parcels/new-farm">Register it first</Link> if your role allows.</Alert>
                 : <ErrorState error={parcel.error} onRetry={() => void parcel.refetch()} />)
               : <div className="rounded-lg border border-line p-4"><ParcelSummary parcel={parcel.data} /></div>)}
             <div className="flex justify-end">
@@ -72,7 +84,11 @@ export function AssessmentNewPage() {
         <Card>
           <CardHeader title="2. Loan terms" subtitle={`Parcel ${parcelId}`} />
           <CardBody>
-            <form noValidate onSubmit={(e) => { e.preventDefault(); setTouched(true); if (Object.keys(errors).length === 0) setStep(2); }} className="space-y-5">
+            <form noValidate onSubmit={(e) => {
+              e.preventDefault();
+              setTouched(true);
+              if (Object.keys(errors).length === 0 && Object.keys(indicatorValidation.errors).length === 0) setStep(2);
+            }} className="space-y-5">
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Loan amount (INR)" required error={show('loanAmountInr')}>
                   {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.loanAmountInr} invalid={!!show('loanAmountInr')} onChange={(e) => set('loanAmountInr')(e.target.value)} />}
@@ -91,10 +107,20 @@ export function AssessmentNewPage() {
                 <Field label="Scale of finance (INR per ha)" error={show('scaleOfFinanceInrHa')}>
                   {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.scaleOfFinanceInrHa} invalid={!!show('scaleOfFinanceInrHa')} onChange={(e) => set('scaleOfFinanceInrHa')(e.target.value)} />}
                 </Field>
+                <Field label="Loan tenure (months)" error={show('loanTenureMonths')}
+                  hint={formatLoanTenure(terms.loanTenureMonths) ?? 'Duration the loan is requested for (1–360 months, e.g. 6, 12, 24, 36).'}>
+                  {(id, d) => <Input id={id} aria-describedby={d} inputMode="numeric" placeholder="12" value={terms.loanTenureMonths} invalid={!!show('loanTenureMonths')} onChange={(e) => set('loanTenureMonths')(e.target.value)} />}
+                </Field>
                 <Field label="Financed season" required error={show('financedSeason')} hint={`The current model supports ${DEFAULT_SEASON} only; other seasons are reported by the engine as not assessable.`}>
                   {(id, d) => <Input id={id} aria-describedby={d} value={terms.financedSeason} invalid={!!show('financedSeason')} onChange={(e) => set('financedSeason')(e.target.value)} />}
                 </Field>
               </div>
+              <AgriculturalIndicatorForm
+                value={indicators}
+                onChange={(next) => { setIndicators(next); setIdemKey(newIdempotencyKey()); }}
+                validation={indicatorValidation}
+                touched={touched}
+              />
               <div className="flex justify-between">
                 <Button variant="secondary" onClick={() => setStep(0)} icon={<ArrowLeft className="size-4" />}>Back</Button>
                 <Button type="submit">Review <ArrowRight className="size-4" aria-hidden /></Button>

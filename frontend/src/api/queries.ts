@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useApi } from './ApiProvider';
 import type { AssessmentFilters, AuditFilters, CreateAssessmentRequest, DecisionFilters, RecordDecisionRequest,
   RegisterParcelRequest } from './types';
+import type { DraftCommentRequest, FarmerLetterLanguage, OverrideCoachRequest, ReportRequest } from './narrative';
 
 export const keys = {
   me: ['me'] as const,
@@ -58,6 +59,15 @@ export function useRegisterParcel() {
   });
 }
 
+export function useUpdateParcel() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ parcelId, body }: { parcelId: string; body: RegisterParcelRequest }) => api.updateParcel(parcelId, body),
+    onSuccess: (p) => qc.setQueryData(keys.parcel(p.parcelId), p),
+  });
+}
+
 export function useCreateAssessment() {
   const api = useApi();
   const qc = useQueryClient();
@@ -82,4 +92,49 @@ export function useRecordDecision(assessmentId: string) {
       void qc.invalidateQueries({ queryKey: ['decisions'] });
     },
   });
+}
+
+// ── Tier-1 narrative (OpenAI via core-api passthrough) ────────────────────────
+// The health query drives whether the AI cards show up at all. A disabled service returns
+// {enabled:false} and the UI hides every AI surface; an unreachable endpoint falls into onError
+// and the UI likewise hides, so no AI card is ever shown without the backing service.
+
+export function useNarrativeHealth() {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['narrative-health'] as const,
+    queryFn: api.narrativeHealth,
+    staleTime: 5 * 60_000,
+    // A 503 or network error is just "disabled" to the UI; don't retry and don't throw.
+    retry: false,
+  });
+}
+
+export function useNarrativeBrief() {
+  const api = useApi();
+  return useMutation({ mutationFn: (assessment: Record<string, unknown>) => api.brief(assessment) });
+}
+
+export function useDraftComment() {
+  const api = useApi();
+  return useMutation({ mutationFn: (body: DraftCommentRequest) => api.draftComment(body) });
+}
+
+export function useOverrideCoach() {
+  const api = useApi();
+  return useMutation({ mutationFn: (body: OverrideCoachRequest) => api.overrideCoach(body) });
+}
+
+export function useFarmerLetter() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: ({ assessment, language }: {
+      assessment: Record<string, unknown>; language: FarmerLetterLanguage;
+    }) => api.farmerLetter(assessment, language),
+  });
+}
+
+export function useDecisionReport() {
+  const api = useApi();
+  return useMutation({ mutationFn: (body: ReportRequest) => api.report(body) });
 }

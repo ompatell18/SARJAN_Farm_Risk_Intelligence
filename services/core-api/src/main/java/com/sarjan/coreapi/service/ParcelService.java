@@ -76,6 +76,46 @@ public class ParcelService {
         return toResponse(parcel);
     }
 
+    /**
+     * Updates an existing parcel's boundary and farm details in-place for the same parcelId.
+     */
+    @Transactional
+    public ParcelResponse update(String parcelId, RegisterParcelRequest req) {
+        if (!parcelId.equals(req.parcelId())) {
+            throw ApiException.unprocessable("PARCEL_ID_MISMATCH",
+                    "Path parcelId must match request body parcelId", java.util.List.of());
+        }
+        Parcel parcel = parcels.findByParcelId(parcelId)
+                .orElseThrow(() -> ApiException.notFound("PARCEL_NOT_FOUND", "Parcel not found"));
+
+        GeometryValidator.ValidGeometry geom = validator.validate(req.boundaryWkt());
+        Measurement m = measurements.measure(geom.wkt());
+        if (!m.valid()) {
+            throw GeometryValidator.invalid("PostGIS rejected the geometry: " + m.validityReason());
+        }
+        validator.checkArea(m.geodesicAreaHa());
+
+        Point centroid = validator.factory().createPoint(new Coordinate(m.centroidLon(), m.centroidLat()));
+        centroid.setSRID(GeometryValidator.SRID);
+        parcel.setBoundary(geom.geometry());
+        parcel.setCentroid(centroid);
+        parcel.setGeodesicAreaHa(BigDecimal.valueOf(m.geodesicAreaHa()).setScale(4, RoundingMode.HALF_EVEN));
+        parcel.setRecordedAreaHa(req.recordedAreaHa());
+        parcel.setStateName(trim(req.stateName()));
+        parcel.setDistrictName(trim(req.districtName()));
+        parcel.setVillageName(trim(req.villageName()));
+        parcel.setSoilType(req.soilType());
+        parcels.saveAndFlush(parcel);
+
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("parcelId", parcel.getParcelId());
+        details.put("geodesicAreaHa", parcel.getGeodesicAreaHa());
+        details.put("updated", true);
+        audit.record(AuditEventType.PARCEL_REGISTERED, "PARCEL", parcel.getParcelId(), AuditOutcome.SUCCESS, details);
+        log.info("parcel updated parcelRef={}", LogSafe.ref(parcel.getParcelId()));
+        return toResponse(parcel);
+    }
+
     @Transactional(readOnly = true)
     public ParcelResponse get(String parcelId) {
         return parcels.findByParcelId(parcelId).map(ParcelService::toResponse)

@@ -14,14 +14,14 @@
  * area once the parcel is registered).
  */
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, Banknote, CheckCircle2, ClipboardCheck, Clock, Cloud, Droplets,
-  ExternalLink, FileCheck2, FlaskConical, Loader2, MapPinned, MousePointerClick, PenLine,
-  Route as RouteIcon, Send, Sprout, XCircle,
+  AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Banknote, CheckCircle2,
+  ClipboardCheck, Clock, Cloud, Droplets, ExternalLink, FlaskConical, Loader2, MapPinned,
+  MousePointerClick, PenLine, Route as RouteIcon, Send, SlidersHorizontal, Sprout, XCircle,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ApiError, friendlyMessage } from '../api/errors';
-import { useCreateAssessment, useCurrentUser, useModelInfo, useRecordDecision, useRegisterParcel } from '../api/queries';
+import { useCreateAssessment, useCurrentUser, useModelInfo, useRecordDecision, useRegisterParcel, useUpdateParcel } from '../api/queries';
 import {
   DECISION_TYPES, FINANCED_CROPS, SOIL_TYPES, type AssessmentResponse, type DecisionType,
   type ParcelResponse, type RecordDecisionRequest, type RegisterParcelRequest, type SoilType,
@@ -29,7 +29,9 @@ import {
 import {
   BenchmarkComparison, BenchmarkFindings, EvidenceQualityPanel, RedFlagsPanel,
 } from '../components/assessment/AgriculturalIntelligence';
+import { AgriculturalIndicatorForm } from '../components/assessment/AgriculturalIndicatorForm';
 import { ExplanationPanel } from '../components/assessment/Explanation';
+import { LoanSanctionRecommendation } from '../components/assessment/LoanSanctionRecommendation';
 import { ProvenancePanel } from '../components/assessment/Provenance';
 import { Disclaimers, WarningsPanel } from '../components/assessment/Warnings';
 import { ParcelMap } from '../components/map/ParcelMap';
@@ -51,14 +53,64 @@ import {
 } from '../lib/engine';
 import { formatDateTime, formatInr, formatNumber, humanize, shortId } from '../lib/format';
 import { reviewGeometry, toWkt, type ParcelGeometry } from '../lib/geo';
-import { DEFAULT_SEASON, EMPTY_TERMS, newIdempotencyKey, toLoanTerms, validateLoanTerms, type LoanTermsForm } from '../lib/loanTerms';
+import { DEFAULT_SEASON, EMPTY_TERMS, formatLoanTenure, newIdempotencyKey, toLoanTerms, validateLoanTerms, type LoanTermsForm } from '../lib/loanTerms';
+import { createEmptyIndicators, toAgriculturalIndicators, validateIndicators, type IndicatorFormState, type IndicatorValidation } from '../lib/indicators';
+import { fetchOnline5YearIndicators, type OnlineFetchSummary } from '../lib/onlineIndicators';
 import { isOverride, overrideExplanation } from '../lib/override';
+import { computeLoanSanctionPlan } from '../lib/loanSanction';
 import { validateDecision } from './DecisionPage';
 
 const ID_RE = /^[A-Za-z0-9._:-]+$/;
 const NAME_RE = /^[\p{L}\p{M}0-9 .,'()-]+$/u;
+const NEXT_PARCEL_SEQ_KEY = 'sarjan.nextParcelSeq';
 
-type StageId = 'boundary' | 'details' | 'indicators' | 'features' | 'review';
+function readNextParcelSeq(): number {
+  try {
+    const raw = window.localStorage.getItem(NEXT_PARCEL_SEQ_KEY);
+    const parsed = raw ? Number.parseInt(raw, 10) : 1;
+    return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function writeNextParcelSeq(seq: number): void {
+  try {
+    window.localStorage.setItem(NEXT_PARCEL_SEQ_KEY, String(Math.max(1, Math.floor(seq))));
+  } catch {
+    // Ignore storage errors in restricted/private browsing contexts.
+  }
+}
+
+function formatAutoParcelId(seq: number): string {
+  return `FARM-${String(Math.max(1, Math.floor(seq))).padStart(6, '0')}`;
+}
+
+function cleanLocationName(raw: string | undefined): string {
+  if (!raw) return '';
+  const cleaned = raw.replace(/[^\p{L}\p{M}0-9 .,'()-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  return cleaned.slice(0, 100);
+}
+
+async function reverseGeocodeLocation(
+  lat: number,
+  lon: number,
+  signal: AbortSignal,
+): Promise<{ stateName: string; districtName: string; villageName: string } | null> {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&addressdetails=1&accept-language=en`;
+  const res = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+  if (!res.ok) return null;
+  const data = await res.json() as { address?: Record<string, string | undefined> };
+  const a = data.address;
+  if (!a) return null;
+  return {
+    stateName: cleanLocationName(a.state ?? a.region),
+    districtName: cleanLocationName((a.state_district ?? a.county ?? a.district ?? '').replace(/\s+District$/i, '')),
+    villageName: cleanLocationName(a.village ?? a.hamlet ?? a.town ?? a.suburb ?? a.city ?? a.locality),
+  };
+}
+
+type StageId = 'boundary' | 'farm' | 'loan' | 'indicators' | 'features' | 'review';
 
 interface FarmForm {
   parcelId: string;
@@ -95,7 +147,9 @@ function validateFarm(f: FarmForm): Partial<Record<keyof FarmForm, string>> {
 export function NewFarmPage() {
   const me = useCurrentUser();
   const canDecide = canAccess(me.data?.roles, 'recordDecision');
-  const modelInfo = useModelInfo();
+  // GET /model-info is restricted to RISK_ANALYST, CREDIT_MANAGER and ADMIN; skip it for others so we don't
+  // generate 403 noise. Canonical feature names then fall back to the engine's returned feature map.
+  const modelInfo = useModelInfo(canAccess(me.data?.roles, 'modelInfo'));
   const navigate = useNavigate();
 
   const [stage, setStage] = useState<StageId>('boundary');
@@ -103,22 +157,38 @@ export function NewFarmPage() {
   const [draw, setDraw] = useState<DrawState>(EMPTY_DRAW);
   const drawRef = useRef(draw);
   const [fitKey, setFitKey] = useState(0);
-  const [farm, setFarm] = useState<FarmForm>(EMPTY_FARM);
+  const [farm, setFarm] = useState<FarmForm>(() => ({
+    ...EMPTY_FARM,
+    parcelId: formatAutoParcelId(readNextParcelSeq()),
+  }));
+  const manualFarmFieldsRef = useRef<Set<keyof FarmForm>>(new Set());
   const [terms, setTerms] = useState<LoanTermsForm>(EMPTY_TERMS);
+  const [indicators, setIndicators] = useState<IndicatorFormState>(() => createEmptyIndicators('REAL_SUPPLIED'));
+  const [onlineLoading, setOnlineLoading] = useState(false);
+  const [onlineError, setOnlineError] = useState<string | null>(null);
+  const [onlineSummary, setOnlineSummary] = useState<OnlineFetchSummary | null>(null);
+  const manualIndicatorsEditedRef = useRef(false);
+  const autoFilledCentroidRef = useRef<string | null>(null);
+  const onlineAbortRef = useRef<AbortController | null>(null);
   const [farmTouched, setFarmTouched] = useState(false);
   const [termsTouched, setTermsTouched] = useState(false);
 
   const register = useRegisterParcel();
+  const updateParcel = useUpdateParcel();
   const create = useCreateAssessment();
 
   const draftGeometry = useMemo(() => drawGeometry(draw), [draw]);
   const geometryReview = useMemo(() => (draftGeometry ? reviewGeometry(draftGeometry) : null), [draftGeometry]);
-  const registeredParcel = register.isSuccess ? register.data : null;
+  const registeredParcel = useMemo(() => {
+    if (updateParcel.isSuccess && updateParcel.data) return updateParcel.data;
+    return register.isSuccess ? register.data : null;
+  }, [register.isSuccess, register.data, updateParcel.isSuccess, updateParcel.data]);
   const assessment = create.data?.assessment ?? null;
   const view = useMemo(() => (assessment ? readEngineResult(assessment.result) : null), [assessment]);
 
   const farmErrors = useMemo(() => validateFarm(farm), [farm]);
   const termsErrors = useMemo(() => validateLoanTerms(terms), [terms]);
+  const indicatorValidation = useMemo(() => validateIndicators(indicators), [indicators]);
 
   function applyDraw(next: DrawState) {
     drawRef.current = next;
@@ -138,11 +208,123 @@ export function NewFarmPage() {
   const indicatorsReady = !!assessment && !create.isPending;
   const featuresReady = indicatorsReady && assessment?.status !== 'FAILED';
 
+  // Auto-fill recorded area from the drawn/selected boundary unless the officer manually edited it.
+  const computedAreaHa = boundaryReady && geometryReview ? geometryReview.areaHa : null;
+  useEffect(() => {
+    if (computedAreaHa === null || computedAreaHa <= 0) return;
+    if (manualFarmFieldsRef.current.has('recordedAreaHa')) return;
+    const formatted = Number(computedAreaHa.toFixed(4)).toString();
+    setFarm((prev) => (prev.recordedAreaHa === formatted ? prev : { ...prev, recordedAreaHa: formatted }));
+  }, [computedAreaHa]);
+
+  // Auto-fill state, district, and village from the boundary centroid using reverse geocoding.
+  const centroidLat = boundaryReady && geometryReview?.centroid ? geometryReview.centroid.lat : null;
+  const centroidLon = boundaryReady && geometryReview?.centroid ? geometryReview.centroid.lon : null;
+  useEffect(() => {
+    if (centroidLat === null || centroidLon === null) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const loc = await reverseGeocodeLocation(centroidLat, centroidLon, controller.signal);
+        if (!loc || controller.signal.aborted) return;
+        setFarm((prev) => {
+          const next = { ...prev };
+          if (!manualFarmFieldsRef.current.has('stateName') && loc.stateName) next.stateName = loc.stateName;
+          if (!manualFarmFieldsRef.current.has('districtName') && loc.districtName) next.districtName = loc.districtName;
+          if (!manualFarmFieldsRef.current.has('villageName') && loc.villageName) next.villageName = loc.villageName;
+          return next;
+        });
+      } catch {
+        // Ignore network/abort errors; officer can always enter location fields manually.
+      }
+    }, 350);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [centroidLat, centroidLon]);
+
+  function updateFarmField<K extends keyof FarmForm>(k: K, value: FarmForm[K]) {
+    if (typeof value === 'string' && value.trim() === '') manualFarmFieldsRef.current.delete(k);
+    else manualFarmFieldsRef.current.add(k);
+    setFarm((prev) => ({ ...prev, [k]: value }));
+  }
+
+  const runOnlineIndicatorFetch = useCallback(async (lat: number, lon: number, signal?: AbortSignal) => {
+    onlineAbortRef.current?.abort();
+    const controller = new AbortController();
+    onlineAbortRef.current = controller;
+    const onOuterAbort = () => controller.abort();
+    signal?.addEventListener('abort', onOuterAbort, { once: true });
+
+    setOnlineLoading(true);
+    setOnlineError(null);
+    try {
+      const res = await fetchOnline5YearIndicators(lat, lon, {
+        financedCrop: terms.financedCrop,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      autoFilledCentroidRef.current = `${lat.toFixed(5)},${lon.toFixed(5)}`;
+      manualIndicatorsEditedRef.current = false;
+      setIndicators((prev) => ({
+        ...prev,
+        ...res.patch,
+        dataMode: prev.dataMode === 'SYNTHETIC_DEMONSTRATION' ? 'REAL_SUPPLIED' : prev.dataMode,
+      }));
+      setOnlineSummary(res.summary);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setOnlineError(err instanceof Error ? err.message : 'Failed to fetch 5-year online data.');
+    } finally {
+      signal?.removeEventListener('abort', onOuterAbort);
+      if (!controller.signal.aborted) setOnlineLoading(false);
+    }
+  }, [terms.financedCrop]);
+
+  // Auto-fill 5-year agricultural indicators online when a boundary centroid becomes available.
+  useEffect(() => {
+    if (centroidLat === null || centroidLon === null) return;
+    if (indicators.dataMode === 'SYNTHETIC_DEMONSTRATION') return;
+    const key = `${centroidLat.toFixed(5)},${centroidLon.toFixed(5)}`;
+    if (autoFilledCentroidRef.current === key || manualIndicatorsEditedRef.current) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void runOnlineIndicatorFetch(centroidLat, centroidLon, controller.signal);
+    }, 400);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [centroidLat, centroidLon, indicators.dataMode, runOnlineIndicatorFetch]);
+
+  function handleIndicatorsChange(next: IndicatorFormState) {
+    if (next.dataMode === indicators.dataMode) {
+      manualIndicatorsEditedRef.current = true;
+    }
+    setIndicators(next);
+  }
+
+  function handleManualOnlineFetch() {
+    if (centroidLat === null || centroidLon === null) return;
+    manualIndicatorsEditedRef.current = false;
+    autoFilledCentroidRef.current = null;
+    void runOnlineIndicatorFetch(centroidLat, centroidLon);
+  }
+
   const stages: Stage[] = useMemo(() => {
-    const s = (id: StageId, label: string, description: string): Stage => ({ id, label, description, status: statusFor(id) });
+    const s = (id: StageId, stepNumber: string, stepLabel: string, label: string, description: string): Stage => ({
+      id,
+      stepNumber,
+      stepLabel,
+      label,
+      description,
+      status: statusFor(id),
+    });
     function statusFor(id: StageId): StageStatus {
       if (id === stage) return 'current';
-      const order: StageId[] = ['boundary', 'details', 'indicators', 'features', 'review'];
+      const order: StageId[] = ['boundary', 'farm', 'loan', 'indicators', 'features', 'review'];
       const here = order.indexOf(stage);
       const there = order.indexOf(id);
       if (there < here) {
@@ -154,24 +336,32 @@ export function NewFarmPage() {
       return 'pending';
     }
     return [
-      s('boundary', 'Mark farm boundary', 'Draw or paste the parcel polygon'),
-      s('details', 'Farm & loan details', 'Parcel identity, location and loan terms'),
-      s('indicators', 'Agricultural indicators', 'Live NDVI, rainfall, irrigation, market'),
-      s('features', '59 features & AI risk', 'Model inputs, XGBoost prediction and SHAP'),
-      s('review', 'Officer review', 'Record your human decision'),
+      s('boundary', '1', 'Stage 1', 'Mark farm boundary', 'Draw or paste the parcel polygon'),
+      s('farm', '2a', 'Stage 2a', 'Farm details', 'Parcel identity and location'),
+      s('loan', '2b', 'Stage 2b', 'Loan terms', 'Amount, crop, tenure and season'),
+      s('indicators', '3', 'Stage 3', 'Agricultural indicators', 'Live NDVI, rainfall, irrigation, market'),
+      s('features', '4', 'Stage 4', 'AI risk & SHAP', 'Risk gauge, band and top drivers'),
+      s('review', '5', 'Stage 5', 'Officer review', 'Record your human decision'),
     ];
   }, [stage, assessment, view, create.isError]);
 
   function jumpTo(id: string) { setStage(id as StageId); }
 
   // Stage advance actions ──────────────────────────────────────────────────────
-  function submitBoundary() { if (boundaryReady) setStage('details'); }
+  function submitBoundary() { if (boundaryReady) setStage('farm'); }
 
-  function submitDetails(ev: FormEvent) {
+  function submitFarmDetails(ev: FormEvent) {
+    ev.preventDefault();
+    setFarmTouched(true);
+    if (Object.keys(farmErrors).length > 0) return;
+    setStage('loan');
+  }
+
+  function submitLoanAndAssess(ev: FormEvent) {
     ev.preventDefault();
     setFarmTouched(true);
     setTermsTouched(true);
-    if (Object.keys(farmErrors).length > 0 || Object.keys(termsErrors).length > 0) return;
+    if (Object.keys(farmErrors).length > 0 || Object.keys(termsErrors).length > 0 || Object.keys(indicatorValidation.errors).length > 0) return;
     if (!draftGeometry) return;
     const body: RegisterParcelRequest = {
       parcelId: farm.parcelId.trim(),
@@ -182,18 +372,59 @@ export function NewFarmPage() {
     if (farm.districtName.trim()) body.districtName = farm.districtName.trim();
     if (farm.villageName.trim()) body.villageName = farm.villageName.trim();
     if (farm.soilType) body.soilType = farm.soilType;
+    const ag = toAgriculturalIndicators(indicators);
+    const startAssessmentForParcel = (p: ParcelResponse) => {
+      setStage('indicators');
+      // Chain the assessment call so the officer sees indicators and prediction without an extra click.
+      create.mutate({
+        body: {
+          parcelId: p.parcelId,
+          loanTerms: toLoanTerms(terms),
+          dataMode: indicators.dataMode,
+          ...(ag ? { agriculturalIndicators: ag } : {}),
+        },
+        idempotencyKey: newIdempotencyKey(),
+      });
+    };
+
+    if (registeredParcel && registeredParcel.parcelId === body.parcelId) {
+      updateParcel.mutate(
+        { parcelId: registeredParcel.parcelId, body },
+        { onSuccess: startAssessmentForParcel },
+      );
+      return;
+    }
+
     register.mutate(body, {
       onSuccess: (p) => {
-        setStage('indicators');
-        // Chain the assessment call so the officer sees indicators and prediction without an extra click.
-        create.mutate({ body: { parcelId: p.parcelId, loanTerms: toLoanTerms(terms) }, idempotencyKey: newIdempotencyKey() });
+        const match = /^FARM-(\d+)$/.exec(p.parcelId);
+        const currentSeq = readNextParcelSeq();
+        const usedSeq = match ? Number.parseInt(match[1]!, 10) : currentSeq;
+        writeNextParcelSeq(Math.max(currentSeq, usedSeq) + 1);
+        startAssessmentForParcel(p);
+      },
+      onError: (err) => {
+        if (err instanceof ApiError && err.status === 409 && !manualFarmFieldsRef.current.has('parcelId')) {
+          const nextSeq = readNextParcelSeq() + 1;
+          writeNextParcelSeq(nextSeq);
+          setFarm((prev) => ({ ...prev, parcelId: formatAutoParcelId(nextSeq) }));
+        }
       },
     });
   }
 
   function retryAssessment() {
     if (!registeredParcel) return;
-    create.mutate({ body: { parcelId: registeredParcel.parcelId, loanTerms: toLoanTerms(terms) }, idempotencyKey: newIdempotencyKey() });
+    const ag = toAgriculturalIndicators(indicators);
+    create.mutate({
+      body: {
+        parcelId: registeredParcel.parcelId,
+        loanTerms: toLoanTerms(terms),
+        dataMode: indicators.dataMode,
+        ...(ag ? { agriculturalIndicators: ag } : {}),
+      },
+      idempotencyKey: newIdempotencyKey(),
+    });
   }
 
   function onDecisionRecorded() {
@@ -207,15 +438,6 @@ export function NewFarmPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Parcel management · Add new farm"
-        title="New farm registration & live assessment"
-        description="A guided five-stage workflow: mark the boundary, enter farm and loan details, see the live agricultural indicator analysis, review the 59-feature XGBoost prediction with its SHAP explanation, and record your officer decision."
-        actions={<ButtonLink variant="secondary" to="/parcels" icon={<ArrowLeft className="size-4" />}>Back to Parcel management</ButtonLink>}
-      />
-
-      <StageProgress stages={stages} onJump={jumpTo} />
-
       <FarmSummary
         farm={farm}
         terms={terms}
@@ -223,6 +445,15 @@ export function NewFarmPage() {
         registered={registeredParcel}
         assessment={assessment}
       />
+
+      <PageHeader
+        eyebrow="Parcel management · Add new farm"
+        title="New farm registration & live assessment"
+        description="A guided workflow: mark the boundary, enter farm details and loan terms, review live agricultural indicators, inspect the AI risk score and top SHAP drivers, and record your officer decision."
+        actions={<ButtonLink variant="secondary" to="/parcels" icon={<ArrowLeft className="size-4" />}>Back to Parcel management</ButtonLink>}
+      />
+
+      <StageProgress stages={stages} onJump={jumpTo} />
 
       <div className="mt-4 space-y-4">
         {stage === 'boundary' && (
@@ -241,17 +472,39 @@ export function NewFarmPage() {
           />
         )}
 
-        {stage === 'details' && (
-          <DetailsStage
-            farm={farm} setFarm={setFarm} farmErrors={farmTouched ? farmErrors : {}}
-            terms={terms} setTerms={setTerms} termsErrors={termsTouched ? termsErrors : {}}
+        {stage === 'farm' && (
+          <FarmDetailsStage
+            farm={farm}
+            onFarmChange={updateFarmField}
+            farmErrors={farmTouched ? farmErrors : {}}
             draftGeometry={draftGeometry}
             areaHa={geometryReview && geometryReview.errors.length === 0 ? geometryReview.areaHa : null}
-            basemap={basemap} setBasemap={setBasemap}
-            registerPending={register.isPending}
-            registerError={register.error}
-            onSubmit={submitDetails}
+            basemap={basemap}
+            setBasemap={setBasemap}
+            onSubmit={submitFarmDetails}
             back={backButton('boundary', 'Edit boundary')}
+          />
+        )}
+
+        {stage === 'loan' && (
+          <LoanTermsStage
+            terms={terms}
+            setTerms={setTerms}
+            termsErrors={termsTouched ? termsErrors : {}}
+            indicators={indicators}
+            setIndicators={handleIndicatorsChange}
+            indicatorValidation={indicatorValidation}
+            touched={termsTouched}
+            onAutoFillOnline={handleManualOnlineFetch}
+            onlineLoading={onlineLoading}
+            onlineError={onlineError}
+            onlineSummary={onlineSummary}
+            hasBoundary={centroidLat !== null && centroidLon !== null}
+            registerPending={register.isPending || updateParcel.isPending}
+            registerError={updateParcel.error ?? register.error}
+            isUpdatingExisting={!!registeredParcel && registeredParcel.parcelId === farm.parcelId.trim()}
+            onSubmit={submitLoanAndAssess}
+            back={backButton('farm', 'Edit farm details')}
           />
         )}
 
@@ -263,7 +516,7 @@ export function NewFarmPage() {
             assessment={assessment}
             view={view}
             onContinue={() => setStage('features')}
-            back={backButton('details', 'Edit details')}
+            back={backButton('loan', 'Edit loan terms')}
             canContinue={featuresReady}
           />
         )}
@@ -317,7 +570,11 @@ function FarmSummary({ farm, terms, geometryReview, registered, assessment }:
       : <span className="text-ink-muted">Pending</span>],
   ];
   return (
-    <div className="rounded-xl border border-line bg-panel p-3 shadow-sm">
+    <div
+      role="region"
+      aria-label="Farm summary"
+      className="sticky top-16 z-10 mb-4 rounded-xl border border-line bg-panel/95 px-4 py-2.5 shadow-sm backdrop-blur"
+    >
       <div className="grid gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
         {bits.map(([k, v]) => (
           <div key={k} className="min-w-0">
@@ -342,9 +599,9 @@ function BoundaryStage({ draw, onDraw, basemap, onBasemapChange, draftGeometry, 
       <CardHeader title="Stage 1 · Mark the farm boundary" subtitle="Draw the parcel polygon on the interactive satellite map. Area is computed as a browser preview and recomputed geodesically by the SARJAN API when the parcel is registered." icon={<MapPinned className="size-5" />} />
       <CardBody>
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-          <ParcelMap className="h-[26rem] min-h-[22rem] rounded-lg" geometry={draftGeometry} basemap={basemap}
+          <ParcelMap className="h-[38rem] min-h-[32rem] lg:h-[44rem] rounded-lg" geometry={draftGeometry} basemap={basemap}
             onBasemapChange={onBasemapChange} draw={draw} onDraw={onDraw} fitKey={`boundary:${fitKey}`}
-            emptyMessage="Start drawing to mark the farm boundary." />
+            emptyMessage="" />
           <aside className="space-y-4">
             <div className="rounded-lg border border-line p-3">
               <p className="mb-2 text-sm font-semibold text-ink">Drawing tools</p>
@@ -408,92 +665,62 @@ function countVertices(g: ParcelGeometry): number {
   return rings.reduce((n, p) => n + p.reduce((m, r) => m + r.length, 0), 0);
 }
 
-// ─── Stage 2 — Details ──────────────────────────────────────────────────────────
-function DetailsStage({ farm, setFarm, farmErrors, terms, setTerms, termsErrors, draftGeometry, areaHa, basemap, setBasemap, registerPending, registerError, onSubmit, back }:
-  { farm: FarmForm; setFarm: (f: FarmForm) => void; farmErrors: Partial<Record<keyof FarmForm, string>>;
-    terms: LoanTermsForm; setTerms: (t: LoanTermsForm) => void; termsErrors: Partial<Record<keyof LoanTermsForm, string>>;
-    draftGeometry: ParcelGeometry | null; areaHa: number | null;
-    basemap: BasemapId; setBasemap: (b: BasemapId) => void;
-    registerPending: boolean; registerError: unknown;
-    onSubmit: (e: FormEvent) => void; back: React.ReactNode }) {
-  const setFarmField = <K extends keyof FarmForm>(k: K) => (v: FarmForm[K]) => setFarm({ ...farm, [k]: v });
-  const setTermsField = <K extends keyof LoanTermsForm>(k: K) => (v: LoanTermsForm[K]) => setTerms({ ...terms, [k]: v });
+// ─── Stage 2a — Farm details ────────────────────────────────────────────────────
+function FarmDetailsStage({
+  farm, onFarmChange, farmErrors, draftGeometry, areaHa, basemap, setBasemap, onSubmit, back,
+}: {
+  farm: FarmForm;
+  onFarmChange: <K extends keyof FarmForm>(k: K, v: FarmForm[K]) => void;
+  farmErrors: Partial<Record<keyof FarmForm, string>>;
+  draftGeometry: ParcelGeometry | null;
+  areaHa: number | null;
+  basemap: BasemapId;
+  setBasemap: (b: BasemapId) => void;
+  onSubmit: (e: FormEvent) => void;
+  back: React.ReactNode;
+}) {
+  const setFarmField = <K extends keyof FarmForm>(k: K) => (v: FarmForm[K]) => onFarmChange(k, v);
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <Card>
-        <CardHeader title="Stage 2 · Farm & loan details"
-          subtitle="Everything the SARJAN API needs beyond the boundary. The engine re-validates these values."
-          icon={<FileCheck2 className="size-5" />} />
+        <CardHeader
+          title="Stage 2a · Farm details"
+          subtitle="Parcel identity and location (6 fields). Next: loan terms."
+          icon={<Sprout className="size-5" />}
+        />
         <CardBody className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="space-y-6">
-              <section aria-labelledby="farm-section" className="space-y-4">
-                <h3 id="farm-section" className="flex items-center gap-2 text-sm font-semibold text-ink"><Sprout className="size-4 text-brand-700" />Farm details</h3>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Field label="Parcel / application ID" required error={farmErrors.parcelId}
-                    hint="A unique identifier for this farm (e.g. SYN-PB-LDH-000123). Rejected with 409 if already registered.">
-                    {(id, d) => <Input id={id} aria-describedby={d} value={farm.parcelId}
-                      invalid={!!farmErrors.parcelId} onChange={(e) => setFarmField('parcelId')(e.target.value)} maxLength={64} autoComplete="off" />}
-                  </Field>
-                  <Field label="Recorded area (ha)" error={farmErrors.recordedAreaHa}
-                    hint="From the land record. The geodesic area computed by the API is kept alongside this value.">
-                    {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={farm.recordedAreaHa}
-                      invalid={!!farmErrors.recordedAreaHa} onChange={(e) => setFarmField('recordedAreaHa')(e.target.value)} placeholder={areaHa !== null ? `e.g. ${areaHa.toFixed(2)}` : ''} />}
-                  </Field>
-                  <Field label="State" error={farmErrors.stateName}>
-                    {(id, d) => <Input id={id} aria-describedby={d} value={farm.stateName}
-                      invalid={!!farmErrors.stateName} onChange={(e) => setFarmField('stateName')(e.target.value)} maxLength={100} />}
-                  </Field>
-                  <Field label="District" error={farmErrors.districtName}>
-                    {(id, d) => <Input id={id} aria-describedby={d} value={farm.districtName}
-                      invalid={!!farmErrors.districtName} onChange={(e) => setFarmField('districtName')(e.target.value)} maxLength={100} />}
-                  </Field>
-                  <Field label="Village" error={farmErrors.villageName}>
-                    {(id, d) => <Input id={id} aria-describedby={d} value={farm.villageName}
-                      invalid={!!farmErrors.villageName} onChange={(e) => setFarmField('villageName')(e.target.value)} maxLength={100} />}
-                  </Field>
-                  <Field label="Soil type" hint="Optional. Guides the agronomy benchmarks; not required by the model.">
-                    {(id) => (
-                      <Select id={id} value={farm.soilType} onChange={(e) => setFarmField('soilType')(e.target.value as SoilType | '')}>
-                        <option value="">Not specified</option>
-                        {SOIL_TYPES.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
-                      </Select>
-                    )}
-                  </Field>
-                </div>
-              </section>
-
-              <section aria-labelledby="loan-section" className="space-y-4">
-                <h3 id="loan-section" className="flex items-center gap-2 text-sm font-semibold text-ink"><Banknote className="size-4 text-brand-700" />Loan details</h3>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Field label="Loan amount (INR)" required error={termsErrors.loanAmountInr}>
-                    {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.loanAmountInr}
-                      invalid={!!termsErrors.loanAmountInr} onChange={(e) => setTermsField('loanAmountInr')(e.target.value)} />}
-                  </Field>
-                  <Field label="Financed crop" hint="Optional; recorded with the application.">
-                    {(id) => (
-                      <Select id={id} value={terms.financedCrop} onChange={(e) => setTermsField('financedCrop')(e.target.value as LoanTermsForm['financedCrop'])}>
-                        <option value="">Not specified</option>
-                        {FINANCED_CROPS.map((c) => <option key={c} value={c}>{humanize(c)}</option>)}
-                      </Select>
-                    )}
-                  </Field>
-                  <Field label="Loan-to-scale-of-finance ratio" error={termsErrors.loanToSofRatio}
-                    hint="Loan per hectare ÷ the district scale of finance. Give this, the scale of finance, or both.">
-                    {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.loanToSofRatio}
-                      invalid={!!termsErrors.loanToSofRatio} onChange={(e) => setTermsField('loanToSofRatio')(e.target.value)} />}
-                  </Field>
-                  <Field label="Scale of finance (INR per ha)" error={termsErrors.scaleOfFinanceInrHa}>
-                    {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.scaleOfFinanceInrHa}
-                      invalid={!!termsErrors.scaleOfFinanceInrHa} onChange={(e) => setTermsField('scaleOfFinanceInrHa')(e.target.value)} />}
-                  </Field>
-                  <Field label="Financed season" required error={termsErrors.financedSeason}
-                    hint={`The current model supports ${DEFAULT_SEASON} only; other seasons are reported as not assessable.`}>
-                    {(id, d) => <Input id={id} aria-describedby={d} value={terms.financedSeason}
-                      invalid={!!termsErrors.financedSeason} onChange={(e) => setTermsField('financedSeason')(e.target.value)} />}
-                  </Field>
-                </div>
-              </section>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Parcel / application ID" required error={farmErrors.parcelId}
+                hint="A unique identifier for this farm (e.g. SYN-PB-LDH-000123). Rejected with 409 if already registered.">
+                {(id, d) => <Input id={id} aria-describedby={d} value={farm.parcelId}
+                  invalid={!!farmErrors.parcelId} onChange={(e) => setFarmField('parcelId')(e.target.value)} maxLength={64} autoComplete="off" />}
+              </Field>
+              <Field label="Recorded area (ha)" error={farmErrors.recordedAreaHa}
+                hint="From the land record. The geodesic area computed by the API is kept alongside this value.">
+                {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={farm.recordedAreaHa}
+                  invalid={!!farmErrors.recordedAreaHa} onChange={(e) => setFarmField('recordedAreaHa')(e.target.value)} placeholder={areaHa !== null ? `e.g. ${areaHa.toFixed(2)}` : ''} />}
+              </Field>
+              <Field label="State" error={farmErrors.stateName}>
+                {(id, d) => <Input id={id} aria-describedby={d} value={farm.stateName}
+                  invalid={!!farmErrors.stateName} onChange={(e) => setFarmField('stateName')(e.target.value)} maxLength={100} />}
+              </Field>
+              <Field label="District" error={farmErrors.districtName}>
+                {(id, d) => <Input id={id} aria-describedby={d} value={farm.districtName}
+                  invalid={!!farmErrors.districtName} onChange={(e) => setFarmField('districtName')(e.target.value)} maxLength={100} />}
+              </Field>
+              <Field label="Village" error={farmErrors.villageName}>
+                {(id, d) => <Input id={id} aria-describedby={d} value={farm.villageName}
+                  invalid={!!farmErrors.villageName} onChange={(e) => setFarmField('villageName')(e.target.value)} maxLength={100} />}
+              </Field>
+              <Field label="Soil type" hint="Optional. Guides the agronomy benchmarks; not required by the model.">
+                {(id) => (
+                  <Select id={id} value={farm.soilType} onChange={(e) => setFarmField('soilType')(e.target.value as SoilType | '')}>
+                    <option value="">Not specified</option>
+                    {SOIL_TYPES.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
+                  </Select>
+                )}
+              </Field>
             </div>
 
             <aside className="space-y-3">
@@ -503,17 +730,110 @@ function DetailsStage({ farm, setFarm, farmErrors, terms, setTerms, termsErrors,
               <div className="rounded-lg border border-line bg-surface/40 p-3 text-xs text-ink-soft">
                 <p className="font-medium text-ink">Area {areaHa !== null ? `≈ ${formatNumber(areaHa, 4)} ha` : '—'}</p>
                 <p>Vertices {draftGeometry ? countVertices(draftGeometry) : '—'}</p>
-                <p className="mt-1 text-ink-muted">The API recomputes the official area with PostGIS during registration.</p>
               </div>
             </aside>
           </div>
 
-          {registerError ? <ErrorState error={registerError} title="The parcel was not registered" /> : null}
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+            {back}
+            <Button type="submit" icon={<ArrowRight className="size-4" />}>
+              Continue to loan terms
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
+    </form>
+  );
+}
+
+// ─── Stage 2b — Loan terms ──────────────────────────────────────────────────────
+function LoanTermsStage({
+  terms, setTerms, termsErrors, indicators, setIndicators, indicatorValidation, touched,
+  onAutoFillOnline, onlineLoading, onlineError, onlineSummary, hasBoundary,
+  registerPending, registerError, isUpdatingExisting, onSubmit, back,
+}: {
+  terms: LoanTermsForm;
+  setTerms: (t: LoanTermsForm) => void;
+  termsErrors: Partial<Record<keyof LoanTermsForm, string>>;
+  indicators: IndicatorFormState;
+  setIndicators: (s: IndicatorFormState) => void;
+  indicatorValidation: IndicatorValidation;
+  touched: boolean;
+  onAutoFillOnline: () => void;
+  onlineLoading: boolean;
+  onlineError: string | null;
+  onlineSummary: OnlineFetchSummary | null;
+  hasBoundary: boolean;
+  registerPending: boolean;
+  registerError: unknown;
+  isUpdatingExisting: boolean;
+  onSubmit: (e: FormEvent) => void;
+  back: React.ReactNode;
+}) {
+  const setTermsField = <K extends keyof LoanTermsForm>(k: K) => (v: LoanTermsForm[K]) => setTerms({ ...terms, [k]: v });
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <Card>
+        <CardHeader
+          title="Stage 2b · Loan terms"
+          subtitle="Enter the 6 loan application terms. Agricultural indicators are auto-fetched from the parcel centroid."
+          icon={<Banknote className="size-5" />}
+        />
+        <CardBody className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Loan amount (INR)" required error={termsErrors.loanAmountInr}>
+              {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.loanAmountInr}
+                invalid={!!termsErrors.loanAmountInr} onChange={(e) => setTermsField('loanAmountInr')(e.target.value)} />}
+            </Field>
+            <Field label="Financed crop" hint="Optional; recorded with the application.">
+              {(id) => (
+                <Select id={id} value={terms.financedCrop} onChange={(e) => setTermsField('financedCrop')(e.target.value as LoanTermsForm['financedCrop'])}>
+                  <option value="">Not specified</option>
+                  {FINANCED_CROPS.map((c) => <option key={c} value={c}>{humanize(c)}</option>)}
+                </Select>
+              )}
+            </Field>
+            <Field label="Loan-to-scale-of-finance ratio" error={termsErrors.loanToSofRatio}
+              hint="Loan per hectare ÷ the district scale of finance. Give this, the scale of finance, or both.">
+              {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.loanToSofRatio}
+                invalid={!!termsErrors.loanToSofRatio} onChange={(e) => setTermsField('loanToSofRatio')(e.target.value)} />}
+            </Field>
+            <Field label="Scale of finance (INR per ha)" error={termsErrors.scaleOfFinanceInrHa}>
+              {(id, d) => <Input id={id} aria-describedby={d} inputMode="decimal" value={terms.scaleOfFinanceInrHa}
+                invalid={!!termsErrors.scaleOfFinanceInrHa} onChange={(e) => setTermsField('scaleOfFinanceInrHa')(e.target.value)} />}
+            </Field>
+            <Field label="Loan tenure (months)" error={termsErrors.loanTenureMonths}
+              hint={formatLoanTenure(terms.loanTenureMonths) ?? 'Duration the loan is requested for (1–360 months, e.g. 6, 12, 24, 36).'}>
+              {(id, d) => <Input id={id} aria-describedby={d} inputMode="numeric" placeholder="12" value={terms.loanTenureMonths}
+                invalid={!!termsErrors.loanTenureMonths} onChange={(e) => setTermsField('loanTenureMonths')(e.target.value)} />}
+            </Field>
+            <Field label="Financed season" required error={termsErrors.financedSeason}
+              hint={`The current model supports ${DEFAULT_SEASON} only; other seasons are reported as not assessable.`}>
+              {(id, d) => <Input id={id} aria-describedby={d} value={terms.financedSeason}
+                invalid={!!termsErrors.financedSeason} onChange={(e) => setTermsField('financedSeason')(e.target.value)} />}
+            </Field>
+          </div>
+
+          <AgriculturalIndicatorForm
+            value={indicators}
+            onChange={setIndicators}
+            validation={indicatorValidation}
+            touched={touched}
+            collapsible
+            defaultOpen={false}
+            onAutoFillOnline={onAutoFillOnline}
+            onlineLoading={onlineLoading}
+            onlineError={onlineError}
+            onlineSummary={onlineSummary}
+            hasBoundary={hasBoundary}
+          />
+
+          {registerError ? <ErrorState error={registerError} title={isUpdatingExisting ? 'The parcel was not updated' : 'The parcel was not registered'} /> : null}
 
           <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
             {back}
             <Button type="submit" loading={registerPending} icon={<Send className="size-4" />}>
-              Register & start assessment
+              {isUpdatingExisting ? 'Update parcel & re-run assessment' : 'Register & start assessment'}
             </Button>
           </div>
         </CardBody>
@@ -687,101 +1007,152 @@ function IndicatorsStage({ isPending, error, onRetry, assessment, view, onContin
   );
 }
 
-// ─── Stage 4 — 59 features + XGBoost + SHAP ─────────────────────────────────────
+// ─── Stage 4 — AI risk & SHAP (with Advanced / Analyst view) ───────────────────
 function FeaturesStage({ assessment, view, canonical, canonicalCount, onContinue, back }:
   { assessment: AssessmentResponse; view: EngineView; canonical: string[]; canonicalCount: number | null;
     onContinue: () => void; back: React.ReactNode }) {
-  const [tab, setTab] = useState<'features' | 'risk' | 'shap'>('features');
+  const [analystView, setAnalystView] = useState(false);
   const canonicalCountShown = canonicalCount;
   const hasRisk = assessment.status === 'COMPLETED' && assessment.risk;
+  const bandTone = assessment.risk?.band === 'High' ? 'high' : assessment.risk?.band === 'Medium' ? 'medium' : 'low';
+  const top3Shap = useMemo(() => {
+    if (!view.explainability) return [];
+    return [...view.explainability.increasing, ...view.explainability.protective]
+      .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution))
+      .slice(0, 3);
+  }, [view.explainability]);
+
   return (
     <Card>
-      <CardHeader title="Stage 4 · 59-feature analysis and AI risk assessment"
-        subtitle="Model inputs the engine prepared, the XGBoost prediction it returned, and the SHAP factors that explain it."
-        icon={<Sprout className="size-5" />} />
-      <CardBody className="space-y-5">
-        <div role="tablist" className="grid grid-cols-3 gap-1 rounded-lg border border-line-strong bg-surface p-0.5">
-          {[
-            { k: 'features' as const, label: `59-feature analysis${canonicalCountShown ? ` (${canonicalCountShown})` : ''}` },
-            { k: 'risk' as const, label: 'XGBoost risk prediction' },
-            { k: 'shap' as const, label: 'SHAP explainability' },
-          ].map((t) => (
-            <button key={t.k} type="button" role="tab" aria-selected={tab === t.k} onClick={() => setTab(t.k)}
-              className={cx('rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                tab === t.k ? 'bg-panel text-brand-700 shadow-sm' : 'text-ink-soft hover:text-ink')}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        {tab === 'features' && (
-          <section aria-labelledby="features-h" className="space-y-3">
-            <h3 id="features-h" className="text-sm font-semibold text-ink">Model inputs ({canonicalCountShown ?? '—'})</h3>
-            <p className="text-sm text-ink-soft">
-              All inputs the engine prepared for the XGBoost model. Each feature is calculated from the agricultural
-              indicators above, supplied by the application, imputed by the engine, or reported as not available.
-            </p>
-            <FeatureTable view={view} canonical={canonical} />
-          </section>
-        )}
-
-        {tab === 'risk' && (
-          <section aria-labelledby="risk-h" className="space-y-4">
-            <h3 id="risk-h" className="text-sm font-semibold text-ink">XGBoost risk prediction</h3>
-            {hasRisk && view.prediction ? (
-              <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-                <div className="rounded-xl border border-line bg-panel p-4">
-                  <RiskGauge probability={view.prediction.probability}
-                    band={view.prediction.band}
-                    mediumMin={view.prediction.thresholds.mediumMin}
-                    highMin={view.prediction.thresholds.highMin} />
-                </div>
-                <div className="space-y-4">
-                  <KeyValue columns={3} items={[
-                    ['Risk score', assessment.risk ? `${assessment.risk.score} / 100` : '—'],
-                    ['Risk band', assessment.risk?.band ?? '—'],
-                    ['Probability', assessment.risk ? `${(assessment.risk.probability * 100).toFixed(2)}%` : '—'],
-                    ['Model', view.prediction.modelName ?? '—'],
-                    ['Version', <code key="v" className="font-mono text-xs">{view.prediction.modelVersion ?? assessment.risk?.modelVersion ?? '—'}</code>],
-                    ['Type', view.prediction.modelType ?? '—'],
-                    ['Score scale', view.prediction.scoreScale ?? '—'],
-                    ['Prediction point', view.prediction.predictionPoint ?? '—'],
-                    ['Model input status', view.modelInputStatus ? humanize(view.modelInputStatus) : '—'],
-                  ]} />
-                  <ThresholdLegend
-                    mediumMin={view.prediction.thresholds.mediumMin}
-                    highMin={view.prediction.thresholds.highMin}
-                    probability={view.prediction.probability} />
-                  <Alert tone="info">
-                    This is a decision-support estimate. SARJAN does not approve or reject loan applications.
-                    The decision remains with the authorized human officer in the next stage.
-                  </Alert>
-                </div>
+      <CardHeader
+        title="Stage 4 · AI risk assessment"
+        subtitle="Risk gauge, risk band, and top 3 SHAP drivers for officer review."
+        icon={<Sprout className="size-5" />}
+        action={
+          <Button
+            type="button"
+            variant={analystView ? 'primary' : 'secondary'}
+            size="sm"
+            aria-expanded={analystView}
+            onClick={() => setAnalystView((v) => !v)}
+            icon={<SlidersHorizontal className="size-4" />}
+          >
+            {analystView ? 'Hide Advanced / Analyst view' : 'Advanced / Analyst view'}
+          </Button>
+        }
+      />
+      <CardBody className="space-y-6">
+        {hasRisk && view.prediction ? (
+          <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-line bg-panel p-4">
+              <RiskGauge
+                probability={view.prediction.probability}
+                band={view.prediction.band}
+                mediumMin={view.prediction.thresholds.mediumMin}
+                highMin={view.prediction.thresholds.highMin}
+              />
+              <div className="mt-3 flex items-center gap-2">
+                <Badge tone={bandTone} className="text-sm px-3 py-1">
+                  {assessment.risk!.band} risk
+                </Badge>
+                <span className="text-sm font-semibold tabular-nums text-ink">
+                  {assessment.risk!.score} / 100
+                </span>
               </div>
-            ) : (
-              <EmptyState title="No risk score returned">
-                The engine did not produce a risk score for this assessment. See the warnings in Stage 3 for the reason.
-              </EmptyState>
-            )}
-          </section>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold text-ink">Top 3 SHAP factors</h3>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  Strongest drivers behind this score. Positive values push risk higher; negative values reduce risk.
+                </p>
+                {top3Shap.length > 0 ? (
+                  <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface/40">
+                    {top3Shap.map((c) => {
+                      const up = c.direction === 'increases_risk';
+                      return (
+                        <li key={c.feature} className="flex items-center justify-between gap-3 px-4 py-3">
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-medium text-ink">{c.displayName}</div>
+                            <div className="text-xs text-ink-muted">Value: {formatNumber(c.value)}</div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className={cx('inline-flex items-center gap-1 text-xs font-medium', up ? 'text-risk-high' : 'text-risk-low')}>
+                              {up ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}
+                              {up ? 'Increases risk' : 'Reduces risk'}
+                            </span>
+                            <code className="rounded bg-panel px-2 py-0.5 font-mono text-xs tabular-nums text-ink-soft ring-1 ring-line">
+                              {c.contribution > 0 ? '+' : ''}{c.contribution.toFixed(3)}
+                            </code>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-sm text-ink-muted">No SHAP factors were returned for this assessment.</p>
+                )}
+              </div>
+
+              <ThresholdLegend
+                mediumMin={view.prediction.thresholds.mediumMin}
+                highMin={view.prediction.thresholds.highMin}
+                probability={view.prediction.probability}
+              />
+
+              <Alert tone="info">
+                This is a decision-support estimate. SARJAN does not approve or reject loan applications.
+                The decision remains with the authorized human officer in the next stage.
+              </Alert>
+            </div>
+          </div>
+        ) : (
+          <EmptyState title="No risk score returned">
+            The engine did not produce a risk score for this assessment. See the warnings in Stage 3 for the reason.
+          </EmptyState>
         )}
 
-        {tab === 'shap' && (
-          <section aria-labelledby="shap-h" className="space-y-4">
-            <h3 id="shap-h" className="text-sm font-semibold text-ink">SHAP explainability — why the model gave this score</h3>
-            <p className="text-sm text-ink-soft">
-              SHAP measures each feature's contribution to the model's log-odds. Positive contributions push the
-              prediction towards higher risk; negative contributions pull it towards lower risk. These are
-              associations learned by the model, not statements of cause.
-            </p>
-            {view.explainability ? (
-              <ExplanationPanel explainability={view.explainability} />
-            ) : (
-              <EmptyState title="No SHAP explanation available">
-                Explanations exist only for assessments that produced a risk score.
-              </EmptyState>
-            )}
-          </section>
+        {analystView && (
+          <div className="space-y-6 border-t border-line pt-6" data-testid="analyst-view">
+            <section aria-labelledby="model-meta-h" className="space-y-3">
+              <h3 id="model-meta-h" className="text-sm font-semibold text-ink">Model metadata</h3>
+              {hasRisk && view.prediction ? (
+                <KeyValue columns={3} items={[
+                  ['Model', view.prediction.modelName ?? '—'],
+                  ['Version', <code key="v" className="font-mono text-xs">{view.prediction.modelVersion ?? assessment.risk?.modelVersion ?? '—'}</code>],
+                  ['Type', view.prediction.modelType ?? '—'],
+                  ['Score scale', view.prediction.scoreScale ?? '—'],
+                  ['Prediction point', view.prediction.predictionPoint ?? '—'],
+                  ['Model input status', view.modelInputStatus ? humanize(view.modelInputStatus) : '—'],
+                ]} />
+              ) : (
+                <p className="text-sm text-ink-muted">No model prediction metadata available.</p>
+              )}
+            </section>
+
+            <section aria-labelledby="shap-h" className="space-y-3">
+              <h3 id="shap-h" className="text-sm font-semibold text-ink">Full SHAP explainability</h3>
+              {view.explainability ? (
+                <ExplanationPanel explainability={view.explainability} />
+              ) : (
+                <EmptyState title="No SHAP explanation available">
+                  Explanations exist only for assessments that produced a risk score.
+                </EmptyState>
+              )}
+            </section>
+
+            <section aria-labelledby="features-h" className="space-y-3">
+              <h3 id="features-h" className="text-sm font-semibold text-ink">
+                Model inputs ({canonicalCountShown ?? '—'})
+              </h3>
+              <p className="text-sm text-ink-soft">
+                All inputs the engine prepared for the XGBoost model. Each feature is calculated from the agricultural
+                indicators above, supplied by the application, imputed by the engine, or reported as not available.
+              </p>
+              <FeatureTable view={view} canonical={canonical} />
+            </section>
+          </div>
         )}
 
         <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
@@ -820,6 +1191,20 @@ function ReviewStage({ farm, terms, registeredParcel, assessment, view, canDecid
   const [form, setForm] = useState<DecisionForm>({ decision: '', comments: '', overrideReason: '' });
   const [touched, setTouched] = useState(false);
   const [confirming, setConfirming] = useState(false);
+
+  const askedAmountInr = useMemo(() => {
+    const raw = terms.loanAmountInr ? Number(terms.loanAmountInr) : Number(view.loanTerms?.loan_amount_inr ?? 0);
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
+  }, [terms.loanAmountInr, view.loanTerms]);
+
+  const sanctionPlan = useMemo(() => {
+    if (!assessment.risk || askedAmountInr <= 0) return null;
+    return computeLoanSanctionPlan(askedAmountInr, assessment.risk.score, assessment.risk.band);
+  }, [assessment.risk, askedAmountInr]);
+
+  const [selectedSanctionId, setSelectedSanctionId] = useState<string>('');
+  const activeSanctionId = selectedSanctionId || (sanctionPlan ? `pct-${sanctionPlan.recommendedPercentage}` : '');
+  const selectedSanction = sanctionPlan?.options.find((o) => o.id === activeSanctionId) ?? sanctionPlan?.options[0] ?? null;
 
   const alreadyDecided = !!assessment.officerDecision;
   const canRecord = canDecide && !alreadyDecided && assessment.status !== 'FAILED' && !!assessment.applicationId;
@@ -954,6 +1339,8 @@ function ReviewStage({ farm, terms, registeredParcel, assessment, view, canDecid
                 <div className="mt-3 space-y-4">
                   <KeyValue items={[
                     ['Decision', humanize(form.decision)],
+                    ...(selectedSanction ? [['Sanction amount', `${formatInr(selectedSanction.amountInr)} (${selectedSanction.percentage}% of asked)`] as [string, string]] : []),
+                    ...(formatLoanTenure(terms.loanTenureMonths) ? [['Loan tenure', formatLoanTenure(terms.loanTenureMonths)!] as [string, string]] : []),
                     ['Override', override ? 'Yes' : 'No'],
                     ['Comments', form.comments.trim()],
                     ['Override reason', form.overrideReason.trim() || '—'],
@@ -966,6 +1353,13 @@ function ReviewStage({ farm, terms, registeredParcel, assessment, view, canDecid
                 </div>
               ) : (
                 <form noValidate onSubmit={review} className="mt-3 space-y-4">
+                  {sanctionPlan && (
+                    <LoanSanctionRecommendation
+                      plan={sanctionPlan}
+                      selectedOptionId={activeSanctionId}
+                      onSelectOption={(opt) => setSelectedSanctionId(opt.id)}
+                    />
+                  )}
                   <fieldset>
                     <legend className="mb-2 text-sm font-medium text-ink">Decision<span className="ml-0.5 text-risk-high" aria-hidden>*</span></legend>
                     <div className="grid gap-2 sm:grid-cols-2">

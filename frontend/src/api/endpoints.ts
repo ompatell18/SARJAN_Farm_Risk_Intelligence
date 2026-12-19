@@ -1,4 +1,5 @@
 import type { ApiClient } from './client';
+import { narrativeEndpoints } from './narrative';
 import type {
   AssessmentFilters, AssessmentResponse, AssessmentSummary, AuditEventResponse, AuditFilters, CreateAssessmentRequest,
   CurrentUser, DecisionFilters, DecisionResponse, ModelInfo, PageResponse, ParcelResponse, RecordDecisionRequest,
@@ -8,8 +9,11 @@ import type {
 /** Every Core API endpoint the web app uses (docs/06-security/04_authorization_matrix.md). */
 export function endpoints(api: ApiClient) {
   return {
+    ...narrativeEndpoints(api),
     me: () => api.get<CurrentUser>('/api/v1/me'),
     registerParcel: (body: RegisterParcelRequest) => api.post<ParcelResponse>('/api/v1/parcels', body).then((r) => r.data),
+    updateParcel: (parcelId: string, body: RegisterParcelRequest) =>
+      api.put<ParcelResponse>(`/api/v1/parcels/${encodeURIComponent(parcelId)}`, body).then((r) => r.data),
     getParcel: (parcelId: string) => api.get<ParcelResponse>(`/api/v1/parcels/${encodeURIComponent(parcelId)}`),
     createAssessment: (body: CreateAssessmentRequest, idempotencyKey: string) =>
       api.post<AssessmentResponse>('/api/v1/assessments', body, { headers: { 'Idempotency-Key': idempotencyKey } })

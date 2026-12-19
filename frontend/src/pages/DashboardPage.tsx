@@ -1,4 +1,4 @@
-import { ClipboardCheck, FilePlus2, FileSearch, Gauge, History, MapPinned, ScrollText, BarChart3 } from 'lucide-react';
+import { ClipboardCheck, FileSearch, Gauge, History, MapPinned, ScrollText, BarChart3 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useAssessments, useAuditEvents, useCurrentUser, useDecisions } from '../api/queries';
 import type { AssessmentFilters, AuditFilters, DecisionFilters, Role } from '../api/types';
@@ -9,6 +9,7 @@ import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/ui/Feedback';
 import { PageHeader } from '../components/ui/PageHeader';
 import { canAccess, ROLE_LABEL } from '../lib/access';
+import { GovtEmblem, TricolourStrip } from '../components/layout/GovtEmblem';
 
 /** A count from a backend total (size=1 query): exact across all stored records, not a page sample. */
 function useTotal(kind: 'assessments' | 'decisions' | 'audit', filters: Record<string, string>, enabled = true) {
@@ -55,8 +56,7 @@ function BandDistribution({ low, medium, high }: { low?: number; medium?: number
 
 function QuickActions({ roles }: { roles: Role[] }) {
   const actions: Array<[boolean, string, string, ReactNode]> = [
-    [canAccess(roles, 'createAssessment'), 'New assessment', '/assessments/new', <FilePlus2 className="size-4" />],
-    [canAccess(roles, 'registerParcel'), 'Register parcel', '/parcels/new', <MapPinned className="size-4" />],
+    [canAccess(roles, 'registerParcel'), 'Register parcel', '/parcels/new-farm', <MapPinned className="size-4" />],
     [roles.includes('LOAN_OFFICER'), 'Record decisions', '/decisions/pending', <ClipboardCheck className="size-4" />],
     [canAccess(roles, 'decisionReview'), 'Review decisions', '/decisions', <FileSearch className="size-4" />],
     [canAccess(roles, 'analysis') && roles.includes('RISK_ANALYST'), 'Indicators & explanations', '/analysis', <BarChart3 className="size-4" />],
@@ -97,6 +97,15 @@ export function DashboardPage() {
   const name = me.data?.username ?? 'there';
   return (
     <>
+      <div className="mb-5 overflow-hidden rounded-xl border border-line bg-panel">
+        <TricolourStrip height={8} />
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <GovtEmblem size={44} />
+          <div className="hidden text-right text-[11px] text-ink-muted sm:block">
+            Decision support system · For authorised use only
+          </div>
+        </div>
+      </div>
       <PageHeader
         eyebrow={roles.map((r) => ROLE_LABEL[r]).join(' · ')}
         title={`Welcome, ${name}`}

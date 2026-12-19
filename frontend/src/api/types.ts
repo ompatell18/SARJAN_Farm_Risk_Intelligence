@@ -16,6 +16,15 @@ export const SOIL_TYPES: readonly SoilType[] = ['ALLUVIAL', 'BLACK_COTTON', 'RED
 export const FINANCED_CROPS = ['RICE', 'WHEAT', 'COTTON', 'SOYBEAN', 'MAIZE', 'GROUNDNUT', 'PIGEON_PEA', 'PEARL_MILLET',
   'SORGHUM', 'MUSTARD', 'CHICKPEA'] as const;
 export type FinancedCrop = (typeof FINANCED_CROPS)[number];
+export const CROP_TYPES = [...FINANCED_CROPS, 'FALLOW'] as const;
+export type CropType = (typeof CROP_TYPES)[number];
+export const IRRIGATION_TYPES = ['CANAL', 'TUBEWELL', 'OPEN_WELL', 'DRIP_SPRINKLER', 'TANK', 'NONE'] as const;
+export type IrrigationType = (typeof IRRIGATION_TYPES)[number];
+export const ROAD_TYPES = ['PAVED_ALL_WEATHER', 'GRAVEL', 'KUCHCHA'] as const;
+export type RoadType = (typeof ROAD_TYPES)[number];
+export const HISTORY_SEASONS = ['KHARIF_2021', 'RABI_2021_22', 'KHARIF_2022', 'RABI_2022_23', 'KHARIF_2023'] as const;
+export type HistorySeasonId = (typeof HISTORY_SEASONS)[number];
+export type DataMode = 'AUTO' | 'SYNTHETIC_DEMONSTRATION' | 'REAL_SUPPLIED';
 export type AuditOutcome = 'SUCCESS' | 'FAILURE' | 'DENIED';
 export const AUDIT_EVENT_TYPES = ['PARCEL_REGISTERED', 'ASSESSMENT_CREATED', 'ASSESSMENT_ENGINE_FAILURE',
   'OFFICER_DECISION_RECORDED', 'ACCESS_DENIED'] as const;
@@ -62,11 +71,101 @@ export interface LoanTermsRequest {
   financedSeason?: string;
 }
 
+export interface NdviSeasonInput {
+  seasonId: HistorySeasonId;
+  ndviMean?: number;
+  ndviMin?: number;
+  ndviMax?: number;
+  ndviStd?: number;
+  validObservations?: number;
+  imputed?: boolean;
+  observationDate?: string;
+  dataSource?: string;
+}
+
+export interface CropSeasonInput {
+  seasonId: HistorySeasonId;
+  cropType: CropType;
+  vigourIndex?: number;
+  observationDate?: string;
+  dataSource?: string;
+}
+
+export interface WeatherSeasonInput {
+  seasonId: HistorySeasonId;
+  rainfallMm?: number;
+  rainfallNormalMm?: number;
+  rainfallDeviationPct?: number;
+  tmaxMeanC?: number;
+  tmaxAnomalyC?: number;
+  heatStressDays?: number;
+  droughtIndex?: number;
+  droughtSeverityLevel?: number;
+  rainfallImputed?: boolean;
+  rainfallUnit?: 'mm';
+  temperatureUnit?: 'celsius';
+  observationDate?: string;
+  dataSource?: string;
+}
+
+export interface IrrigationInput {
+  irrigationAvailable: boolean;
+  irrigationType: IrrigationType;
+  irrigationReliability: number;
+  irrigatedAreaFraction: number;
+  waterAvailabilityIndex?: number;
+  irrigationSource?: string;
+  observationDate?: string;
+  dataSource?: string;
+}
+
+export interface MarketInput {
+  distanceToMarketKm?: number;
+  distanceToPavedRoadKm?: number;
+  roadType?: RoadType;
+  roadAccessIndex?: number;
+  marketAccessIndex?: number;
+  distanceToMarketMethod?: 'road_network' | 'straight_line';
+  marketAvailable?: boolean;
+  distanceUnit?: 'km';
+  observationDate?: string;
+  dataSource?: string;
+}
+
+export interface AgriculturalIndicatorsRequest {
+  schemaVersion?: '1.0';
+  dataSource?: string;
+  observationTimestamp?: string;
+  vegetation?: {
+    ndviSeasons?: NdviSeasonInput[];
+    cropSeasons?: CropSeasonInput[];
+    ndviUnit?: 'ndvi_index';
+    observationDate?: string;
+    dataSource?: string;
+  };
+  weather?: {
+    weatherSeasons?: WeatherSeasonInput[];
+    rainfallUnit?: 'mm';
+    temperatureUnit?: 'celsius';
+    observationDate?: string;
+    dataSource?: string;
+  };
+  droughtWater?: {
+    waterAvailabilityIndex?: number;
+    observationDate?: string;
+    dataSource?: string;
+  };
+  irrigation?: IrrigationInput;
+  market?: MarketInput;
+}
+
 /** POST /api/v1/assessments body: exactly one of loanTerms or applicationId. */
 export interface CreateAssessmentRequest {
   parcelId: string;
   applicationId?: string;
   loanTerms?: LoanTermsRequest;
+  dataMode?: DataMode;
+  agriculturalIndicators?: AgriculturalIndicatorsRequest;
 }
 
 export interface RiskSummary {

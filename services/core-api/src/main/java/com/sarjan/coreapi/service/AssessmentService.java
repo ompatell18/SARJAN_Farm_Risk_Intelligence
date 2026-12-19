@@ -7,6 +7,7 @@ import com.sarjan.coreapi.client.EngineAssessment;
 import com.sarjan.coreapi.client.EngineAssessmentRequest;
 import com.sarjan.coreapi.client.EngineException;
 import com.sarjan.coreapi.config.ApiProperties;
+import com.sarjan.coreapi.dto.AgriculturalIndicatorsRequest;
 import com.sarjan.coreapi.dto.AssessmentResponse;
 import com.sarjan.coreapi.dto.AssessmentSummary;
 import com.sarjan.coreapi.dto.CreateAssessmentRequest;
@@ -112,9 +113,10 @@ public class AssessmentService {
 
         Prepared prepared = tx.execute(status -> prepare(request));
         Parcel parcel = prepared.parcel();
+        String engineDataMode = request.dataMode() == null ? null : request.dataMode().toLowerCase(java.util.Locale.ROOT);
         EngineAssessmentRequest engineRequest = new EngineAssessmentRequest(parcel.getParcelId(),
                 new WKTWriter(2).write(parcel.getBoundary()), 4326, parcel.getRecordedAreaHa(), parcel.getSoilType(),
-                prepared.terms(), Boolean.FALSE);
+                prepared.terms(), Boolean.FALSE, engineDataMode, toEngineIndicators(request.agriculturalIndicators()));
 
         EngineAssessment result;
         try {
@@ -141,6 +143,79 @@ public class AssessmentService {
             }
             throw e;
         }
+    }
+
+    private static EngineAssessmentRequest.EngineAgriculturalIndicators toEngineIndicators(
+            AgriculturalIndicatorsRequest src) {
+        if (src == null) {
+            return null;
+        }
+        EngineAssessmentRequest.Vegetation veg = src.vegetation() == null ? null
+                : new EngineAssessmentRequest.Vegetation(
+                        src.vegetation().ndviSeasons() == null ? null
+                                : src.vegetation().ndviSeasons().stream()
+                                        .map(s -> new EngineAssessmentRequest.NdviSeason(
+                                                s.seasonId(), s.ndviMean(), s.ndviMin(), s.ndviMax(), s.ndviStd(),
+                                                s.validObservations(), s.imputed(), s.observationDate(), s.dataSource()))
+                                        .toList(),
+                        src.vegetation().cropSeasons() == null ? null
+                                : src.vegetation().cropSeasons().stream()
+                                        .map(c -> new EngineAssessmentRequest.CropSeason(
+                                                c.seasonId(), c.cropType(), c.vigourIndex(),
+                                                c.observationDate(), c.dataSource()))
+                                        .toList(),
+                        src.vegetation().ndviUnit(),
+                        src.vegetation().observationDate(),
+                        src.vegetation().dataSource());
+        EngineAssessmentRequest.Weather weather = src.weather() == null ? null
+                : new EngineAssessmentRequest.Weather(
+                        src.weather().weatherSeasons() == null ? null
+                                : src.weather().weatherSeasons().stream()
+                                        .map(w -> new EngineAssessmentRequest.WeatherSeason(
+                                                w.seasonId(), w.rainfallMm(), w.rainfallNormalMm(),
+                                                w.rainfallDeviationPct(), w.tmaxMeanC(), w.tmaxAnomalyC(),
+                                                w.heatStressDays(), w.dailyTmaxC(), w.droughtIndex(),
+                                                w.droughtSeverityLevel(), w.rainfallImputed(),
+                                                w.rainfallUnit(), w.temperatureUnit(),
+                                                w.observationDate(), w.dataSource()))
+                                        .toList(),
+                        src.weather().rainfallUnit(),
+                        src.weather().temperatureUnit(),
+                        src.weather().observationDate(),
+                        src.weather().dataSource());
+        EngineAssessmentRequest.DroughtWater dw = src.droughtWater() == null ? null
+                : new EngineAssessmentRequest.DroughtWater(
+                        src.droughtWater().waterAvailabilityIndex(),
+                        src.droughtWater().seasonalWaterAvailability(),
+                        src.droughtWater().seasonalWaterStress(),
+                        src.droughtWater().observationDate(),
+                        src.droughtWater().dataSource());
+        EngineAssessmentRequest.Irrigation irr = src.irrigation() == null ? null
+                : new EngineAssessmentRequest.Irrigation(
+                        src.irrigation().irrigationAvailable(),
+                        src.irrigation().irrigationType(),
+                        src.irrigation().irrigationReliability(),
+                        src.irrigation().irrigatedAreaFraction(),
+                        src.irrigation().waterAvailabilityIndex(),
+                        src.irrigation().seasonalWaterAvailability(),
+                        src.irrigation().seasonalWaterStress(),
+                        src.irrigation().irrigationSource(),
+                        src.irrigation().observationDate(),
+                        src.irrigation().dataSource());
+        EngineAssessmentRequest.Market mkt = src.market() == null ? null
+                : new EngineAssessmentRequest.Market(
+                        src.market().distanceToMarketKm(),
+                        src.market().distanceToPavedRoadKm(),
+                        src.market().roadType(),
+                        src.market().roadAccessIndex(),
+                        src.market().marketAccessIndex(),
+                        src.market().distanceToMarketMethod(),
+                        src.market().marketAvailable(),
+                        src.market().distanceUnit(),
+                        src.market().observationDate(),
+                        src.market().dataSource());
+        return new EngineAssessmentRequest.EngineAgriculturalIndicators(
+                src.schemaVersion(), src.dataSource(), src.observationTimestamp(), veg, weather, dw, irr, mkt);
     }
 
     private CreateResult replay(String key, String fingerprint) {

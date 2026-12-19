@@ -6,7 +6,9 @@ import { useAssessment, useCurrentUser, useRecordDecision } from '../api/queries
 import { DECISION_TYPES, type AssessmentResponse, type DecisionType, type RecordDecisionRequest } from '../api/types';
 import { RiskBandBadge, StatusBadge } from '../components/assessment/Badges';
 import { DecisionSummary } from '../components/assessment/DecisionSummary';
+import { LoanSanctionRecommendation } from '../components/assessment/LoanSanctionRecommendation';
 import { RiskEstimate } from '../components/assessment/RiskEstimate';
+import { DraftCommentButton, OverrideCoachButton } from '../components/decision/OfficerAiTools';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { Alert, EmptyState, ErrorState, Spinner } from '../components/ui/Feedback';
@@ -14,7 +16,9 @@ import { Field, Textarea } from '../components/ui/Form';
 import { KeyValue, PageHeader } from '../components/ui/PageHeader';
 import { cx } from '../components/ui/cx';
 import { ROLE_LABEL } from '../lib/access';
-import { humanize, shortId } from '../lib/format';
+import { readEngineResult } from '../lib/engine';
+import { formatInr, humanize, shortId } from '../lib/format';
+import { computeLoanSanctionPlan } from '../lib/loanSanction';
 import { isOverride, overrideExplanation } from '../lib/override';
 
 const DECISION_HELP: Record<DecisionType, string> = {
@@ -46,6 +50,7 @@ export function DecisionPage() {
   const [form, setForm] = useState<DecisionForm>({ decision: '', comments: '', overrideReason: '' });
   const [touched, setTouched] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [selectedSanctionId, setSelectedSanctionId] = useState<string>('');
 
   if (q.isPending) return <Spinner />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
@@ -76,6 +81,13 @@ export function DecisionPage() {
   }
 
   const errors = validateDecision(form, a);
+  const engineView = readEngineResult(a.result);
+  const rawAsked = Number(engineView.loanTerms?.loan_amount_inr ?? 0);
+  const sanctionPlan = a.risk && Number.isFinite(rawAsked) && rawAsked > 0
+    ? computeLoanSanctionPlan(rawAsked, a.risk.score, a.risk.band)
+    : null;
+  const activeSanctionId = selectedSanctionId || (sanctionPlan ? `pct-${sanctionPlan.recommendedPercentage}` : '');
+  const selectedSanction = sanctionPlan?.options.find((o) => o.id === activeSanctionId) ?? sanctionPlan?.options[0] ?? null;
   const override = form.decision ? isOverride(a.status, a.risk?.band, form.decision) : false;
   const show = (k: keyof DecisionForm) => (touched ? errors[k] : undefined);
   const apiErr = mutation.error instanceof ApiError ? mutation.error : null;
@@ -110,6 +122,7 @@ export function DecisionPage() {
               <div className="space-y-4" data-testid="decision-confirm">
                 <KeyValue items={[
                   ['Decision', humanize(form.decision)],
+                  ...(selectedSanction ? [['Sanction amount', `${formatInr(selectedSanction.amountInr)} (${selectedSanction.percentage}% of asked)`] as [string, string]] : []),
                   ['Override', override ? 'Yes' : 'No'],
                   ['Comments', form.comments.trim()],
                   ['Override reason', form.overrideReason.trim() || '—'],
@@ -122,6 +135,13 @@ export function DecisionPage() {
               </div>
             ) : (
               <form noValidate onSubmit={review} className="space-y-5">
+                {sanctionPlan && (
+                  <LoanSanctionRecommendation
+                    plan={sanctionPlan}
+                    selectedOptionId={activeSanctionId}
+                    onSelectOption={(opt) => setSelectedSanctionId(opt.id)}
+                  />
+                )}
                 <fieldset>
                   <legend className="mb-2 text-sm font-medium text-ink">Decision<span className="ml-0.5 text-risk-high" aria-hidden>*</span></legend>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -143,11 +163,25 @@ export function DecisionPage() {
                   {(id, d) => <Textarea id={id} aria-describedby={d} rows={4} maxLength={4000} value={form.comments} invalid={!!show('comments')}
                     onChange={(e) => setForm((f) => ({ ...f, comments: e.target.value }))} />}
                 </Field>
+                <DraftCommentButton
+                  assessment={a}
+                  decision={form.decision}
+                  officerNote={form.comments}
+                  onAdopt={(text) => setForm((f) => ({ ...f, comments: text }))}
+                />
                 <Field label="Override reason" required={override} error={show('overrideReason') ?? serverOverrideError}
                   hint={override ? 'Required because the decision goes against the risk estimate.' : 'Only needed for an override.'}>
                   {(id, d) => <Textarea id={id} aria-describedby={d} rows={3} maxLength={2000} value={form.overrideReason} invalid={!!(show('overrideReason') ?? serverOverrideError)}
                     onChange={(e) => setForm((f) => ({ ...f, overrideReason: e.target.value }))} />}
                 </Field>
+                {override && (
+                  <OverrideCoachButton
+                    assessment={a}
+                    decision={form.decision}
+                    officerReason={form.overrideReason}
+                    onAdopt={(text) => setForm((f) => ({ ...f, overrideReason: text }))}
+                  />
+                )}
                 <div className="flex justify-end"><Button type="submit">Review decision</Button></div>
               </form>
             )}

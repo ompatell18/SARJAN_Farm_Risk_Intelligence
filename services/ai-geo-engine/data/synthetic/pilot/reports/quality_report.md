@@ -1,6 +1,6 @@
 # Synthetic Dataset Quality Report - `pilot`
 
-Generated 2026-12-17T07:09:19Z | seed `42` | **54/54 checks passed**
+Generated 2026-12-18T14:38:40Z | seed `42` | **54/54 checks passed**
 
 > All records are synthetic. NDVI values are simulated satellite proxies, not Sentinel-2 observations. Credit outcomes are proxy labels and cannot establish real-world creditworthiness.
 
@@ -43,52 +43,52 @@ Generated 2026-12-17T07:09:19Z | seed `42` | **54/54 checks passed**
 
 *1 = synthetic loan reached >= 90 days past due or was restructured within 12 months*
 
-- Prevalence: **17.58%** (879 positive / 4,121 negative)
-- Restructured share of positives: 28.8%
-- Prevalence irrigated vs not: 11.8% vs 28.4%
+- Prevalence: **17.52%** (876 positive / 4,124 negative)
+- Restructured share of positives: 28.6%
+- Prevalence irrigated vs not: 10.0% vs 31.5%
 
 | Drought-exposure seasons | Parcels | Prevalence |
 |---|---|---|
-| 0 | 1,458 | 13.2% |
-| 1 | 1,657 | 12.7% |
-| 2 | 935 | 23.7% |
-| 3 | 950 | 26.6% |
+| 0 | 1,458 | 12.3% |
+| 1 | 1,657 | 11.3% |
+| 2 | 935 | 24.4% |
+| 3 | 950 | 29.7% |
 
 | State | Parcels | Prevalence |
 |---|---|---|
-| Andhra Pradesh | 491 | 26.5% |
-| Bihar | 245 | 15.9% |
-| Gujarat | 425 | 15.1% |
-| Haryana | 477 | 10.9% |
-| Karnataka | 460 | 23.9% |
-| Madhya Pradesh | 461 | 9.3% |
-| Maharashtra | 495 | 18.6% |
-| Punjab | 516 | 13.4% |
-| Rajasthan | 227 | 24.7% |
-| Tamil Nadu | 209 | 11.5% |
-| Telangana | 253 | 33.6% |
-| Uttar Pradesh | 505 | 15.8% |
-| West Bengal | 236 | 14.8% |
+| Andhra Pradesh | 491 | 29.5% |
+| Bihar | 245 | 12.7% |
+| Gujarat | 425 | 16.7% |
+| Haryana | 477 | 7.5% |
+| Karnataka | 460 | 26.3% |
+| Madhya Pradesh | 461 | 11.1% |
+| Maharashtra | 495 | 20.0% |
+| Punjab | 516 | 13.6% |
+| Rajasthan | 227 | 26.0% |
+| Tamil Nadu | 209 | 6.2% |
+| Telangana | 253 | 34.0% |
+| Uttar Pradesh | 505 | 13.7% |
+| West Bengal | 236 | 10.6% |
 
 ## Learnability / leakage diagnostics
 
-- Observable-signal AUC ceiling: **0.766**
-- Generator true-probability AUC: 0.791
-- Max single-feature AUC: 0.705
+- Observable-signal AUC ceiling: **0.831**
+- Generator true-probability AUC: 0.837
+- Max single-feature AUC: 0.725
 - observable_signal_auc_ceiling is the AUC of the generator's own observable risk score; a model trained on the exported features should not be expected to exceed it materially. Values well above it would indicate leakage or overfitting.
 
 | Feature | Univariate AUC |
 |---|---|
-| `vigour_mean_5s` | 0.705 |
-| `vigour_min_5s` | 0.694 |
-| `ndvi_mean_5s` | 0.683 |
-| `ndvi_intra_season_std_mean` | 0.682 |
-| `water_availability_index` | 0.668 |
-| `ndvi_max_5s` | 0.667 |
-| `irrigated_area_fraction` | 0.641 |
-| `irrigation_reliability` | 0.633 |
-| `irrigation_available` | 0.630 |
-| `irrigation_type__none` | 0.630 |
+| `ndvi_mean_5s` | 0.725 |
+| `ndvi_intra_season_std_mean` | 0.720 |
+| `water_availability_index` | 0.716 |
+| `vigour_mean_5s` | 0.716 |
+| `vigour_min_5s` | 0.711 |
+| `ndvi_max_5s` | 0.694 |
+| `irrigated_area_fraction` | 0.678 |
+| `irrigation_reliability` | 0.673 |
+| `irrigation_available` | 0.668 |
+| `irrigation_type__none` | 0.668 |
 
 ## Missing values
 
@@ -154,12 +154,12 @@ Generated 2026-12-17T07:09:19Z | seed `42` | **54/54 checks passed**
 | `loan_fields_valid` | agronomy | PASS | ratio within [0.3, 1.8]; positive amounts |
 | `seasonal_and_aggregate_indicators_consistent` | consistency | PASS | 5-season NDVI/vigour/drought/fallow/water aggregates recomputed from seasonal rows |
 | `target_is_binary` | target | PASS | values [0, 1] |
-| `target_prevalence_near_config` | target | PASS | prevalence 0.1758 (config 0.18, tolerance +/-0.020) |
+| `target_prevalence_near_config` | target | PASS | prevalence 0.1752 (config 0.18, tolerance +/-0.020) |
 | `target_matches_label_definition` | target | PASS | target == (max DPD >= 90) OR restructured |
 | `no_outcome_columns_in_features` | leakage | PASS | 64 features; excluded ['max_days_past_due', 'restructured_flag', 'target_high_risk', 'sanction_season_id'] |
 | `features_documented_as_trainable` | leakage | PASS | undocumented/non-trainable: none |
-| `no_feature_highly_correlated_with_target` | leakage | PASS | max /corr/ 0.281 (vigour_mean_5s); limit 0.628 |
-| `no_single_feature_separates_target` | leakage | PASS | max univariate AUC 0.705 (vigour_mean_5s); limit 0.819 |
+| `no_feature_highly_correlated_with_target` | leakage | PASS | max /corr/ 0.314 (water_availability_index); limit 0.628 |
+| `no_single_feature_separates_target` | leakage | PASS | max univariate AUC 0.725 (ndvi_mean_5s); limit 0.819 |
 | `no_protected_or_personal_attributes` | fairness | PASS | matches: none (no personal, demographic or borrower identity fields) |
 | `location_identifiers_excluded_from_features` | fairness | PASS | geo identifiers in features: [] |
 | `reproducible_with_same_seed` | reproducibility | PASS | all tables identical for seed 42 |

@@ -14,7 +14,7 @@ async function navLabels() {
 
 describe('role-based navigation', () => {
   it.each<[Role, string[]]>([
-    ['LOAN_OFFICER', ['Dashboard', 'Register parcel', 'New assessment', 'Assessment history', 'Record decisions']],
+    ['LOAN_OFFICER', ['Dashboard', 'Register parcel', 'Assessment history', 'Record decisions']],
     ['CREDIT_MANAGER', ['Dashboard', 'Assessment history', 'Decision review', 'Model information']],
     ['RISK_ANALYST', ['Dashboard', 'Assessment history', 'Indicators & explanations', 'Model information']],
     ['ADMIN', ['Dashboard', 'Parcel management', 'Assessment history', 'Model information', 'Audit events']],

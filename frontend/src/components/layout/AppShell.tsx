@@ -9,6 +9,7 @@ import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { ErrorState, Spinner } from '../ui/Feedback';
 import { Logo } from './Logo';
+import { AshokaChakra } from './GovtEmblem';
 
 export function AppShell() {
   const me = useCurrentUser();
@@ -58,8 +59,13 @@ export function AppShell() {
           <Menu className="size-5" />
         </button>
         {/* min-w-0 + truncate: the notice gives way first, so the user block never wraps at ~800 px */}
-        <div className="hidden min-w-0 flex-1 truncate text-sm text-ink-muted md:block" title="Synthetic demonstration data · not for real lending decisions">
-          Synthetic demonstration data · not for real lending decisions
+        <div className="hidden min-w-0 flex-1 items-center gap-2 truncate text-sm text-ink-muted md:flex" title="Government of India · Ministry of Agriculture & Farmers Welfare — Decision support system">
+          <AshokaChakra size={20} color="#0b2b5c" />
+          <span className="truncate">
+            <span className="font-serif font-semibold text-ink">Government of India</span>
+            <span className="mx-1.5">·</span>
+            <span>Decision support system — synthetic demonstration data</span>
+          </span>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-3">
           <div className="flex min-w-0 items-center gap-2 text-right">

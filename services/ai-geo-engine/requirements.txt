@@ -23,6 +23,11 @@ rasterio==1.5.2
 shapely==2.2.0
 pyproj==3.8.0
 
+# ── LLM narrative (Tier-1 OpenAI integration) ────────────────────────────────
+# The SDK is imported lazily in app/narrative/client.py so missing openai breaks only narrative
+# endpoints, not the rest of the engine.
+openai==1.58.1
+
 # ── Testing ───────────────────────────────────────────────────────────────────
 pytest==8.3.4
 # Starlette 1.10 (via FastAPI 0.168) TestClient imports `httpx2` first and only

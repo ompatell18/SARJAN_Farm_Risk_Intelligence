@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T07:09:19Z",
+  "generated_at_utc": "2026-12-18T14:38:40Z",
   "dataset_name": "pilot",
   "config": {
     "n_parcels": 5000,
@@ -80,102 +80,102 @@
   ],
   "target": {
     "definition": "1 = synthetic loan reached >= 90 days past due or was restructured within 12 months",
-    "prevalence": 0.1758,
-    "positives": 879,
-    "negatives": 4121,
-    "restructured_share_of_positives": 0.2878,
+    "prevalence": 0.1752,
+    "positives": 876,
+    "negatives": 4124,
+    "restructured_share_of_positives": 0.2865,
     "prevalence_by_state": {
       "Andhra Pradesh": {
         "parcels": 491,
-        "prevalence": 0.2648
+        "prevalence": 0.2953
       },
       "Bihar": {
         "parcels": 245,
-        "prevalence": 0.1592
+        "prevalence": 0.1265
       },
       "Gujarat": {
         "parcels": 425,
-        "prevalence": 0.1506
+        "prevalence": 0.1671
       },
       "Haryana": {
         "parcels": 477,
-        "prevalence": 0.109
+        "prevalence": 0.0755
       },
       "Karnataka": {
         "parcels": 460,
-        "prevalence": 0.2391
+        "prevalence": 0.263
       },
       "Madhya Pradesh": {
         "parcels": 461,
-        "prevalence": 0.0933
+        "prevalence": 0.1106
       },
       "Maharashtra": {
         "parcels": 495,
-        "prevalence": 0.1859
+        "prevalence": 0.2
       },
       "Punjab": {
         "parcels": 516,
-        "prevalence": 0.1337
+        "prevalence": 0.1357
       },
       "Rajasthan": {
         "parcels": 227,
-        "prevalence": 0.2467
+        "prevalence": 0.2599
       },
       "Tamil Nadu": {
         "parcels": 209,
-        "prevalence": 0.1148
+        "prevalence": 0.0622
       },
       "Telangana": {
         "parcels": 253,
-        "prevalence": 0.336
+        "prevalence": 0.3399
       },
       "Uttar Pradesh": {
         "parcels": 505,
-        "prevalence": 0.1584
+        "prevalence": 0.1366
       },
       "West Bengal": {
         "parcels": 236,
-        "prevalence": 0.1483
+        "prevalence": 0.1059
       }
     },
     "prevalence_by_irrigation_available": {
-      "0": 0.2838,
-      "1": 0.1179
+      "0": 0.3148,
+      "1": 0.1004
     },
     "prevalence_by_drought_exposure_seasons": {
       "0": {
         "parcels": 1458,
-        "prevalence": 0.1324
+        "prevalence": 0.1228
       },
       "1": {
         "parcels": 1657,
-        "prevalence": 0.1273
+        "prevalence": 0.1129
       },
       "2": {
         "parcels": 935,
-        "prevalence": 0.2374
+        "prevalence": 0.2439
       },
       "3": {
         "parcels": 950,
-        "prevalence": 0.2663
+        "prevalence": 0.2968
       }
     }
   },
   "learnability": {
-    "observable_signal_auc_ceiling": 0.7665,
-    "generator_probability_auc": 0.7909,
-    "max_univariate_auc": 0.7047,
+    "observable_signal_auc_ceiling": 0.8306,
+    "generator_probability_auc": 0.837,
+    "max_univariate_auc": 0.7247,
     "top_univariate_auc": {
-      "vigour_mean_5s": 0.7047,
-      "vigour_min_5s": 0.6937,
-      "ndvi_mean_5s": 0.6831,
-      "ndvi_intra_season_std_mean": 0.6817,
-      "water_availability_index": 0.6682,
-      "ndvi_max_5s": 0.6667,
-      "irrigated_area_fraction": 0.6406,
-      "irrigation_reliability": 0.6328,
-      "irrigation_available": 0.63,
-      "irrigation_type__none": 0.63
+      "ndvi_mean_5s": 0.7247,
+      "ndvi_intra_season_std_mean": 0.7196,
+      "water_availability_index": 0.7161,
+      "vigour_mean_5s": 0.7159,
+      "vigour_min_5s": 0.7109,
+      "ndvi_max_5s": 0.6944,
+      "irrigated_area_fraction": 0.6778,
+      "irrigation_reliability": 0.6727,
+      "irrigation_available": 0.6685,
+      "irrigation_type__none": 0.6685
     },
     "interpretation": "observable_signal_auc_ceiling is the AUC of the generator's own observable risk score; a model trained on the exported features should not be expected to exceed it materially. Values well above it would indicate leakage or overfitting."
   },
@@ -421,8 +421,8 @@
         "max": 1.8
       },
       "max_days_past_due": {
-        "mean": 45.1628,
-        "std": 80.4738,
+        "mean": 45.396,
+        "std": 80.799,
         "min": 0.0,
         "median": 0.0,
         "max": 364.0
@@ -776,7 +776,7 @@
         "name": "target_prevalence_near_config",
         "category": "target",
         "passed": true,
-        "detail": "prevalence 0.1758 (config 0.18, tolerance +/-0.020)"
+        "detail": "prevalence 0.1752 (config 0.18, tolerance +/-0.020)"
       },
       {
         "name": "target_matches_label_definition",
@@ -800,13 +800,13 @@
         "name": "no_feature_highly_correlated_with_target",
         "category": "leakage",
         "passed": true,
-        "detail": "max |corr| 0.281 (vigour_mean_5s); limit 0.628"
+        "detail": "max |corr| 0.314 (water_availability_index); limit 0.628"
       },
       {
         "name": "no_single_feature_separates_target",
         "category": "leakage",
         "passed": true,
-        "detail": "max univariate AUC 0.705 (vigour_mean_5s); limit 0.819"
+        "detail": "max univariate AUC 0.725 (ndvi_mean_5s); limit 0.819"
       },
       {
         "name": "no_protected_or_personal_attributes",

@@ -57,6 +57,10 @@ export class ApiClient {
     return this.send<T>('POST', path, { ...opts, body });
   }
 
+  put<T>(path: string, body: unknown, opts: RequestOptions = {}): Promise<ApiResponse<T>> {
+    return this.send<T>('PUT', path, { ...opts, body });
+  }
+
   url(path: string, query?: Query): string {
     const url = new URL(this.baseUrl + path);
     for (const [k, v] of Object.entries(query ?? {})) {
@@ -65,7 +69,7 @@ export class ApiClient {
     return url.toString();
   }
 
-  async send<T>(method: 'GET' | 'POST', path: string, opts: RequestOptions = {}): Promise<ApiResponse<T>> {
+  async send<T>(method: 'GET' | 'POST' | 'PUT', path: string, opts: RequestOptions = {}): Promise<ApiResponse<T>> {
     let token: string;
     try {
       token = await this.tokens.getToken();

@@ -69,12 +69,18 @@ public class SecurityConfig {
                         // validation, so a role that may not call an endpoint gets 403, never a 400 that
                         // reveals validation rules. @PreAuthorize on each method remains the second layer.
                         .requestMatchers(HttpMethod.POST, "/api/v1/parcels").hasAnyRole(Roles.LOAN_OFFICER, Roles.ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/parcels/*").hasAnyRole(Roles.LOAN_OFFICER, Roles.ADMIN)
                         .requestMatchers(HttpMethod.POST, "/api/v1/assessments", "/api/v1/assessments/*/decision")
                                 .hasAnyRole(Roles.LOAN_OFFICER, Roles.ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/v1/decisions").hasAnyRole(Roles.CREDIT_MANAGER, Roles.ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/v1/audit-events").hasRole(Roles.ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/v1/model-info")
                                 .hasAnyRole(Roles.RISK_ANALYST, Roles.CREDIT_MANAGER, Roles.ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/narrative/draft-comment",
+                                "/api/v1/narrative/override-coach")
+                                .hasAnyRole(Roles.LOAN_OFFICER, Roles.ADMIN)
+                        .requestMatchers("/api/v1/narrative/**")
+                                .hasAnyRole(Roles.LOAN_OFFICER, Roles.CREDIT_MANAGER, Roles.RISK_ANALYST, Roles.ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/v1/me").authenticated()
                         .requestMatchers("/api/v1/**")
                                 .hasAnyRole(Roles.LOAN_OFFICER, Roles.CREDIT_MANAGER, Roles.RISK_ANALYST, Roles.ADMIN)
@@ -124,7 +130,7 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource(SecurityProperties props) {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(props.allowedOrigins());
-        cors.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "X-Request-Id"));
         cors.setExposedHeaders(List.of("Location", "X-Request-Id", "WWW-Authenticate", "Retry-After"));
         cors.setAllowCredentials(false);

@@ -603,3 +603,153 @@ class TestOperational:
     def test_existing_endpoints_still_work(self, client, synthetic_provider, pid) -> None:
         assert client.get("/api/v1/risk/health").status_code == 200
         assert client.post("/api/v1/indicators/calculate", json={"parcel_id": pid}).status_code == 200
+
+
+# ── Phase 1: agricultural indicator integration & data modes ─────────────────
+
+
+class TestAgriculturalIndicatorIntegration:
+    def _grouped_payload(self, provider, pid: str) -> dict:
+        base = supplied_body(provider, pid)
+        return {
+            "parcel_id": "NEW-FARM-001",
+            "data_mode": "real_supplied",
+            "boundary_wkt": base["boundary_wkt"],
+            "soil_type": base["soil_type"],
+            "loan_terms": base["loan_terms"],
+            "agricultural_indicators": {
+                "schema_version": "1.0",
+                "data_source": "field_officer_survey",
+                "observation_timestamp": "2023-11-15T10:30:00Z",
+                "vegetation": {
+                    "ndvi_unit": "ndvi_index",
+                    "observation_date": "2023-11-01",
+                    "data_source": "user_supplied_ndvi",
+                    "ndvi_seasons": [{**s, "observation_date": "2023-10-15"} for s in base["ndvi_seasons"]],
+                    "crop_seasons": base["crop_seasons"],
+                },
+                "weather": {
+                    "rainfall_unit": "mm",
+                    "temperature_unit": "celsius",
+                    "observation_date": "2023-11-01",
+                    "weather_seasons": base["weather_seasons"],
+                },
+                "irrigation": {
+                    **base["irrigation"],
+                    "irrigation_source": "state_canal_registry",
+                    "observation_date": "2023-11-01",
+                },
+                "market": {
+                    **base["market"],
+                    "market_available": True,
+                    "distance_unit": "km",
+                    "observation_date": "2023-11-01",
+                },
+            },
+        }
+
+    def test_synthetic_demonstration_mode_and_reproducibility(self, client, synthetic_provider, pid) -> None:
+        r1 = client.post(URL, json=body_for(synthetic_provider, pid, data_mode="synthetic_demonstration"))
+        r2 = client.post(URL, json=body_for(synthetic_provider, pid, data_mode="synthetic_demonstration"))
+        assert r1.status_code == 200 and r2.status_code == 200
+        b1, b2 = r1.json(), r2.json()
+        assert b1["status"] == "completed"
+        assert b1["data_mode"] == "synthetic_demonstration"
+        assert b1["prediction_available"] is True
+        assert b1["data_completeness"]["completeness_pct"] == 100.0
+        assert b1["risk_prediction"] == b2["risk_prediction"]
+        assert b1["explainability"]["shap_values"] == b2["explainability"]["shap_values"]
+
+    def test_synthetic_demonstration_rejects_supplied_override_and_unknown_parcel(
+            self, client, synthetic_provider, pid) -> None:
+        payload = self._grouped_payload(synthetic_provider, pid)
+        payload["parcel_id"] = pid
+        payload["data_mode"] = "synthetic_demonstration"
+        r = client.post(URL, json=payload)
+        assert r.status_code == 422
+        assert r.json()["error"]["code"] == "INVALID_INDICATOR_INPUT"
+
+        r_unknown = client.post(URL, json={
+            "parcel_id": "NON-SYN-PARCEL",
+            "data_mode": "synthetic_demonstration",
+            "loan_terms": loan_for(synthetic_provider, pid),
+        })
+        assert r_unknown.status_code == 404
+        assert r_unknown.json()["error"]["code"] == "PARCEL_NOT_FOUND"
+
+    def test_new_parcel_with_complete_grouped_indicators_scores_with_shap_additivity(
+            self, client, synthetic_provider, pid) -> None:
+        payload = self._grouped_payload(synthetic_provider, pid)
+        r = client.post(URL, json=payload)
+        assert r.status_code == 200, r.text
+        b = r.json()
+        assert b["status"] == "completed"
+        assert b["data_mode"] == "real_supplied"
+        assert b["prediction_available"] is True
+        assert b["missing_indicator_groups"] == []
+        assert len(b["available_indicator_groups"]) == 4
+        assert b["data_completeness"]["completeness_pct"] == 100.0
+        assert b["data_completeness"]["encoded_features_total"] == 59
+        assert b["data_provenance"]["summary"]["uses_synthetic_data"] is False
+        assert b["data_provenance"]["summary"]["uses_unverified_supplied_data"] is True
+
+        # Verify 59-feature contract compatibility and TreeSHAP additivity
+        features = b["model_input_validation"]["features"]
+        assert list(encode_records([features]).columns) == MODEL_FEATURES
+        p = b["risk_prediction"]["predicted_high_risk_probability"]
+        shap = b["explainability"]["shap_values"]
+        base_val = b["explainability"]["base_value_log_odds"]
+        assert abs(sum(shap.values()) + base_val - logit(p)) <= 2e-3
+
+    def test_new_parcel_with_missing_indicators_returns_partial_without_fabrication(
+            self, client, synthetic_provider, pid) -> None:
+        payload = self._grouped_payload(synthetic_provider, pid)
+        del payload["agricultural_indicators"]["weather"]
+        del payload["agricultural_indicators"]["market"]
+        r = client.post(URL, json=payload)
+        assert r.status_code == 200, r.text
+        b = r.json()
+        assert b["status"] == "partially_available"
+        assert b["prediction_available"] is False
+        assert b["risk_prediction"] is None
+        assert b["explainability"] is None
+        assert set(b["missing_indicator_groups"]) == {"weather_drought", "market_access"}
+        assert set(b["available_indicator_groups"]) == {"vegetation", "irrigation"}
+        assert b["data_completeness"]["completeness_pct"] == 50.0
+        assert len(b["model_input_validation"]["missing_features"]) > 0
+
+    def test_real_supplied_mode_never_falls_back_to_synthetic_for_synthetic_parcel(
+            self, client, synthetic_provider, pid) -> None:
+        r = client.post(URL, json={
+            "parcel_id": pid,
+            "data_mode": "real_supplied",
+            "boundary_wkt": parcel_wkt_wgs84(),
+            "loan_terms": loan_for(synthetic_provider, pid),
+        })
+        assert r.status_code == 200
+        b = r.json()
+        assert b["status"] == "partially_available"
+        assert b["prediction_available"] is False
+        assert b["data_provenance"]["summary"]["uses_synthetic_data"] is False
+
+    def test_invalid_dates_units_and_arbitrary_feature_vectors_rejected(
+            self, client, synthetic_provider, pid) -> None:
+        # Invalid calendar date
+        bad_date = self._grouped_payload(synthetic_provider, pid)
+        bad_date["agricultural_indicators"]["observation_timestamp"] = "2023-02-30"
+        assert client.post(URL, json=bad_date).status_code == 422
+
+        # Invalid unit
+        bad_unit = self._grouped_payload(synthetic_provider, pid)
+        bad_unit["agricultural_indicators"]["weather"]["rainfall_unit"] = "inches"
+        assert client.post(URL, json=bad_unit).status_code == 422
+
+        # Invalid observation value (ndvi_min > ndvi_max)
+        bad_ndvi = self._grouped_payload(synthetic_provider, pid)
+        bad_ndvi["agricultural_indicators"]["vegetation"]["ndvi_seasons"][0]["ndvi_min"] = 0.9
+        assert client.post(URL, json=bad_ndvi).status_code == 422
+
+        # Arbitrary client-supplied feature vector rejected
+        arbitrary = self._grouped_payload(synthetic_provider, pid)
+        arbitrary["features"] = {"ndvi_mean_5s": 0.5}
+        assert client.post(URL, json=arbitrary).status_code == 422
