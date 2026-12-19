@@ -1,1 +1,1 @@
-"""Dataset engineering packages for the SARJAN AI & Geospatial Engine."""
+"""Dataset engineering packages for the Kshetrapal AI & Geospatial Engine."""

@@ -189,7 +189,7 @@ def _row(**over):
         "indicator_id": "ndvi_mean", "label": "x", "section": "seasonal_ndvi", "value_key": "ndvi_mean_5s",
         "unit": "0-1", "op": "at_least", "higher_is": "better",
         "observed_value": 0.2, "expected_range": {"low": 0.4, "high": None},
-        "source": {"id": "SARJAN_SYNTHETIC_GENERATOR_V3", "description": "…", "is_illustrative": True,
+        "source": {"id": "KSHETRAPAL_SYNTHETIC_GENERATOR_V3", "description": "…", "is_illustrative": True,
                    "reference_period": "…"},
         "note": "", "registry_version": BENCHMARK_REGISTRY_VERSION, "status": "BELOW",
         "severity": "moderate", "deviation": 0.2, "deviation_pct": 50.0, "reason": "…",

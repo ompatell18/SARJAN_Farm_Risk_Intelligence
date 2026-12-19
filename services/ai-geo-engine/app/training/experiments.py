@@ -1,4 +1,4 @@
-"""SARJAN 2.0 model experiments.
+"""Kshetrapal model experiments.
 
 Reads the already-saved training data, runs additional *reporting-only* evaluations the main
 ``python -m app.training`` run does not persist, and writes a JSON summary that the docs quote.
@@ -34,13 +34,13 @@ from app.training.data import load_training_data
 from app.training.pipeline import FIXED_PARAMS, TrainingConfig, _fit, _proba, _generator_reference
 from app.training.split import district_split
 
-logger = logging.getLogger("sarjan.experiments")
+logger = logging.getLogger("kshetrapal.experiments")
 
 
 @dataclass
 class ExperimentConfig:
     dataset_dir: str = "data/synthetic/pilot"
-    output_path: str = "models/experiments/sarjan_2_experiments.json"
+    output_path: str = "models/experiments/kshetrapal_experiments.json"
     random_split_folds: int = 5
     random_seeds: tuple[int, ...] = (1001, 1002, 1003, 1004, 1005)
     # Hyper-parameters that the production selection picked for the current artifact
@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     results["honest_interpretation"] = (
         "The random-split AUC is higher than the district-held-out test AUC because random folds leak "
         "district-level signal (two rows from the same district end up on both sides of the split). "
-        "SARJAN production reports the district-held-out number as the primary metric, and the random-split "
+        "Kshetrapal production reports the district-held-out number as the primary metric, and the random-split "
         "number is published only as additional evidence that the model learns real pattern within districts."
     )
 

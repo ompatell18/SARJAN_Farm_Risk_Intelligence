@@ -1,4 +1,4 @@
-# Local development launcher for the SARJAN Core API.
+# Local development launcher for the Kshetrapal Core API.
 # Loads .env (KEY=VALUE lines) into this process, uses JDK 25 if present, then runs `mvn spring-boot:run`.
 # Values are never printed. Requires PostGIS and Keycloak from `docker compose up -d` and the Python engine.
 $ErrorActionPreference = 'Stop'
@@ -18,5 +18,5 @@ if (Test-Path $jdk) {
     $env:Path = "$jdk\bin;$env:Path"
 }
 
-Write-Host "Starting Core API on http://127.0.0.1:$($env:SERVER_PORT) (issuer $($env:SARJAN_SECURITY_ISSUER_URI))"
+Write-Host "Starting Core API on http://127.0.0.1:$($env:SERVER_PORT) (issuer $($env:KSHETRAPAL_SECURITY_ISSUER_URI))"
 mvn spring-boot:run

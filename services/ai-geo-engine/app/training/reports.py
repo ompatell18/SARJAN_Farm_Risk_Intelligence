@@ -28,6 +28,8 @@ def evaluation_markdown(meta: dict) -> str:
     comp = meta["metrics"]["comparison"]
     sel = meta["model_selection"]
     split = meta["split"]["summary"]
+    sens_summary = meta["metrics"].get("split_sensitivity_analysis", {}).get("summary", {})
+    sel_test_auc = meta["metrics"]["selected"]["test"]["roc_auc"]
     lines = [
         f"# Model Evaluation & Comparison – `{meta['model_version']}`",
         "",
@@ -40,6 +42,27 @@ def evaluation_markdown(meta: dict) -> str:
         "",
         f"**Target:** {meta['target_definition']}",
         "",
+        "## Headline metric",
+        "",
+        "The headline generalisation KPI is the **mean test ROC-AUC across multiple district held-out splits**. A "
+        "single district split is a noisy estimator (σ ≈ 0.04, range typically 0.67–0.80 across seeds) because only "
+        "four districts land in the test set; averaging across many splits is the stable estimate of how the model "
+        "generalises to unseen districts. The single fixed-seed split below is reported as a secondary point "
+        "estimate. The achievable ceiling on this synthetic data (generator's own observable-feature AUC) is "
+        "~0.74–0.80 depending on the split (see §Achievable-ceiling reference).",
+        "",
+    ]
+    if sens_summary:
+        sel_algo = sel["selected"]
+        s = sens_summary.get(sel_algo, {})
+        lines += [
+            f"- **Selected model ({sel_algo}) – mean test ROC-AUC across "
+            f"{len(meta['metrics']['split_sensitivity_analysis']['seeds'])} district splits: "
+            f"{_f(s.get('mean'))}** (σ {_f(s.get('std'))}, range {_f(s.get('min'))}–{_f(s.get('max'))}).",
+            f"- Fixed-seed split (secondary): test ROC-AUC {_f(sel_test_auc)}.",
+            "",
+        ]
+    lines += [
         "## District split",
         "",
         "| Split | Districts | Parcels | Positives | Prevalence |",

@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kshetrapal.fullname" . }}-ai-geo-engine
+  labels:
+    app.kubernetes.io/name: ai-geo-engine
+    app.kubernetes.io/part-of: kshetrapal
+spec:
+  replicas: {{ .Values.aiGeoEngine.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ai-geo-engine
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ai-geo-engine
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: ai-geo-engine
+          image: "{{ .Values.image.repository }}/ai-geo-engine:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 20
+          resources:
+{{ toYaml .Values.aiGeoEngine.resources | indent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kshetrapal.fullname" . }}-ai-geo-engine
+spec:
+  selector:
+    app.kubernetes.io/name: ai-geo-engine
+  ports:
+    - port: {{ .Values.aiGeoEngine.service.port }}
+      targetPort: 8000

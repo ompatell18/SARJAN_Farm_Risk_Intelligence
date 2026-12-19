@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
-// The dev server must run on http://localhost:5173: that origin is registered in Keycloak (sarjan-web
+// The dev server must run on http://localhost:5173: that origin is registered in Keycloak (kshetrapal-web
 // redirect URI and web origin) and in the Core API's CORS allow-list.
 export default defineConfig({
   plugins: [react(), tailwindcss()],

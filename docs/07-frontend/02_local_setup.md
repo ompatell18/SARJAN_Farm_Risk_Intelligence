@@ -4,11 +4,11 @@
 
 * Node.js 24 (tested with 24.19.0) and npm 10
 * Running locally (see `docs/05-backend` and `docs/06-security`):
-  * PostGIS container (`sarjan-postgis`)
+  * PostGIS container (`kshetrapal-postgis`)
   * Keycloak on `http://localhost:8180` (`docker compose up -d keycloak` in `services/core-api`)
   * Python engine on `http://localhost:8000`
   * Java Core API **Phase 7 build** on `http://127.0.0.1:8080` (`powershell -File services/core-api/run-local.ps1`)
-* Core API `.env` must contain `SARJAN_CORS_ALLOWED_ORIGINS=http://localhost:5173`.
+* Core API `.env` must contain `KSHETRAPAL_CORS_ALLOWED_ORIGINS=http://localhost:5173`.
 
 ## Install and run
 
@@ -35,4 +35,4 @@ origin are all registered for `http://localhost:5173`.
 | `npm run build` | Type-check and production build into `dist/` |
 | `npm run preview` | Serve `dist/` on `localhost:5173` |
 
-From the repository root the desktop-app launcher `.claude/launch.json` (`sarjan-web`) runs `npm --prefix frontend run dev`.
+From the repository root the desktop-app launcher `.claude/launch.json` (`kshetrapal-web`) runs `npm --prefix frontend run dev`.

@@ -361,10 +361,10 @@ class TestRoadDistanceCompatibility:
                                                                     synthetic_provider, pid) -> None:
         lon, lat = 75.70, 30.95
         meta = {"name": "fixture-layers", "is_synthetic": True}
-        (tmp_path / "m.geojson").write_text(json.dumps({"type": "FeatureCollection", "sarjan_metadata": meta,
+        (tmp_path / "m.geojson").write_text(json.dumps({"type": "FeatureCollection", "kshetrapal_metadata": meta,
             "features": [{"type": "Feature", "properties": {"market_id": "MKT-A"},
                           "geometry": {"type": "Point", "coordinates": [lon, lat + 0.09]}}]}), encoding="utf-8")
-        (tmp_path / "r.geojson").write_text(json.dumps({"type": "FeatureCollection", "sarjan_metadata": meta,
+        (tmp_path / "r.geojson").write_text(json.dumps({"type": "FeatureCollection", "kshetrapal_metadata": meta,
             "features": [{"type": "Feature", "properties": {"road_id": "R1", "road_type": "PAVED_ALL_WEATHER"},
                           "geometry": {"type": "LineString", "coordinates": [[lon + 0.02, lat - 0.1],
                                                                              [lon + 0.02, lat + 0.1]]}}]}),
@@ -397,7 +397,7 @@ class TestProvenance:
                         "limitations"):
                 assert key in g, (name, key)
             assert g["is_synthetic"] is True and g["source_type"] == "synthetic"
-            assert g["source"].startswith("sarjan_phase2_synthetic:")
+            assert g["source"].startswith("kshetrapal_phase2_synthetic:")
             assert any("ynthetic" in x for x in g["limitations"])
         assert groups["seasonal_ndvi"]["observation_period"] == list(HISTORY_SEASONS)
         assert completed["data_provenance"]["summary"]["uses_synthetic_data"] is True

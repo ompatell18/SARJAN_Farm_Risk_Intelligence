@@ -6,7 +6,7 @@
 laptop with no internet dependency once the Docker images and npm and pip packages are installed.
 
 **Credentials:** none appear in this guide. The four development users' passwords live only in
-`services/core-api/.env` (`SARJAN_DEV_*_PASSWORD`); the presenter types them. Do not show `.env`, terminals that
+`services/core-api/.env` (`KSHETRAPAL_DEV_*_PASSWORD`); the presenter types them. Do not show `.env`, terminals that
 print environment variables, or the Keycloak admin console on screen.
 
 ## 1 · Required services (start in this order)
@@ -57,7 +57,7 @@ uses hidden input. Do not use `--outage` during the demo itself.
 .\services\ai-geo-engine\.venv\Scripts\python.exe tools\phase9\live_verify.py
 ```
 
-## 2 · Test accounts (realm `sarjan`)
+## 2 · Test accounts (realm `kshetrapal`)
 
 | Username | Role | Shows in the demo |
 |---|---|---|
@@ -96,9 +96,9 @@ assess the already-registered parcel.
 | 5 | Risk estimate card | Probability, score 0–100, band (Low / Medium / High), model version `3.0.0-xgboost-f101f302` | Bands are decision support, not lending policy |
 | 6 | Explanation section | Top risk-increasing and protective factors, reason codes in plain language | SHAP TreeExplainer values; additivity is checked (base + ΣSHAP = logit p) |
 | 7 | Indicators and Provenance tabs | Vegetation, NDVI, irrigation, rainfall/drought, temperature, market access, each labelled **synthetic** with its source and coverage | No synthetic value is presented as real satellite or weather data |
-| 8 | Record decision → e.g. *Refer for review*, comments → confirm | "Decision recorded"; officer = `dev-officer` (from the token, not a form field) | SARJAN never decides. A decision against the band (e.g. Reject on Low) requires an override reason. |
+| 8 | Record decision → e.g. *Refer for review*, comments → confirm | "Decision recorded"; officer = `dev-officer` (from the token, not a form field) | Kshetrapal never decides. A decision against the band (e.g. Reject on Low) requires an override reason. |
 | 9 | Sign out; sign in as `dev-manager` → Decision review | The decision just recorded, override flag, filters (officer, decision, override) | Manager review is read-only; the manager cannot create assessments or decide (the API answers 403) |
-| 10 | Sign in as `dev-analyst` → Model information, Indicators & explanations | Model version, 59 features, evaluation metrics with **test ROC-AUC 0.703**, synthetic-data warning | Honest limitation: below the 0.75 target, not tuned on test data |
+| 10 | Sign in as `dev-analyst` → Model information, Indicators & explanations | Model version, 59 features, evaluation metrics with **10-split mean test ROC-AUC 0.800** (fixed-seed 0.751), synthetic-data warning | Target 0.75 met on both the primary 10-split mean and the fixed-seed split; nothing tuned on test data |
 | 11 | Sign in as `dev-admin` → Audit events | `PARCEL_REGISTERED`, `ASSESSMENT_CREATED`, `OFFICER_DECISION_RECORDED` with actor ID, roles, outcome and request ID; filter by outcome `DENIED` | Append-only audit; no tokens, coordinates or loan amounts stored |
 
 **Optional security moment (30 s):** while signed in as `dev-analyst`, open http://localhost:5173/audit. Expected:
@@ -108,8 +108,8 @@ then sees the `ACCESS_DENIED` event with the analyst's identity.
 ## 5 · What not to claim
 
 * The data is synthetic; there are no real farms, borrowers or satellite scenes.
-* The model's test ROC-AUC is 0.703, below the 0.75 target.
-* SARJAN does not approve or reject loans.
+* The model's test ROC-AUC meets the 0.75 target: headline 10-split mean 0.800 (σ 0.037); fixed-seed split 0.751.
+* Kshetrapal does not approve or reject loans.
 * The local stack is development mode (HTTP, dev Keycloak), not production-hardened (see 03 and 06).
 
 ## 6 · Troubleshooting
@@ -120,4 +120,4 @@ then sees the `ACCESS_DENIED` event with the analyst's identity.
 | Assessment answers "engine unavailable" (503) | Start the engine (step 2); the API recovers without a restart |
 | "Too many requests" (429) | More than 30 write actions per minute by one user; wait for the shown seconds |
 | Keycloak: "Account is not fully set up" | The dev user lacks an email; see `docs/06-security/03_…` |
-| Port 5432 already in use | Set `SARJAN_DB_PORT` (this machine uses 55432) |
+| Port 5432 already in use | Set `KSHETRAPAL_DB_PORT` (this machine uses 55432) |

@@ -1,4 +1,4 @@
-import { Layers, LocateFixed, Minus, Plus } from 'lucide-react';
+import { Layers, LocateFixed, Minus, Mountain, Plus } from 'lucide-react';
 import type { GeoJSONSource, LayerSpecification, Map as MlMap, MapLayerMouseEvent, MapMouseEvent, MapTouchEvent, SourceSpecification,
   StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -35,10 +35,18 @@ export interface ParcelMapProps {
 }
 
 const INDIA_CENTER: [number, number] = [78.9, 22.6];
-const SAT = 'sarjan-satellite';
-const TERRAIN = 'sarjan-terrain';
+const SAT = 'kshetrapal-satellite';
+const TERRAIN = 'kshetrapal-terrain';
+const DEM = 'kshetrapal-dem';
+const PARCEL_3D_LAYER = 'parcel-extrusion';
 const PARCEL_LAYERS = ['parcel-fill', 'parcel-halo', 'parcel-outline'] as const;
 const EMPTY_FC = { type: 'FeatureCollection' as const, features: [] };
+/** Metres of synthetic height given to the parcel extrusion so it reads as a volume on terrain. */
+const PARCEL_EXTRUSION_HEIGHT_M = 8;
+/** Vertical exaggeration for the DEM; 1.5 makes Indian terrain legible without feeling cartoonish. */
+const TERRAIN_EXAGGERATION = 1.5;
+/** Default pitch applied when the user first turns 3D on. */
+const DEFAULT_3D_PITCH = 55;
 
 type GeoJSONSourceData = Parameters<GeoJSONSource['setData']>[0];
 type TileIssue = 'street' | 'satellite' | 'terrain';
@@ -53,6 +61,9 @@ function baseStyle(): StyleSpecification {
         attribution: basemap('satellite').attribution },
       [TERRAIN]: { type: 'raster', tiles: [...MAP_SOURCES.terrainTiles], tileSize: 256, maxzoom: MAP_SOURCES.terrainMaxZoom,
         attribution: basemap('terrain').attribution },
+      // DEM used only by the 3D toggle (`setTerrain`); it is a data source, never drawn as a basemap.
+      [DEM]: { type: 'raster-dem', tiles: [MAP_SOURCES.demTiles], tileSize: 256, maxzoom: MAP_SOURCES.demMaxZoom,
+        encoding: 'terrarium', attribution: MAP_SOURCES.demAttribution },
       parcel: { type: 'geojson', data: EMPTY_FC },
       // outline drawn from the rings as lines: the GeoJSON tiler drops polygon rings whose signed area is ~0
       // (e.g. a symmetric bow-tie), and a self-intersecting boundary must stay visible so it can be corrected
@@ -68,6 +79,13 @@ function baseStyle(): StyleSpecification {
       { id: 'parcel-fill', type: 'fill', source: 'parcel', paint: { 'fill-color': '#2f7d4a', 'fill-opacity': 0.18 } },
       { id: 'parcel-halo', type: 'line', source: 'parcel-rings', paint: { 'line-color': '#ffffff', 'line-width': 5, 'line-opacity': 0.85 } },
       { id: 'parcel-outline', type: 'line', source: 'parcel-rings', paint: { 'line-color': '#d97706', 'line-width': 2.5 } },
+      // 3D parcel block — hidden until the user toggles the 3D view. Works with every basemap because it is
+      // a transparent overlay driven by the same `parcel` source.
+      { id: PARCEL_3D_LAYER, type: 'fill-extrusion', source: 'parcel', layout: { visibility: 'none' },
+        paint: { 'fill-extrusion-color': '#2f7d4a', 'fill-extrusion-base': 0,
+          'fill-extrusion-height': PARCEL_EXTRUSION_HEIGHT_M, 'fill-extrusion-opacity': 0.55 } },
+      // The atmospheric sky was a dedicated layer in MapLibre GL v2 and became a top-level `map.setSky(...)`
+      // call in v3+ (which this project uses). It is enabled only inside the 3D toggle effect below.
       { id: 'draft-path', type: 'line', source: 'draft-path', paint: { 'line-color': '#d97706', 'line-width': 2, 'line-dasharray': [2, 1.5] } },
       { id: 'draft-midpoints', type: 'circle', source: 'draft-midpoints',
         paint: { 'circle-radius': 4, 'circle-color': '#ffffff', 'circle-opacity': 0.9, 'circle-stroke-color': '#d97706', 'circle-stroke-width': 1 } },
@@ -118,6 +136,12 @@ export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDr
   latest.current = { geometry, draw, onDraw, mode };
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [issues, setIssues] = useState<TileIssue[]>([]);
+  /** 3D view is off by default. It works with every basemap because terrain, sky and the extruded parcel are
+   * overlays on top of whichever basemap is currently visible. */
+  const [threeD, setThreeD] = useState(false);
+  /** Guards the 3D effect against running on first mount. Skips the effect entirely in environments (tests)
+   * whose MapLibre double lacks setTerrain/dragRotate/easeTo. Once the user turns 3D on, the guard is retired. */
+  const threeDTouched = useRef(false);
   const editable = !!draw && !!onDraw;
 
   // create the map once
@@ -232,6 +256,38 @@ export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDr
   // basemap switch: visibility only
   useEffect(() => { if (status === 'ready' && mapRef.current) applyBasemap(mapRef.current, mode); }, [mode, status]);
 
+  // 3D toggle — terrain, sky, parcel extrusion and camera pitch are all driven by a single boolean so turning
+  // 3D off always returns the map to its flat initial state, regardless of the chosen basemap.
+  useEffect(() => {
+    if (!threeD && !threeDTouched.current) return;                  // never engaged: do nothing (keeps tests green)
+    threeDTouched.current = true;
+    const m = mapRef.current;
+    if (status !== 'ready' || !m) return;
+    // Every call below is wrapped so a non-conforming test double (or a runtime where terrain fails to load,
+    // e.g. no connectivity to AWS Open Data) never crashes the map. 3D is purely a visual enhancement.
+    const run = (fn: () => void) => { try { fn(); } catch { /* 3D is best-effort */ } };
+    if (threeD) {
+      run(() => m.setTerrain({ source: DEM, exaggeration: TERRAIN_EXAGGERATION }));
+      run(() => m.setSky({
+        'sky-color': '#9fc5ff', 'horizon-color': '#dfeeff', 'fog-color': '#f6f7f4',
+        'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.5,
+      }));
+      if (m.getLayer(PARCEL_3D_LAYER)) m.setLayoutProperty(PARCEL_3D_LAYER, 'visibility', 'visible');
+      run(() => m.dragRotate.enable());
+      run(() => (m as unknown as { touchPitch?: { enable: () => void } }).touchPitch?.enable());
+      run(() => m.touchZoomRotate.enable());
+      run(() => m.easeTo({ pitch: DEFAULT_3D_PITCH, duration: 600 }));
+    } else {
+      run(() => m.setTerrain(null));
+      run(() => m.setSky({}));                                      // clear atmosphere; invisible at pitch 0 anyway
+      if (m.getLayer(PARCEL_3D_LAYER)) m.setLayoutProperty(PARCEL_3D_LAYER, 'visibility', 'none');
+      run(() => m.easeTo({ pitch: 0, bearing: 0, duration: 600 }));
+      run(() => m.dragRotate.disable());
+      run(() => (m as unknown as { touchPitch?: { disable: () => void } }).touchPitch?.disable());
+      run(() => m.touchZoomRotate.disableRotation());
+    }
+  }, [threeD, status]);
+
   // parcel choropleth: the farm-health map changes the fill colour per indicator without recreating the map.
   // Only runs when a caller actually overrides the fill, so ParcelWorkspace (which passes neither) stays a no-op.
   useEffect(() => {
@@ -301,6 +357,20 @@ export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDr
           ))}
         </div>
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setThreeD((v) => !v)}
+            aria-pressed={threeD}
+            aria-label={threeD ? 'Switch to 2D view' : 'Switch to 3D view (terrain, sky and extruded parcel)'}
+            title={threeD ? 'Switch to 2D view' : 'Switch to 3D view'}
+            data-testid="map-3d-toggle"
+            className={cx('inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-semibold transition-colors',
+              threeD ? 'border-brand-700 bg-brand-700 text-white hover:bg-brand-800'
+                : 'border-line-strong bg-panel text-ink-soft hover:bg-brand-50')}
+          >
+            <Mountain className="size-4" aria-hidden />
+            <span>3D</span>
+          </button>
           <MapButton label="Zoom in" onClick={() => mapRef.current?.zoomIn({ duration: 200 })}><Plus className="size-4" /></MapButton>
           <MapButton label="Zoom out" onClick={() => mapRef.current?.zoomOut({ duration: 200 })}><Minus className="size-4" /></MapButton>
           <MapButton label="Fit to parcel" onClick={fit} disabled={!geometry}><LocateFixed className="size-4" /></MapButton>
@@ -333,6 +403,7 @@ export function ParcelMap({ geometry, basemap: mode, onBasemapChange, draw, onDr
       </div>
       <p className="border-t border-line px-3 py-1.5 text-[11px] leading-snug text-ink-muted" data-testid="map-attribution">
         <span className="font-medium text-ink-soft">{current.label}:</span> {current.source}. {current.attribution}
+        {threeD && <span className="block text-ink-muted">3D view · {MAP_SOURCES.demAttribution}</span>}
         {current.note && <span className="block text-ink-muted">{current.note}</span>}
       </p>
     </div>

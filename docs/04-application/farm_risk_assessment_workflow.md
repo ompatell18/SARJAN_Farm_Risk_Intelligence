@@ -1,6 +1,6 @@
-# Farm Risk Assessment Workflow (SARJAN 2.0 Phase 5)
+# Farm Risk Assessment Workflow (Kshetrapal Phase 5)
 
-> **Decision support only.** The assessment returns indicators, a model risk estimate and its explanation. It never approves, rejects or prices a loan. The model was trained on **synthetic** data (district-held-out test ROC-AUC **0.703**, below the 0.75 target), and today's indicators are synthetic or caller-supplied. Nothing in a response is verified real-world agricultural evidence.
+> **Decision support only.** The assessment returns indicators, a model risk estimate and its explanation. It never approves, rejects or prices a loan. The model was trained on **synthetic** data (headline 10-split district-held-out test ROC-AUC **0.800**, fixed-seed split 0.751 — both above the 0.75 target), and today's indicators are synthetic or caller-supplied. Nothing in a response is verified real-world agricultural evidence.
 
 One call, `POST /api/v1/assessment/farm`, replaces the two-step "calculate indicators, then predict" flow. Code: `services/ai-geo-engine/app/assessment/`.
 

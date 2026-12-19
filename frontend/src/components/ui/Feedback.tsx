@@ -81,7 +81,7 @@ export function ErrorState({ error, onRetry, title }: { error: unknown; onRetry?
 export function ForbiddenNotice() {
   return (
     <EmptyState title="This screen is not available for your role" icon={<ShieldAlert className="size-5" />}>
-      Access is decided by your Keycloak role and enforced by the SARJAN API. Contact an administrator if you need this screen.
+      Access is decided by your Keycloak role and enforced by the Kshetrapal API. Contact an administrator if you need this screen.
     </EmptyState>
   );
 }

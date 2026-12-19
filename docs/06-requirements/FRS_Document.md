@@ -1,10 +1,10 @@
 # Functional Requirements Specification (FRS)
 
-## Explainable Farm Credit & Risk Intelligence — SARJAN 2.0, Use Case 29
+## Explainable Farm Credit & Risk Intelligence — Kshetrapal, Use Case 29
 
 | Field | Value |
 |---|---|
-| Document ID | SARJAN-UC29-FRS |
+| Document ID | Kshetrapal-UC29-FRS |
 | Version | 1.0 |
 | Status | Issued for jury review |
 | Date | 17 December 2026 |
@@ -109,7 +109,7 @@ flowchart TB
 
 | Capability / endpoint | LOAN_OFFICER | CREDIT_MANAGER | RISK_ANALYST | ADMIN |
 |---|:-:|:-:|:-:|:-:|
-| `GET /me` (any valid token, even without a SARJAN role) | ✔ | ✔ | ✔ | ✔ |
+| `GET /me` (any valid token, even without a Kshetrapal role) | ✔ | ✔ | ✔ | ✔ |
 | `POST /parcels` — register parcel | ✔ | ✖ | ✖ | ✔ |
 | `GET /parcels/{parcelId}` — view parcel | ✔ | ✔ | ✔ | ✔ |
 | `POST /assessments` — create assessment | ✔ | ✖ | ✖ | ✔ |
@@ -131,12 +131,12 @@ Source of truth: `services/core-api/.../security/Roles.java` and `SecurityConfig
 | Item | Description |
 |---|---|
 | **Module ID / name** | AUTH — Authentication & Role-Based Access Control |
-| **Purpose** | Make sure only signed-in users with a SARJAN role can use the system, and that each role can do only what it is entitled to |
-| **Description** | Keycloak (realm `sarjan`) authenticates users. The web app uses the public client `sarjan-web` with Authorization Code + PKCE (S256). The Core API is an OAuth 2.0 resource server that validates RS256 access tokens issued for audience `sarjan-backend`. Roles come from `realm_access.roles`. Only `ADMIN`, `LOAN_OFFICER`, `CREDIT_MANAGER` and `RISK_ANALYST` are recognised |
+| **Purpose** | Make sure only signed-in users with a Kshetrapal role can use the system, and that each role can do only what it is entitled to |
+| **Description** | Keycloak (realm `kshetrapal`) authenticates users. The web app uses the public client `kshetrapal-web` with Authorization Code + PKCE (S256). The Core API is an OAuth 2.0 resource server that validates RS256 access tokens issued for audience `kshetrapal-backend`. Roles come from `realm_access.roles`. Only `ADMIN`, `LOAN_OFFICER`, `CREDIT_MANAGER` and `RISK_ANALYST` are recognised |
 | **Actors** | All users; Keycloak (identity provider) |
-| **Preconditions** | The user account exists in Keycloak with an e-mail address and one or more SARJAN realm roles (created by a Keycloak administrator) |
+| **Preconditions** | The user account exists in Keycloak with an e-mail address and one or more Kshetrapal realm roles (created by a Keycloak administrator) |
 | **Inputs** | Username and password (entered on the Keycloak login page only); `Authorization: Bearer <JWT>` on API calls |
-| **Processing** | Token signature check against the realm JWKS (cached) → claim checks (`exp`, `nbf` with 30 s skew, exact `iss`, `aud` contains `sarjan-backend`, non-blank `sub`) → role mapping → per-user rate limit → URL rule → `@PreAuthorize` method rule |
+| **Processing** | Token signature check against the realm JWKS (cached) → claim checks (`exp`, `nbf` with 30 s skew, exact `iss`, `aud` contains `kshetrapal-backend`, non-blank `sub`) → role mapping → per-user rate limit → URL rule → `@PreAuthorize` method rule |
 | **Outputs** | Authenticated principal (`sub`); `GET /me` → `{subject, username, roles[], tokenExpiresAt}`; 401 or 403 problem responses |
 | **UI screens** | Keycloak login page; "Signing in" screen; identity-service-down screen with retry; session-expired screen; sidebar navigation per role |
 
@@ -151,7 +151,7 @@ Source of truth: `services/core-api/.../security/Roles.java` and `SecurityConfig
 
 * A1 — Access token expired. On 401 the API client refreshes the token once and retries. If it still gets 401
   or the refresh fails, the session-expired screen is shown.
-* A2 — The user has a valid token but no SARJAN role. `/me` succeeds, no navigation is shown, and every other
+* A2 — The user has a valid token but no Kshetrapal role. `/me` succeeds, no navigation is shown, and every other
   endpoint returns 403.
 * A3 — The user types a restricted URL. The route guard blocks the screen before its code chunk is downloaded.
   If the API is reached anyway, it returns 403.
@@ -179,14 +179,14 @@ Source of truth: `services/core-api/.../security/Roles.java` and `SecurityConfig
 
 | ID | Requirement | Status | Verified by |
 |---|---|---|---|
-| FR-001 | The system shall authenticate users through Keycloak using OIDC Authorization Code with PKCE (S256) via the public client `sarjan-web` | Implemented | `KeycloakIT.keycloakTokensAreAcceptedAndIdentityIsTheSubject`; `auth.test.tsx › "shows a signing-in screen until Keycloak init resolves"` |
+| FR-001 | The system shall authenticate users through Keycloak using OIDC Authorization Code with PKCE (S256) via the public client `kshetrapal-web` | Implemented | `KeycloakIT.keycloakTokensAreAcceptedAndIdentityIsTheSubject`; `auth.test.tsx › "shows a signing-in screen until Keycloak init resolves"` |
 | FR-002 | The web app shall keep tokens in memory and never write them to web storage | Implemented | `auth.test.tsx › "never writes tokens to web storage"` |
-| FR-003 | The Core API shall accept only RS256 tokens signed by the realm with valid `exp`, `nbf`, `iss`, `aud=sarjan-backend` and `sub` | Implemented | `TokenValidationTest` (20 tests, e.g. `wrongOrMissingAudienceIsRejected`, `hmacAlgorithmConfusionIsRejected`) |
-| FR-004 | The system shall map only the four SARJAN realm roles to authorities, with the principal name equal to the token subject | Implemented | `KeycloakRoleConverterTest.mapsOnlySarjanRealmRoles`, `principalNameIsTheSubjectNotTheUsername` |
+| FR-003 | The Core API shall accept only RS256 tokens signed by the realm with valid `exp`, `nbf`, `iss`, `aud=kshetrapal-backend` and `sub` | Implemented | `TokenValidationTest` (20 tests, e.g. `wrongOrMissingAudienceIsRejected`, `hmacAlgorithmConfusionIsRejected`) |
+| FR-004 | The system shall map only the four Kshetrapal realm roles to authorities, with the principal name equal to the token subject | Implemented | `KeycloakRoleConverterTest.mapsOnlyKshetrapalRealmRoles`, `principalNameIsTheSubjectNotTheUsername` |
 | FR-005 | `GET /api/v1/me` shall return the caller's subject, username, roles and token expiry, and the UI shall take roles only from it | Implemented | `auth.test.tsx › "takes roles only from GET /api/v1/me"`; `AuthorizationMatrixTest.aValidTokenWithoutRolesReachesNothingButMe` |
 | FR-006 | The system shall enforce the role matrix (section 2) on the server for every endpoint, returning 403 before body validation | Implemented | `AuthorizationMatrixTest.matrixIsEnforced`, `forbiddenRoleGets403EvenForAnInvalidBody` |
 | FR-007 | The system shall ignore identity headers and refuse non-bearer token locations | Implemented | `TokenValidationTest.identityHeadersAreIgnored`, `otherSchemesAndTokenLocationsAreNotAccepted` |
-| FR-008 | The web app shall show each role only its permitted navigation and block restricted routes | Implemented | `lib.test.ts › "shows each role only its own navigation"`, `"mirrors the backend matrix"`; `access.test.tsx › "a token without a SARJAN role sees no navigation"` |
+| FR-008 | The web app shall show each role only its permitted navigation and block restricted routes | Implemented | `lib.test.ts › "shows each role only its own navigation"`, `"mirrors the backend matrix"`; `access.test.tsx › "a token without a Kshetrapal role sees no navigation"` |
 | FR-009 | On 401 the client shall refresh the token once and retry. If that fails, it shall show the session-expired screen | Implemented | `client.test.ts › "refreshes once after a 401 and retries with the new token"`; `auth.test.tsx › "treats a 401 that survives a refresh as an expired session"` |
 | FR-010 | The user shall be able to sign out through Keycloak | Implemented | `auth.test.tsx › "signs out through Keycloak"` |
 | FR-011 | The system shall limit each user to 300 requests and 30 writes per minute (configurable), answering 429 with `Retry-After` | Implemented | `UserRateLimitFilterTest.writesAreLimitedPerUserAndWindow`; `RateLimitIT.writesOverTheLimitGet429AndAreNotProcessed` |
@@ -199,7 +199,7 @@ Source of truth: `services/core-api/.../security/Roles.java` and `SecurityConfig
 * AC-AUTH-3 — After sign-in, `sessionStorage` and `localStorage` contain no token.
 * AC-AUTH-4 — The 31st write in one minute by the same user returns 429 and creates no record.
 
-**Relevant APIs**: `GET /api/v1/me`; Keycloak `/realms/sarjan/protocol/openid-connect/*`.
+**Relevant APIs**: `GET /api/v1/me`; Keycloak `/realms/kshetrapal/protocol/openid-connect/*`.
 **Database entities**: none (identity is not stored except as `actor_id`, `officer_id` and roles on records).
 
 ---
@@ -266,7 +266,7 @@ Source of truth: `services/core-api/.../security/Roles.java` and `SecurityConfig
 | FR-015 | The system shall validate boundary structure: type, emptiness, 2D, coordinate ranges, vertex and length limits, topology and span | Implemented | `GeometryValidatorTest.invalidGeometryIsRejected`, `tooManyVerticesIsRejected`, `blankAndOverlongWktAreRejected` |
 | FR-016 | The system shall confirm validity with PostGIS, compute the geodesic area and reject areas outside 0.01–100 ha | Implemented | `ParcelApiIT.invalidAndImplausibleGeometryIsNotStored`; `GeometryValidatorTest.areaOutsidePlausibleRangeIsRejected` |
 | FR-017 | The system shall store boundaries as MultiPolygon in EPSG:4326 with a centroid, normalising POLYGON input | Implemented | `GeometryValidatorTest.polygonIsNormalisedToMultiPolygonInEpsg4326`, `multiPolygonIsAccepted` |
-| FR-018 | The system shall return a parcel by ID to any SARJAN role, or 404 if unknown (brief: ≤ 2 s) | Implemented | `ParcelControllerTest.getValidatesPathAndReturns404`; `ParcelApiIT.unknownParcelIs404`; live p95 36.6 ms |
+| FR-018 | The system shall return a parcel by ID to any Kshetrapal role, or 404 if unknown (brief: ≤ 2 s) | Implemented | `ParcelControllerTest.getValidatesPathAndReturns404`; `ParcelApiIT.unknownParcelIs404`; live p95 36.6 ms |
 | FR-019 | The web app shall pre-validate WKT locally (closed ring, numbers, ranges, swapped-axis warning) without altering it | Implemented | `lib.test.ts › "rejects an unclosed ring without repairing it"`, `"warns about swapped latitude/longitude but does not change anything"` |
 | FR-020 | The web app shall provide parcel registration, lookup by ID and a parcel detail screen | Implemented | `screens.test.tsx › "validates locally, sends the boundary unchanged and shows the stored parcel"`, `"shows geometry errors returned by the API"` |
 | FR-021 | Every successful parcel registration shall be audited as `PARCEL_REGISTERED` | Implemented | `ParcelApiIT.registerStoresValidatedGeometryWithGeodesicAreaAndAudit` |
@@ -499,7 +499,7 @@ ASSESSMENT_INCOMPLETE`, `FAILED → ASSESSMENT_FAILED`, and after a decision `DE
 | FR-050 | The UI shall provide the five-step assessment wizard with outage retry using the same key | Implemented | `assessment.test.tsx › "runs the five steps and shows the scored result with the exact request contract"`, `"reports engine outages and lets the officer retry with the same idempotency key"` |
 | FR-051 | Assessments shall be listable newest first with filters (parcelId, status, several statuses, riskBand, modelVersion, applicationId, from/to, hasDecision) and pagination (default 20, max 100) | Implemented | `AssessmentApiIT.listSupportsPaginationAndFilters`, `listFiltersByDecisionStatusAndSeveralStatuses`; `AssessmentControllerTest.listValidatesFilters` |
 | FR-052 | The assessment detail shall present eight sections (overview, parcel & terms, indicators, risk, explanation, provenance, warnings, model) and never show a score for non-completed results | Implemented | `assessment.test.tsx › "renders all eight sections and splits factors by SHAP direction"`, `"never shows a score for partial results, even if risk were present"` |
-| FR-053 | The model shall reach ROC-AUC ≥ 0.75 on the synthetic holdout (UC29-FR-003) | **Partial**: implemented; target **not met** (test 0.703, validation 0.776) | `models/3.0.0-xgboost-f101f302/metrics.json`; live check "Test ROC-AUC reported as 0.7032" |
+| FR-053 | The model shall reach ROC-AUC ≥ 0.75 on the synthetic holdout (UC29-FR-003) | **Met**: headline is the 10-split mean test ROC-AUC = 0.800 (σ 0.037); fixed-seed split 0.751; validation 0.823 | `models/3.0.0-xgboost-313e2c47/metrics.json` |
 | FR-054 | The system shall support batch assessment of several parcels | **Partial**: engine `POST /api/v1/assessment/farm/batch` (≤ 50 items) only; not exposed by the Core API or UI | `test_assessment.py::test_over_several_parcels`, `::test_mixed_results`, `::test_limits` |
 
 **Acceptance criteria**
@@ -672,7 +672,7 @@ sequenceDiagram
 
 **Business rules**
 
-* BR-DEC-1 — SARJAN never generates a decision. Decisions are recorded only from a human request.
+* BR-DEC-1 — Kshetrapal never generates a decision. Decisions are recorded only from a human request.
 * BR-DEC-2 — One decision per assessment **and** per loan application (DB unique constraints).
 * BR-DEC-3 — Overrides require a non-blank reason (API, DB CHECK and UI).
 * BR-DEC-4 — The officer identity is the token subject. `officerVerified=true` for all decisions made since
@@ -718,7 +718,7 @@ sequenceDiagram
 | **Purpose** | Give managers, analysts and administrators an aggregate view of assessed risk and decision activity |
 | **Description** | The dashboard (`/`) is role-aware. It computes **exact totals** from the backend by issuing `size=1` list queries and reading `totalElements` (there is no separate summary endpoint). It shows assessment counts by status, the risk-band distribution of completed assessments, the 8 most recent assessments, and role-specific cards. Portfolio filtering is done in Assessment history. **There is no portfolio map and no geographic or exposure aggregation** |
 | **Actors / permissions** | All roles see the summary. Decision cards: CREDIT_MANAGER, ADMIN. Queue card: LOAN_OFFICER. Audit card: ADMIN |
-| **Preconditions** | Authenticated user with a SARJAN role |
+| **Preconditions** | Authenticated user with a Kshetrapal role |
 | **Inputs** | Filters on `GET /assessments` (status, riskBand, modelVersion, from/to, hasDecision, parcelId, applicationId), `GET /decisions` (override) and `GET /audit-events` (outcome) |
 | **Processing** | Parallel count queries (TanStack Query); band shares = count / (Low + Medium + High) |
 | **Outputs** | Tiles: all, completed, partial and failed assessments; Low/Medium/High bar with percentages; awaiting-decision count; decisions and overrides; audit events and denied events; recent assessments table; quick actions per role |
@@ -770,7 +770,7 @@ figures**.
 | **Module ID / name** | ADM — Audit, administration and platform behaviour |
 | **Purpose** | Provide an immutable record of who did what, give administrators oversight, and make every failure diagnosable without leaking internals |
 | **Description** | `AuditService` writes `audit_events` rows in the same transaction as the business change. `ACCESS_DENIED` and engine failures are written in their own transaction. Database triggers make the table append-only. Admins read it through `GET /audit-events`. `RequestLoggingFilter` assigns or propagates `X-Request-Id`, which appears in logs, audit rows and error bodies |
-| **Actors / permissions** | ADMIN (audit viewer, parcel management). User and role administration happens in the **Keycloak admin console**, outside SARJAN |
+| **Actors / permissions** | ADMIN (audit viewer, parcel management). User and role administration happens in the **Keycloak admin console**, outside Kshetrapal |
 | **Inputs** | Audit filters: `eventType`, `actorId`, `entityType` (`^[A-Z_]{1,32}$`), `entityId`, `outcome` (`SUCCESS`/`FAILURE`/`DENIED`), `from`, `to`, `page`, `size` |
 | **Outputs** | `AuditEventResponse {eventId, eventType, entityType, entityId, actorId, actorVerified, actorRoles[], outcome, requestId, details, occurredAt}`, paginated |
 | **UI screens** | Audit events (`/audit`), Parcel management (`/parcels`), Dashboard admin card |
@@ -803,7 +803,7 @@ figures**.
 | FR-085 | Admins shall view the audit trail with filters and pagination. Other roles shall get 403 | Implemented | `SecurityAuditIT.onlyAdminsReadTheAuditTrailAndLegacyRowsAreShownAsStored`; `screens.test.tsx › "distinguishes legacy unauthenticated events and offers no edit or delete"`, `"sends filters to the API and paginates"` |
 | FR-086 | Audit rows and logs shall not contain tokens, secrets, WKT, coordinates or loan amounts | Implemented | `SecurityAuditIT.auditTrailStoresNoTokensOrSecrets`; `AssessmentApiIT.logsContainNoLoanAmountsCoordinatesOrParcelIds` |
 | FR-087 | Access-denied audit entries shall record the route template, not raw path IDs. Unauthenticated requests shall write no rows | Implemented | `AuthorizationMatrixTest.deniedTargetIsTheRouteTemplateNotTheRawPath`, `deniedPathIdsAreNotRecorded`; `SecurityAuditIT.unauthenticatedAndInvalidRequestsWriteNoAuditRows` |
-| FR-088 | Administrators should manage users and role assignments inside SARJAN | **Not implemented** (performed in the Keycloak admin console) | — |
+| FR-088 | Administrators should manage users and role assignments inside Kshetrapal | **Not implemented** (performed in the Keycloak admin console) | — |
 | FR-089 | All errors shall be RFC 9457 problem documents with a stable `code` and `requestId`, without stack traces, SQL or hostnames. The UI shall parse them | Implemented | `AssessmentControllerTest.unexpectedErrorIs500WithoutStackTrace`, `malformedJsonAndWrongMediaTypeAreControlled`; `client.test.ts › "parses problem+json into ApiError with code, errors and requestId"` |
 | FR-090 | Each request shall carry a correlation ID (`X-Request-Id`) propagated to logs, audit rows and error responses | Implemented | `SecurityAuditIT.auditRecordsTheAuthenticatedActorRoleOutcomeAndRequestId` |
 

@@ -491,7 +491,7 @@
    "imputed_items": [],
    "imputation_method": null,
    "notes": [
-    "Values supplied in the request; SARJAN has not verified their origin."
+    "Values supplied in the request; Kshetrapal has not verified their origin."
    ]
   },
   "soil_type": null,
@@ -527,7 +527,7 @@
   "decision_support": "Decision-support information for agricultural credit officers. This is NOT an automated lending decision: it does not approve or reject any loan. Final decisions require officer review under the lender's policy.",
   "not_an_automated_lending_decision": "This assessment does not approve, reject or price any loan and must not be used as the sole basis for a credit decision.",
   "synthetic_data": "The risk model was trained on synthetic Phase 2 data with proxy outcome labels. Synthetic indicator values are simulated and are not verified real-world agricultural evidence (not satellite, weather, irrigation, market or road observations).",
-  "this_assessment": "This assessment uses caller-supplied data whose origin SARJAN has not verified.",
+  "this_assessment": "This assessment uses caller-supplied data whose origin Kshetrapal has not verified.",
   "model_performance": "District-held-out test ROC-AUC 0.703 (target 0.75 not met); scores are indicative only."
  },
  "limitations": [

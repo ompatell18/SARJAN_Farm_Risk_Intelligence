@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* SARJAN design tokens: deep agricultural green, warm neutrals, restrained status accents. */
+/* Kshetrapal design tokens: deep agricultural green, warm neutrals, restrained status accents. */
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;

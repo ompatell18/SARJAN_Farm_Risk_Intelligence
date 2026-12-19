@@ -11,6 +11,7 @@
  * Unavailable observations show in grey, never guessed.
  */
 import { useMemo, useState } from 'react';
+import { useParcel } from '../../api/queries';
 import type { EngineView, IndicatorGroup } from '../../lib/engine';
 import { type ParcelGeometry, parseWkt } from '../../lib/geo';
 import { ParcelMap } from '../map/ParcelMap';
@@ -65,7 +66,7 @@ const LAYERS: HealthLayer[] = [
     stops: [
       { max: 0.10, color: COLORS.excellent, label: '≤ 0.10 no drought' },
       { max: 0.20, color: COLORS.good,      label: '≤ 0.20 mild' },
-      { max: 0.30, color: COLORS.caution,   label: '≤ 0.30 within SARJAN limit' },
+      { max: 0.30, color: COLORS.caution,   label: '≤ 0.30 within Kshetrapal limit' },
       { max: 0.45, color: COLORS.moderate,  label: '≤ 0.45 elevated' },
       { max: 0.70, color: COLORS.high,      label: '≤ 0.70 high' },
       { max: 1.00, color: COLORS.severe,    label: '> 0.70 severe' },
@@ -117,19 +118,28 @@ function pickColor(layer: HealthLayer, value: number | null): { color: string; s
 
 interface FarmHealthMapProps {
   view: EngineView;
+  /** Fallback: when the engine result does not carry `parcel.boundary_wkt`, the component fetches the stored
+   *  parcel record (by this id) and uses its `boundaryWkt`. The engine value, when present, is always preferred. */
+  parcelId?: string;
 }
 
-export function FarmHealthMap({ view }: FarmHealthMapProps) {
+export function FarmHealthMap({ view, parcelId }: FarmHealthMapProps) {
   const [layerId, setLayerId] = useState<HealthLayerId>('vegetation');
   const [basemap, setBasemap] = useState<BasemapId>('satellite');
 
   const layer = LAYERS.find((l) => l.id === layerId)!;
+  const engineWkt = useMemo(() => (
+    view.parcel && typeof view.parcel.boundary_wkt === 'string' ? view.parcel.boundary_wkt as string : null
+  ), [view.parcel]);
+  // Only fetch when the engine did NOT return a boundary — hooks must run unconditionally, so pass undefined
+  // (which makes the query disabled) instead of wrapping the call. No extra request when `engineWkt` is present.
+  const fallbackParcel = useParcel(!engineWkt && parcelId ? parcelId : undefined);
+  const fallbackWkt = fallbackParcel.data?.boundaryWkt ?? null;
   const geometry = useMemo(() => {
-    const wkt = view.parcel && typeof view.parcel.boundary_wkt === 'string'
-      ? view.parcel.boundary_wkt as string
-      : null;
+    const wkt = engineWkt ?? fallbackWkt;
     return wkt ? parseWkt(wkt).geometry : null;
-  }, [view.parcel]);
+  }, [engineWkt, fallbackWkt]);
+  const loadingFallback = !engineWkt && !!parcelId && fallbackParcel.isPending;
 
   const group = findGroup(view.indicators, layer.section);
   const value = numericValue(group?.values, layer.valueKey);
@@ -162,6 +172,10 @@ export function FarmHealthMap({ view }: FarmHealthMapProps) {
         <ParcelMap geometry={geometry} basemap={basemap} onBasemapChange={setBasemap}
           fillColor={pick.color} fillOpacity={0.55} className="h-[22rem]"
           emptyMessage="This parcel has no boundary to colour." />
+      ) : loadingFallback ? (
+        <div className="rounded-xl border border-dashed border-line bg-surface p-6 text-sm text-ink-soft">
+          Loading the parcel boundary…
+        </div>
       ) : (
         <div className="rounded-xl border border-dashed border-line bg-surface p-6 text-sm text-ink-soft">
           No parcel boundary is available on this assessment, so there is nothing to colour.
@@ -192,7 +206,7 @@ function HonestyNotice() {
   return (
     <div className="rounded-md border border-line bg-surface px-3 py-2 text-xs text-ink-soft">
       <strong>How to read this:</strong> this is a parcel-level colouring, not a pixel-level raster. Each indicator
-      is measured per parcel per season by the SARJAN engine. No Sentinel-2 or other satellite image is being
+      is measured per parcel per season by the Kshetrapal engine. No Sentinel-2 or other satellite image is being
       derived here; the basemap imagery is only context. Values marked <em>Not reported</em> are left in grey and
       are never estimated.
     </div>

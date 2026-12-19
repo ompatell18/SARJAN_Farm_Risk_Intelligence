@@ -1,4 +1,4 @@
-# NDVI Processing Methodology (SARJAN 2.0 Phase 4)
+# NDVI Processing Methodology (Kshetrapal Phase 4)
 
 > **No satellite imagery has been processed.** The raster pipeline is implemented and tested only on hand-made fixture GeoTIFFs whose values are known. In this deployment, NDVI for model features comes from the Phase 2 **synthetic NDVI proxy** records, which are labelled synthetic in every response.
 

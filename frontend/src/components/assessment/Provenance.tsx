@@ -18,7 +18,7 @@ export function ProvenancePanel({ view }: { view: EngineView }) {
       </div>
       {p.usesSyntheticData && (
         <Alert tone="warning" title="Synthetic demonstration data">
-          These indicators come from the SARJAN synthetic dataset. They are not satellite, weather-station or survey observations.
+          These indicators come from the Kshetrapal synthetic dataset. They are not satellite, weather-station or survey observations.
         </Alert>
       )}
       {p.groups.length > 0 && (

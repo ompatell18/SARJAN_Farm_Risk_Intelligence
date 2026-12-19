@@ -37,7 +37,7 @@ widths is part of the live verification with real sign-in.
 
 ## Live verification (2026-12-17, signed in as `dev-officer`)
 
-The tester signed in to Keycloak (`localhost:8180`, realm `sarjan`) in the browser themselves. The agent did not see the password. All
+The tester signed in to Keycloak (`localhost:8180`, realm `kshetrapal`) in the browser themselves. The agent did not see the password. All
 data is synthetic: parcel `SYN-PB-LDH-000003` and its boundary come from the Phase 2 synthetic dataset.
 
 | # | Check | Result | Evidence |
@@ -46,7 +46,7 @@ data is synthetic: parcel `SYN-PB-LDH-000003` and its boundary come from the Pha
 | 2 | Loan Officer dashboard and navigation | Pass: sidebar shows exactly Dashboard, Register parcel, New assessment, Assessment history, Record decisions; dashboard totals come from the API | `01` |
 | 3 | Register a synthetic parcel | Pass: `POST /parcels` returns 201; computed geodesic area 6.1226 ha vs declared 6.142 ha; boundary stored unchanged as MULTIPOLYGON | `02_register_parcel_form.jpg`, `03_parcel_registered.jpg` |
 | 4 | Create a synthetic assessment | Pass: 5-step wizard (₹3,00,000, wheat, ratio 0.8, RABI_2023_24) → assessment `6617f743…`, status COMPLETED | `04_assessment_review.jpg`, `05_assessment_result.jpg` |
-| 5 | Probability, band, SHAP reason codes, indicators, provenance | Pass: 18.9 %, Medium (score 19), model `3.0.0-xgboost-f101f302`; 5 increasing and 5 protective SHAP factors, each matching its reason code's direction (CRP01, TMP02, CRP02, VEG06, SOI01 / MKT04, MKT01, LON01, IRR02); 6 indicator groups; provenance shows `sarjan_phase2_synthetic:pilot`, Sufficient coverage, nothing imputed | `05`, `06_shap_reason_codes.jpg`, `09_details_indicators.jpg`, `10_details_provenance.jpg` |
+| 5 | Probability, band, SHAP reason codes, indicators, provenance | Pass: 18.9 %, Medium (score 19), model `3.0.0-xgboost-f101f302`; 5 increasing and 5 protective SHAP factors, each matching its reason code's direction (CRP01, TMP02, CRP02, VEG06, SOI01 / MKT04, MKT01, LON01, IRR02); 6 indicator groups; provenance shows `kshetrapal_phase2_synthetic:pilot`, Sufficient coverage, nothing imputed | `05`, `06_shap_reason_codes.jpg`, `09_details_indicators.jpg`, `10_details_provenance.jpg` |
 | 6 | History and details | Pass: new row at the top of history (Completed, Medium, 18.9 %, Pending); details page shows all 8 sections | `07_assessment_history.jpg`, `08_details_overview.jpg` |
 | 7 | Record an officer decision | Pass: empty submit is blocked ("Comments are required."); REFER_FOR_REVIEW with a comment → confirmation step → `POST …/decision` 201 | `11_decision_confirm.jpg`, `12_decision_recorded.jpg` |
 | 8 | Decision persisted and retrievable | Pass: after a full page reload the details page shows the decision (dev-officer, Loan officer, verified identity, Keycloak subject). The database row in `officer_decisions` has `officer_verified = t`, `is_override = f`, and `audit_events` holds PARCEL_REGISTERED, ASSESSMENT_CREATED and OFFICER_DECISION_RECORDED for the same actor | `12` |

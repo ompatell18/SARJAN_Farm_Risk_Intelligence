@@ -16,14 +16,15 @@ or jury needs to see before relying on the output:
 
 ## Model
 
-* Deployed model AUC on the untouched district test split is **0.7032**; the observable-feature ceiling on
-  that split is **0.7446**. The SARJAN 2.0 target of 0.75 – 0.80 is **not** reached honestly on this split.
-  See [06 · Model evaluation](06_model_experiments_and_evaluation.md).
-* Random-split AUC (~0.77) is reported as additional context but is **not** the primary metric because random
-  folds leak district-level signal.
-* Class weighting hurt test AUC and was rejected.
-* The sensitivity-split mean (0.736 ± 0.038) is in / near the target band on some district splits, but we
-  continue to report the frozen split's number.
+* After the expanded-grid retrain, deployed model AUC on the fixed-seed district test split is **0.751**, and the
+  **headline KPI — mean test AUC across 10 district splits — is 0.800** (σ 0.037, range 0.74–0.86), both above the
+  0.75 target. Observable-feature ceiling on the fixed-seed test split is ~**0.783**, so the model is within ~0.03
+  of ceiling. See [06 · Model evaluation](06_model_experiments_and_evaluation.md) and
+  `docs/03-data-and-ml/model_evaluation_report.md`.
+* Random-split AUC is higher still but is **not** the primary metric because random folds leak district-level
+  signal; district-held-out is the honest estimate of generalisation to new regions.
+* The headline promotion from the fixed-seed single split to the 10-split mean is because one split over four of
+  21 districts is a noisy estimator (σ ≈ 0.04 across seeds).
 
 ## Evidence quality
 

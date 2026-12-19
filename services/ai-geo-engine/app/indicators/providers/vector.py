@@ -1,15 +1,15 @@
 """Local GeoJSON market and road layers (EPSG:4326).
 
-Each FeatureCollection must carry a top-level ``sarjan_metadata`` object declaring its origin::
+Each FeatureCollection must carry a top-level ``kshetrapal_metadata`` object declaring its origin::
 
     {"type": "FeatureCollection",
-     "sarjan_metadata": {"name": "district-markets", "is_synthetic": false,
+     "kshetrapal_metadata": {"name": "district-markets", "is_synthetic": false,
                          "source_description": "APMC market list geocoded by ..."},
      "features": [...]}
 
 Markets: ``Point`` features with a ``market_id`` property. Roads: ``LineString`` /
 ``MultiLineString`` features with ``road_id`` and ``road_type`` (PAVED_ALL_WEATHER | GRAVEL | KUCHCHA).
-SARJAN ships no real market or road data and never invents it.
+Kshetrapal ships no real market or road data and never invents it.
 """
 
 from __future__ import annotations
@@ -33,9 +33,9 @@ def _read_layer(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("type") != "FeatureCollection":
         raise ProviderError(f"{path.name} is not a GeoJSON FeatureCollection")
-    meta = data.get("sarjan_metadata") or {}
+    meta = data.get("kshetrapal_metadata") or {}
     if not isinstance(meta.get("is_synthetic"), bool) or not meta.get("name"):
-        raise ProviderError(f"{path.name} must declare sarjan_metadata.name and sarjan_metadata.is_synthetic")
+        raise ProviderError(f"{path.name} must declare kshetrapal_metadata.name and kshetrapal_metadata.is_synthetic")
     return meta, data.get("features") or []
 
 

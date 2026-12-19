@@ -9,7 +9,7 @@ export function ParcelRegisterPage() {
   return (
     <>
       <PageHeader eyebrow="Parcels" title="Register a parcel"
-        description="Paste boundary coordinates or draw the parcel on the map. The SARJAN API validates the geometry with PostGIS and computes the official area."
+        description="Paste boundary coordinates or draw the parcel on the map. The Kshetrapal API validates the geometry with PostGIS and computes the official area."
         actions={
           <ButtonLink variant="secondary" to="/parcels/new-farm" icon={<Sparkles className="size-4" aria-hidden />}>
             Guided new-farm workflow

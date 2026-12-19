@@ -4,18 +4,18 @@
 
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
-| `SARJAN_DB_URL` | yes | — | JDBC URL, e.g. `jdbc:postgresql://localhost:5432/sarjan` |
-| `SARJAN_DB_USERNAME` | yes | — | database user |
-| `SARJAN_DB_PASSWORD` | yes | — | database password (never commit it) |
-| `SARJAN_DB_POOL_SIZE` | no | 10 | Hikari pool size |
-| `SARJAN_ENGINE_BASE_URL` | yes | — | Python engine, e.g. `http://localhost:8000` |
-| `SARJAN_ENGINE_CONNECT_TIMEOUT` | no | `2s` | connect timeout |
-| `SARJAN_ENGINE_READ_TIMEOUT` | no | `30s` | response timeout |
+| `KSHETRAPAL_DB_URL` | yes | — | JDBC URL, e.g. `jdbc:postgresql://localhost:5432/kshetrapal` |
+| `KSHETRAPAL_DB_USERNAME` | yes | — | database user |
+| `KSHETRAPAL_DB_PASSWORD` | yes | — | database password (never commit it) |
+| `KSHETRAPAL_DB_POOL_SIZE` | no | 10 | Hikari pool size |
+| `KSHETRAPAL_ENGINE_BASE_URL` | yes | — | Python engine, e.g. `http://localhost:8000` |
+| `KSHETRAPAL_ENGINE_CONNECT_TIMEOUT` | no | `2s` | connect timeout |
+| `KSHETRAPAL_ENGINE_READ_TIMEOUT` | no | `30s` | response timeout |
 | `SERVER_ADDRESS` | no | `127.0.0.1` | bind address (loopback by default; no TLS locally) |
 | `SERVER_PORT` | no | `8080` | HTTP port |
 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | no | unset | `ecs` for JSON logs |
-| `SARJAN_DB_NAME` | docker-compose only | `sarjan` | database created by the container |
-| `SARJAN_DB_PORT` | docker-compose only | `5432` | host port published on 127.0.0.1 |
+| `KSHETRAPAL_DB_NAME` | docker-compose only | `kshetrapal` | database created by the container |
+| `KSHETRAPAL_DB_PORT` | docker-compose only | `5432` | host port published on 127.0.0.1 |
 
 `services/core-api/.env.example` lists them. Copy it to `.env` (git-ignored) and set your own local
 password. Docker Compose reads `.env`; Spring Boot does not, so export the variables in your shell.
@@ -30,14 +30,14 @@ password. Docker Compose reads `.env`; Spring Boot does not, so export the varia
 
 ```powershell
 cd services/core-api
-Copy-Item .env.example .env      # then set SARJAN_DB_PASSWORD (and SARJAN_DB_PORT if 5432 is taken) BEFORE the first start
+Copy-Item .env.example .env      # then set KSHETRAPAL_DB_PASSWORD (and KSHETRAPAL_DB_PORT if 5432 is taken) BEFORE the first start
 docker compose up -d
 docker compose ps                # wait for "healthy"
 ```
 
-The container listens on `127.0.0.1:5432` only, data lives in the `sarjan-pgdata` volume (survives
-restarts). If a local PostgreSQL already uses 5432, set `SARJAN_DB_PORT` (e.g. `55432`) in `.env` and use that port in
-`SARJAN_DB_URL`.
+The container listens on `127.0.0.1:5432` only, data lives in the `kshetrapal-pgdata` volume (survives
+restarts). If a local PostgreSQL already uses 5432, set `KSHETRAPAL_DB_PORT` (e.g. `55432`) in `.env` and use that port in
+`KSHETRAPAL_DB_URL`.
 
 ## 2. Start the Python engine
 
@@ -55,7 +55,7 @@ cd services/core-api
 # load .env into this PowerShell session (Spring Boot does not read .env itself)
 Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=' } | ForEach-Object {
     $k, $v = $_ -split '=', 2; Set-Item "env:$k" $v }
-$env:SARJAN_ENGINE_BASE_URL = "http://127.0.0.1:8000"
+$env:KSHETRAPAL_ENGINE_BASE_URL = "http://127.0.0.1:8000"
 mvn spring-boot:run
 ```
 
@@ -101,6 +101,6 @@ cd services/ai-geo-engine
 ## Phase 7: Keycloak
 
 `docker compose up -d` now also starts Keycloak on `127.0.0.1:8180`, and the Core API needs
-`SARJAN_SECURITY_ISSUER_URI`. Setup, `.env` keys and the admin console are described in
+`KSHETRAPAL_SECURITY_ISSUER_URI`. Setup, `.env` keys and the admin console are described in
 [../06-security/06_secure_local_development.md](../06-security/06_secure_local_development.md).
 

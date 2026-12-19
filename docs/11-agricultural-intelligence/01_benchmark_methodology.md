@@ -82,15 +82,15 @@ Each finding is an **agricultural-evidence verdict**, not a loan decision. Every
 disclaimer:
 
 > Benchmark findings describe agricultural evidence only. They are not loan approvals or rejections. Every
-> benchmark classified as illustrative is derived from the SARJAN synthetic generator, not real-world
+> benchmark classified as illustrative is derived from the Kshetrapal synthetic generator, not real-world
 > agronomic standards. The final decision stays with the loan officer.
 
 The React page echoes the disclaimer under the YES / NO / INSUFFICIENT EVIDENCE list.
 
 ## Honest use of synthetic references
 
-Every `BenchmarkSource` in the registry today has `is_illustrative=True` (the three SARJAN generator sources
-and the `SARJAN_CONFIG` policy-config source). The `Benchmark` payload carries this flag through to the
+Every `BenchmarkSource` in the registry today has `is_illustrative=True` (the three Kshetrapal generator sources
+and the `KSHETRAPAL_CONFIG` policy-config source). The `Benchmark` payload carries this flag through to the
 response, and the UI renders an **"Illustrative benchmark"** chip on every row and every red flag card so an
 analyst cannot mistake the synthetic reference for a real agronomic standard. When a real source is added
 later (e.g. ICAR crop-yield atlas), its `BenchmarkSource.is_illustrative` will be `False` and the chip becomes

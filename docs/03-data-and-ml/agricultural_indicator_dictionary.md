@@ -1,4 +1,4 @@
-# Agricultural Indicator Dictionary (SARJAN 2.0 Phase 4)
+# Agricultural Indicator Dictionary (Kshetrapal Phase 4)
 
 Each indicator below is produced by `POST /api/v1/indicators/calculate` and maps **one-to-one, with the same name, unit and meaning**, onto a Phase 3 model input (`app/scoring/feature_contract.py`). The categorical features are one-hot encoded by the Phase 3 encoder into the 59 model columns.
 

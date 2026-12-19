@@ -1,7 +1,7 @@
-# SARJAN web app (Phase 8)
+# Kshetrapal web app (Phase 8)
 
-React + TypeScript single-page app for SARJAN 2.0 farm credit risk intelligence. It signs in with Keycloak
-(`sarjan-web`, Authorization Code + PKCE) and calls only the Java Core API.
+React + TypeScript single-page app for Kshetrapal farm credit risk intelligence. It signs in with Keycloak
+(`kshetrapal-web`, Authorization Code + PKCE) and calls only the Java Core API.
 
 ```powershell
 npm ci

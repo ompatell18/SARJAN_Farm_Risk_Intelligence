@@ -1,7 +1,7 @@
 """Benchmark registry: the single source of truth for every reference value and severity threshold.
 
 Every benchmark entry declares WHAT it compares, the EXPECTED range it is compared against, the SOURCE of
-that expectation and whether the expectation is an ``illustrative`` reference derived from SARJAN's own
+that expectation and whether the expectation is an ``illustrative`` reference derived from Kshetrapal's own
 synthetic generator (true for everything here today) or a real-world agronomic standard (not used until we
 have a verified reference).
 
@@ -34,7 +34,7 @@ class BenchmarkSource:
 
     id: str
     description: str
-    # True while the only reference is SARJAN's synthetic generator; False only for verified agronomic data.
+    # True while the only reference is Kshetrapal's synthetic generator; False only for verified agronomic data.
     is_illustrative: bool
     reference_period: str  # "2021-22 through 2023-24" or "5-season observation window"
 
@@ -42,32 +42,32 @@ class BenchmarkSource:
 # ── Sources ───────────────────────────────────────────────────────────────────
 
 SYN_GEN_NDVI = BenchmarkSource(
-    id="SARJAN_SYNTHETIC_GENERATOR_V3",
-    description="Peak-NDVI and sensitivity parameters of the SARJAN Phase 2 synthetic crop generator "
+    id="KSHETRAPAL_SYNTHETIC_GENERATOR_V3",
+    description="Peak-NDVI and sensitivity parameters of the Kshetrapal Phase 2 synthetic crop generator "
                 "(services/ai-geo-engine/app/datasets/synthetic/reference.py).",
     is_illustrative=True,
     reference_period="synthetic 5-season window used by the Phase 2 pilot dataset",
 )
 SYN_GEN_DISTRICT = BenchmarkSource(
-    id="SARJAN_SYNTHETIC_DISTRICT_PROFILES",
+    id="KSHETRAPAL_SYNTHETIC_DISTRICT_PROFILES",
     description="District-level annual rainfall, seasonal split and inter-annual variation from the "
                 "DistrictProfile table in the Phase 2 generator.",
     is_illustrative=True,
     reference_period="Phase 2 synthetic agro-climatic configuration",
 )
 SYN_GEN_IRRIGATION = BenchmarkSource(
-    id="SARJAN_SYNTHETIC_IRRIGATION_MIX",
+    id="KSHETRAPAL_SYNTHETIC_IRRIGATION_MIX",
     description="Reliability Beta(a,b) means for each irrigation type in the Phase 2 generator "
                 "(IRRIGATION_RELIABILITY_BETA).",
     is_illustrative=True,
     reference_period="Phase 2 synthetic parameterisation",
 )
-SARJAN_CONFIG = BenchmarkSource(
-    id="SARJAN_CONFIG",
-    description="SARJAN configured operational thresholds (water availability, drought index, "
+KSHETRAPAL_CONFIG = BenchmarkSource(
+    id="KSHETRAPAL_CONFIG",
+    description="Kshetrapal configured operational thresholds (water availability, drought index, "
                 "market-road access).",
     is_illustrative=True,
-    reference_period="SARJAN 2026 demonstration configuration",
+    reference_period="Kshetrapal 2026 demonstration configuration",
 )
 
 
@@ -91,7 +91,7 @@ class Benchmark:
     # Escalation rule: percentage deviation from the nearer bound that promotes severity.
     # None means "never escalate past moderate".
     escalate_at: dict[Severity, float] = field(default_factory=dict)
-    source: BenchmarkSource = SARJAN_CONFIG
+    source: BenchmarkSource = KSHETRAPAL_CONFIG
     # Depends on crop / district / season, so adjustment hooks below may override ``acceptable`` per context.
     crop_specific: bool = False
     season_specific: bool = False
@@ -167,7 +167,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="worse", op="at_most",
         acceptable=(None, 0.30),
         escalate_at={"moderate": 0.33, "high": 1.00, "critical": 1.66},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
     Benchmark(
         indicator_id="drought_index_max",
@@ -177,7 +177,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="worse", op="at_most",
         acceptable=(None, 0.45),
         escalate_at={"moderate": 0.22, "high": 0.66, "critical": 1.00},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
     Benchmark(
         indicator_id="severe_drought_seasons",
@@ -187,7 +187,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="worse", op="at_most",
         acceptable=(None, 1),
         escalate_at={"moderate": 1.0, "high": 2.0, "critical": 3.0},  # +N seasons above threshold
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
     # Irrigation & water
     Benchmark(
@@ -198,7 +198,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="better", op="is_true",
         acceptable=(None, None),
         escalate_at={"high": 0.0},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
         note="Non-irrigated parcels can still perform in rainfed regions but face higher drought exposure.",
     ),
     Benchmark(
@@ -219,7 +219,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="better", op="at_least",
         acceptable=(0.50, None),
         escalate_at={"moderate": 0.15, "high": 0.40, "critical": 0.70},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
     Benchmark(
         indicator_id="irrigated_area_fraction",
@@ -229,7 +229,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="better", op="at_least",
         acceptable=(0.50, None),
         escalate_at={"moderate": 0.20, "high": 0.60, "critical": 1.00},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
     # Market & road access
     Benchmark(
@@ -240,7 +240,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="better", op="at_least",
         acceptable=(0.40, None),
         escalate_at={"moderate": 0.25, "high": 0.60, "critical": 1.00},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
     Benchmark(
         indicator_id="distance_to_market_km",
@@ -250,7 +250,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="worse", op="at_most",
         acceptable=(None, 15.0),
         escalate_at={"moderate": 0.33, "high": 1.00, "critical": 2.00},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
     # Heat
     Benchmark(
@@ -261,7 +261,7 @@ BASE_BENCHMARKS: tuple[Benchmark, ...] = (
         higher_is="worse", op="at_most",
         acceptable=(None, 20),
         escalate_at={"moderate": 0.50, "high": 1.50, "critical": 3.00},
-        source=SARJAN_CONFIG,
+        source=KSHETRAPAL_CONFIG,
     ),
 )
 

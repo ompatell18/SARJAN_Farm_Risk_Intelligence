@@ -1,19 +1,19 @@
-# SARJAN Core API configuration. Environment-specific values come from environment variables;
+# Kshetrapal Core API configuration. Environment-specific values come from environment variables;
 # there are no default credentials or service URLs (startup fails clearly if one is missing).
 spring:
   application:
-    name: sarjan-core-api
+    name: kshetrapal-core-api
   datasource:
-    url: ${SARJAN_DB_URL}
-    username: ${SARJAN_DB_USERNAME}
-    password: ${SARJAN_DB_PASSWORD}
+    url: ${KSHETRAPAL_DB_URL}
+    username: ${KSHETRAPAL_DB_USERNAME}
+    password: ${KSHETRAPAL_DB_PASSWORD}
     hikari:
-      maximum-pool-size: ${SARJAN_DB_POOL_SIZE:10}
+      maximum-pool-size: ${KSHETRAPAL_DB_POOL_SIZE:10}
       # Phase 9: fail fast when PostgreSQL is unreachable (Hikari's default is 30 s per request); milliseconds
-      connection-timeout: ${SARJAN_DB_CONNECTION_TIMEOUT_MS:5000}
+      connection-timeout: ${KSHETRAPAL_DB_CONNECTION_TIMEOUT_MS:5000}
       # visible in pg_stat_activity.application_name, so operators can see which role the API's pool uses
       data-source-properties:
-        ApplicationName: sarjan-core-api
+        ApplicationName: kshetrapal-core-api
   jpa:
     open-in-view: false
     hibernate:
@@ -24,11 +24,12 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
-    # Phase 9 (H1): migrations run as the schema owner (SARJAN_DB_MIGRATION_*) while the application connects as
-    # the least-privilege role sarjan_runtime (src/main/resources/db/roles/least_privilege_runtime_role.sql).
-    # Unset = same account as the datasource (with sarjan_runtime that fails at startup, by design).
-    user: ${SARJAN_DB_MIGRATION_USERNAME:${spring.datasource.username}}
-    password: ${SARJAN_DB_MIGRATION_PASSWORD:${spring.datasource.password}}
+    # Phase 9 (H1): migrations run as the schema owner (KSHETRAPAL_DB_MIGRATION_*) while the application connects as
+    # the least-privilege role kshetrapal_runtime (src/main/resources/db/roles/least_privilege_runtime_role.sql).
+    # These are REQUIRED: no fallback to the datasource user — misconfig must not silently make the runtime role
+    # the schema owner. Startup fails with an unresolved-placeholder error if either variable is unset.
+    user: ${KSHETRAPAL_DB_MIGRATION_USERNAME}
+    password: ${KSHETRAPAL_DB_MIGRATION_PASSWORD}
   # Problem details come from GlobalExceptionHandler (stable `code` + `requestId`); Spring's built-in
   # problem-details handler stays off so it cannot pre-empt it.
 
@@ -49,16 +50,23 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    # Redis is only used when kshetrapal.rate-limit.store=redis; the starter is on the classpath so the
+    # Redis store can be enabled without a rebuild, but its default health indicator would otherwise try
+    # to ping localhost:6379 and flip /actuator/health to DOWN on every deployment that keeps the
+    # in-memory store. Prod sets MANAGEMENT_HEALTH_REDIS_ENABLED=true when it actually runs Redis.
+    redis:
+      enabled: ${MANAGEMENT_HEALTH_REDIS_ENABLED:false}
 
 logging:
   pattern:
     level: "%5p [%X{requestId:-}]"
 
-sarjan:
+kshetrapal:
   assessment-engine:
-    base-url: ${SARJAN_ENGINE_BASE_URL}
-    connect-timeout: ${SARJAN_ENGINE_CONNECT_TIMEOUT:2s}
-    read-timeout: ${SARJAN_ENGINE_READ_TIMEOUT:30s}
+    base-url: ${KSHETRAPAL_ENGINE_BASE_URL}
+    connect-timeout: ${KSHETRAPAL_ENGINE_CONNECT_TIMEOUT:2s}
+    read-timeout: ${KSHETRAPAL_ENGINE_READ_TIMEOUT:30s}
     max-response-bytes: 5242880
   api:
     max-page-size: 100
@@ -70,13 +78,20 @@ sarjan:
     max-wkt-length: 200000
   # Phase 7: Keycloak access-token validation (no defaults for issuer: startup fails if it is not set)
   security:
-    issuer-uri: ${SARJAN_SECURITY_ISSUER_URI}
-    jwk-set-uri: ${SARJAN_SECURITY_JWK_SET_URI:}
-    audience: ${SARJAN_SECURITY_AUDIENCE:sarjan-backend}
-    clock-skew: ${SARJAN_SECURITY_CLOCK_SKEW:30s}
-    cors-allowed-origins: ${SARJAN_CORS_ALLOWED_ORIGINS:}
-  # Phase 9: per-user request limits (in-process, per Keycloak subject, one-minute window). Over the limit: 429.
+    issuer-uri: ${KSHETRAPAL_SECURITY_ISSUER_URI}
+    jwk-set-uri: ${KSHETRAPAL_SECURITY_JWK_SET_URI:}
+    audience: ${KSHETRAPAL_SECURITY_AUDIENCE:kshetrapal-backend}
+    clock-skew: ${KSHETRAPAL_SECURITY_CLOCK_SKEW:30s}
+    # Exact browser origins allowed to call the API. Empty = no cross-origin access (safe but the SPA
+    # cannot reach the API from another host). Set KSHETRAPAL_SECURITY_REQUIRE_CORS=true in production so an
+    # empty list is a startup error instead of a silently-broken deployment.
+    cors-allowed-origins: ${KSHETRAPAL_CORS_ALLOWED_ORIGINS:}
+    require-cors-allowed-origins: ${KSHETRAPAL_SECURITY_REQUIRE_CORS:false}
+  # Phase 9: per-user request limits (per Keycloak subject, one-minute window). Over the limit: 429.
+  # store=memory: one Core API instance (dev / single replica). store=redis: shared across replicas
+  # (production); needs spring.data.redis.* set. Pick redis behind a load balancer or Kong will enforce it.
   rate-limit:
-    enabled: ${SARJAN_RATE_LIMIT_ENABLED:true}
-    requests-per-minute: ${SARJAN_RATE_LIMIT_REQUESTS_PER_MINUTE:300}
-    writes-per-minute: ${SARJAN_RATE_LIMIT_WRITES_PER_MINUTE:30}
+    enabled: ${KSHETRAPAL_RATE_LIMIT_ENABLED:true}
+    store: ${KSHETRAPAL_RATE_LIMIT_STORE:memory}
+    requests-per-minute: ${KSHETRAPAL_RATE_LIMIT_REQUESTS_PER_MINUTE:300}
+    writes-per-minute: ${KSHETRAPAL_RATE_LIMIT_WRITES_PER_MINUTE:30}

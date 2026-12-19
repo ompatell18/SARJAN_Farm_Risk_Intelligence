@@ -13,7 +13,7 @@ import failedEngine from './fixtures/engine_failed_invalid_geometry.json';
 import { server } from './server';
 
 export const API = 'http://api.test';
-export const config: AppConfig = { apiBaseUrl: API, keycloakUrl: 'http://kc.test', keycloakRealm: 'sarjan', keycloakClientId: 'sarjan-web', apiTimeoutMs: 5000 };
+export const config: AppConfig = { apiBaseUrl: API, keycloakUrl: 'http://kc.test', keycloakRealm: 'kshetrapal', keycloakClientId: 'kshetrapal-web', apiTimeoutMs: 5000 };
 
 /** In-memory stand-in for keycloak-js. */
 export class FakeAuthClient implements AuthClient {

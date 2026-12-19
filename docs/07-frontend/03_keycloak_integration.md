@@ -2,10 +2,10 @@
 
 ## Client
 
-The app uses the existing realm client **`sarjan-web`** (`infra/keycloak/import/sarjan-realm.json`):
+The app uses the existing realm client **`kshetrapal-web`** (`infra/keycloak/import/kshetrapal-realm.json`):
 public client, standard flow only, PKCE `S256` required, redirect URIs `http://localhost:5173/*`, web origin
 `http://localhost:5173`, post-logout redirect `http://localhost:5173/*`, and an audience mapper adding
-`sarjan-backend` so the Core API accepts its access tokens. No realm change was needed for Phase 8.
+`kshetrapal-backend` so the Core API accepts its access tokens. No realm change was needed for Phase 8.
 
 ## Flow
 

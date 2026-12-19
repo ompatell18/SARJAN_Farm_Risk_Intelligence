@@ -1,4 +1,4 @@
-# SARJAN – AI & Geospatial Engine
+# Kshetrapal – AI & Geospatial Engine
 
 Explainable Farm Credit & Risk Intelligence  
 **Use Case 29** | Python 3.13 · FastAPI · XGBoost · SHAP · Rasterio
@@ -7,7 +7,7 @@ Explainable Farm Credit & Risk Intelligence
 
 ## Service Purpose
 
-This microservice provides AI-driven farm credit risk scoring and geospatial analytics to the SARJAN platform. It is consumed exclusively by the Java Spring Boot core-api over internal REST calls.
+This microservice provides AI-driven farm credit risk scoring and geospatial analytics to the Kshetrapal platform. It is consumed exclusively by the Java Spring Boot core-api over internal REST calls.
 
 Capabilities (Phase 1 foundation; Phase 2+ for full implementation):
 
@@ -97,7 +97,7 @@ cp .env.example .env
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `APP_NAME` | `SARJAN AI & Geospatial Engine` | Service display name |
+| `APP_NAME` | `Kshetrapal AI & Geospatial Engine` | Service display name |
 | `APP_VERSION` | `1.0.0` | Semantic version |
 | `ENVIRONMENT` | `development` | `development` / `staging` / `production` |
 | `HOST` | `127.0.0.1` | Bind address (loopback: the engine has no authentication; only the Core API may reach it) |
@@ -162,7 +162,7 @@ Or via uvicorn directly with hot-reload:
 **GET /**
 ```json
 {
-  "name": "SARJAN AI & Geospatial Engine",
+  "name": "Kshetrapal AI & Geospatial Engine",
   "version": "1.0.0",
   "description": "Explainable Farm Credit & Risk Intelligence – AI & Geospatial Engine",
   "environment": "development"
@@ -173,7 +173,7 @@ Or via uvicorn directly with hot-reload:
 ```json
 {
   "status": "healthy",
-  "service": "SARJAN AI & Geospatial Engine",
+  "service": "Kshetrapal AI & Geospatial Engine",
   "version": "1.0.0"
 }
 ```
@@ -324,7 +324,7 @@ Optional local data (see `.env.example`):
 |---|---|---|
 | `INDICATOR_SYNTHETIC_DATASET_DIR` | `data/synthetic/pilot` | Synthetic provider (SHA-256 verified) |
 | `NDVI_RASTER_DIR` | *(empty)* | Local NDVI GeoTIFFs + `catalog.json` (must declare `is_synthetic`) |
-| `MARKETS_GEOJSON` / `ROADS_GEOJSON` | *(empty)* | Local market points / road lines (must declare `sarjan_metadata.is_synthetic`) |
+| `MARKETS_GEOJSON` / `ROADS_GEOJSON` | *(empty)* | Local market points / road lines (must declare `kshetrapal_metadata.is_synthetic`) |
 | `PARCEL_MIN_AREA_HA` / `PARCEL_MAX_AREA_HA` | `0.01` / `100` | Plausible area range |
 | `NDVI_MIN_PIXEL_COVERAGE` / `NDVI_MIN_VALID_ACQUISITIONS` | `0.6` / `3` | Raster coverage rules |
 | `INDICATOR_CACHE_SIZE` | `1000` | In-memory result store (not persisted) |

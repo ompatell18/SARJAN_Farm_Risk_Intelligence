@@ -129,7 +129,7 @@ def create_app(risk_service: RiskModelService | None = None,
             version=settings.app_version,
         )
 
-    logger.info("SARJAN AI & Geospatial Engine initialised [env=%s]", settings.environment)
+    logger.info("Kshetrapal AI & Geospatial Engine initialised [env=%s]", settings.environment)
     return app
 
 

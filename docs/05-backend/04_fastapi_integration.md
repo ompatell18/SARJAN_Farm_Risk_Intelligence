@@ -1,6 +1,6 @@
 # FastAPI integration and API flow
 
-The core API calls exactly one engine endpoint: **`POST {SARJAN_ENGINE_BASE_URL}/api/v1/assessment/farm`**
+The core API calls exactly one engine endpoint: **`POST {KSHETRAPAL_ENGINE_BASE_URL}/api/v1/assessment/farm`**
 (Phase 5). Python stays responsible for indicators, model predictions and explanations; Java contains no
 ML or indicator logic.
 
@@ -20,8 +20,8 @@ Because the boundary is always sent, the engine computes `loan_amount_per_ha` wi
 of the registered boundary (Phase 5 area-basis rule). Model input definitions are unchanged; the backend
 does not translate, rename or derive model features.
 
-Timeouts: `SARJAN_ENGINE_CONNECT_TIMEOUT` (default 2 s) and `SARJAN_ENGINE_READ_TIMEOUT` (default 30 s).
-Responses larger than `sarjan.assessment-engine.max-response-bytes` (5 MiB) are rejected. Redirects are
+Timeouts: `KSHETRAPAL_ENGINE_CONNECT_TIMEOUT` (default 2 s) and `KSHETRAPAL_ENGINE_READ_TIMEOUT` (default 30 s).
+Responses larger than `kshetrapal.assessment-engine.max-response-bytes` (5 MiB) are rejected. Redirects are
 not followed. HTTP/1.1 is used.
 
 ## How engine responses are handled
@@ -65,7 +65,7 @@ detect a corrupted or mismatched response, which is then refused rather than sto
 `storage`, `processing_ms`); everything else (indicators, prediction, SHAP contributors, reason codes,
 provenance, missing and imputed values, issues, limitations, disclaimers) is passed through. `disclaimers`
 is also surfaced at the top level, together with `usesSyntheticData`, `decisionSupportOnly: true` and a
-notice that SARJAN does not approve or reject loans.
+notice that Kshetrapal does not approve or reject loans.
 
 ## Contract fixtures
 

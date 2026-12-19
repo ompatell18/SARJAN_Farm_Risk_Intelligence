@@ -84,7 +84,7 @@ function IllustrativeChip({ isIllustrative }: { isIllustrative: boolean }) {
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-risk-medium-bg px-2 py-0.5 text-[11px] text-risk-medium"
-      title="Reference is derived from the SARJAN synthetic generator. Not a real-world agronomic standard.">
+      title="Reference is derived from the Kshetrapal synthetic generator. Not a real-world agronomic standard.">
       <FlaskConical className="size-3" aria-hidden /> Illustrative benchmark
     </span>
   );
@@ -101,7 +101,7 @@ export function BenchmarkComparison({ ai }: { ai: AIBlock | null }) {
         <strong className="mx-1">{ai.comparisonCrop ?? '(unspecified)'}</strong>
         and district <strong>{ai.districtCode ?? '—'}</strong>. Benchmarks marked
         <em className="mx-1">illustrative</em>
-        come from the SARJAN Phase 2 synthetic generator, not real-world agronomic standards.
+        come from the Kshetrapal Phase 2 synthetic generator, not real-world agronomic standards.
       </p>
       <div className="overflow-hidden rounded-xl border border-line">
         <table className="w-full text-sm">

@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, ClipboardCheck } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronDown, ClipboardCheck } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/errors';
@@ -35,12 +35,61 @@ const TABS: ReadonlyArray<{ id: DetailTab; label: string }> = [
   { id: 'technical', label: 'Technical' },
 ];
 
-function Section({ id, title, subtitle, children }: { id: string; title: string; subtitle?: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  subtitle,
+  collapsible = false,
+  defaultOpen = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  subtitle?: string;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(!collapsible || defaultOpen);
+  const bodyId = `${id}-content`;
+
+  if (!collapsible) {
+    return (
+      <Card className="scroll-mt-24">
+        <div id={id} />
+        <CardHeader title={title} subtitle={subtitle} />
+        <CardBody>{children}</CardBody>
+      </Card>
+    );
+  }
+
   return (
     <Card className="scroll-mt-24">
       <div id={id} />
-      <CardHeader title={title} subtitle={subtitle} />
-      <CardBody>{children}</CardBody>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen((prev) => !prev)}
+        className={cx(
+          'flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-surface/60',
+          open ? 'rounded-t-xl border-b border-line' : 'rounded-xl',
+        )}
+      >
+        <div>
+          <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-sm text-ink-muted">{subtitle}</p>}
+        </div>
+        <ChevronDown
+          className={cx('size-4 shrink-0 text-ink-muted transition-transform duration-200', open && 'rotate-180')}
+          aria-hidden
+        />
+      </button>
+      {open && (
+        <div id={bodyId}>
+          <CardBody>{children}</CardBody>
+        </div>
+      )}
     </Card>
   );
 }
@@ -176,31 +225,31 @@ export function AssessmentDetailPage() {
       {tab === 'evidence' && (
         <div role="tabpanel" id="panel-evidence" aria-labelledby="tab-evidence" className="space-y-6">
           <Section id="red-flags" title="Agricultural risk indicators and red flags"
-            subtitle="Deficiencies prioritised by severity, with recommended follow-up">
+            subtitle="Deficiencies prioritised by severity, with recommended follow-up" collapsible>
             <RedFlagsPanel ai={view.agriculturalIntelligence} />
           </Section>
 
           <Section id="heatmap" title="Interactive farm health map"
-            subtitle="Parcel-level colouring per indicator. NDVI is observed per parcel per season, not per pixel.">
-            <FarmHealthMap view={view} />
+            subtitle="Parcel-level colouring per indicator. NDVI is observed per parcel per season, not per pixel." collapsible>
+            <FarmHealthMap view={view} parcelId={a.parcelId} />
           </Section>
 
           <Section id="benchmarks" title="Agricultural benchmark comparison"
-            subtitle="Observed values versus the expected range for the comparison crop and district">
+            subtitle="Observed values versus the expected range for the comparison crop and district" collapsible>
             <BenchmarkComparison ai={view.agriculturalIntelligence} />
           </Section>
 
           <Section id="findings" title="YES / NO indicator findings"
-            subtitle="Each benchmark produces one verdict with its reason. Not a loan decision.">
+            subtitle="Each benchmark produces one verdict with its reason. Not a loan decision." collapsible>
             <BenchmarkFindings ai={view.agriculturalIntelligence} />
           </Section>
 
           <Section id="evidence" title="Evidence quality and reliability"
-            subtitle="How reliable the agricultural evidence is. Separate from model accuracy or risk probability.">
+            subtitle="How reliable the agricultural evidence is. Separate from model accuracy or risk probability." collapsible>
             <EvidenceQualityPanel ai={view.agriculturalIntelligence} />
           </Section>
 
-          <Section id="indicators" title="Agricultural indicators (raw engine output)">
+          <Section id="indicators" title="Agricultural indicators (raw engine output)" collapsible>
             <IndicatorsPanel groups={view.indicators} missingFeatures={view.missingFeatures} />
           </Section>
         </div>
@@ -208,23 +257,23 @@ export function AssessmentDetailPage() {
 
       {tab === 'technical' && (
         <div role="tabpanel" id="panel-technical" aria-labelledby="tab-technical" className="space-y-6">
-          <Section id="explanation" title="Explanation and reason codes" subtitle="SHAP contributions to the model's log-odds">
+          <Section id="explanation" title="Explanation and reason codes" subtitle="SHAP contributions to the model's log-odds" collapsible>
             <ExplanationPanel explainability={a.status === 'COMPLETED' ? view.explainability : null} />
           </Section>
 
-          <Section id="model" title="Model information">
+          <Section id="model" title="Model information" collapsible>
             <ModelSection view={view} canSeeModelInfo={canAccess(roles, 'modelInfo')} />
           </Section>
 
-          <Section id="provenance" title="Data sources and provenance">
+          <Section id="provenance" title="Data sources and provenance" collapsible>
             <ProvenancePanel view={view} />
           </Section>
 
-          <Section id="parcel" title="Parcel and loan terms" subtitle="As assessed by the engine">
+          <Section id="parcel" title="Parcel and loan terms" subtitle="As assessed by the engine" collapsible>
             <ParcelAndLoan view={view} />
           </Section>
 
-          <Section id="warnings" title="Warnings and limitations">
+          <Section id="warnings" title="Warnings and limitations" collapsible>
             <WarningsPanel view={view} />
           </Section>
         </div>

@@ -200,7 +200,7 @@ export function ParcelWorkspace({ initialTab }: { initialTab: Tab }) {
           <div className="space-y-3">
             <div role="status" className="rounded-lg border border-risk-low/25 bg-risk-low-bg px-4 py-3 text-sm">
               <h2 className="flex items-center gap-1.5 font-semibold text-risk-low"><CheckCircle2 className="size-4" aria-hidden />Parcel registered</h2>
-              <p className="mt-0.5 text-ink-soft">{registered.parcelId} was validated and stored by the SARJAN API.</p>
+              <p className="mt-0.5 text-ink-soft">{registered.parcelId} was validated and stored by the Kshetrapal API.</p>
             </div>
             <p className="text-xs text-ink-muted">
               Registered {formatDateTime(registered.createdAt)}{registered.soilType ? ` · soil ${humanize(registered.soilType)}` : ''}. Area, centroid and

@@ -35,7 +35,7 @@ Each red-flag entry carries, in the response:
 | `expected` | `≥ 0.68` |
 | `deviation_pct` | `41.2` |
 | `reason` | `41.2% below minimum of 0.68` |
-| `source_id` | `SARJAN_SYNTHETIC_GENERATOR_V3_NDVI` |
+| `source_id` | `KSHETRAPAL_SYNTHETIC_GENERATOR_V3_NDVI` |
 | `is_illustrative_benchmark` | `true` |
 | `recommended_follow_up` | `Field inspection recommended before sanction` |
 

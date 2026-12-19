@@ -1,4 +1,4 @@
-# SHAP Explainability Methodology – SARJAN 2.0 Phase 3
+# SHAP Explainability Methodology – Kshetrapal Phase 3
 
 > Explanations describe **how this model arrived at its score**. They show associations the model learned from **synthetic** data. They are not causal statements about a farm or a borrower. Every response states that it is decision support, not an automated lending decision.
 

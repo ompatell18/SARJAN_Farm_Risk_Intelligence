@@ -1,9 +1,9 @@
 {
-  "name": "sarjan-web",
+  "name": "kshetrapal-web",
   "private": true,
   "version": "8.0.0",
   "type": "module",
-  "description": "SARJAN 2.0 officer-facing web application (Phase 8)",
+  "description": "Kshetrapal officer-facing web application (Phase 8)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

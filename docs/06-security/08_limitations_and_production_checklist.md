@@ -1,6 +1,6 @@
 # 08 · Identity records, limitations and production checklist
 
-> Keycloak working locally does **not** make SARJAN production-secure. This phase adds authentication,
+> Keycloak working locally does **not** make Kshetrapal production-secure. This phase adds authentication,
 > authorization and trustworthy attribution to the Java API. Deployment hardening is still open (checklist
 > below).
 
@@ -19,7 +19,7 @@
 | Field | Content |
 |---|---|
 | `actor_id`, `actor_verified` | Token `sub`, `true` |
-| `actor_roles` | SARJAN roles of the actor |
+| `actor_roles` | Kshetrapal roles of the actor |
 | `event_type` | `PARCEL_REGISTERED`, `ASSESSMENT_CREATED`, `ASSESSMENT_ENGINE_FAILURE`, `OFFICER_DECISION_RECORDED`, `ACCESS_DENIED` (new) |
 | `entity_type`, `entity_id` | Target resource; for 403s `ENDPOINT` + `"METHOD /route/{template}"` (no raw ids from the path) |
 | `outcome` | `SUCCESS` / `FAILURE` / `DENIED` |
@@ -52,7 +52,7 @@ logged, not audited, so anonymous traffic cannot flood the table. 403s by authen
    user sees all parcels and assessments; there is no row-level or tenant isolation.
 6. **Admin console exposure.** The Keycloak admin console is served by the same Keycloak port. That is fine
    on loopback; in production it must be on a separate, restricted hostname or network.
-7. **`sarjan-dev-cli` (password grant)** must not exist outside development.
+7. **`kshetrapal-dev-cli` (password grant)** must not exist outside development.
 8. **Rate limiting is in-process only** (Phase 9: per-user limits in the Core API, 300 requests and 30 writes per
    minute, `429 RATE_LIMITED`). No WAF and no distributed limits; those belong to the gateway.
 9. **Audit is append-only at the database level only.** A database superuser can still alter it; no
@@ -66,7 +66,7 @@ logged, not audited, so anonymous traffic cannot flood the table. 403s by authen
 - [ ] TLS everywhere: Keycloak, Core API and gateway; `sslRequired: all`; HSTS.
 - [ ] Fixed public hostname (`KC_HOSTNAME`), admin console on a separate restricted hostname
       (`KC_HOSTNAME_ADMIN`) or private network.
-- [ ] Remove `sarjan-dev-cli`; delete dev users; real users with MFA (OTP or WebAuthn) for ADMIN and
+- [ ] Remove `kshetrapal-dev-cli`; delete dev users; real users with MFA (OTP or WebAuthn) for ADMIN and
       CREDIT_MANAGER.
 - [ ] Stronger password policy (length, history, expiry per bank policy); review brute-force settings.
 - [ ] Secrets from a secret manager (Vault, cloud KMS), not `.env`; rotate the bootstrap admin and disable it
@@ -74,7 +74,17 @@ logged, not audited, so anonymous traffic cannot flood the table. 403s by authen
 - [ ] Rotate realm signing keys on a schedule (the backend refetches the JWKS on unknown `kid`).
 - [ ] Engine reachable only from the Core API (network policy or mTLS); never published.
 - [ ] Kong gateway: TLS termination, rate limits, request-size limits, forwarding the bearer token unchanged.
-- [ ] `SARJAN_CORS_ALLOWED_ORIGINS` set to the real frontend origin only.
+- [ ] `KSHETRAPAL_CORS_ALLOWED_ORIGINS` set to the real frontend origin only. Also set
+      `KSHETRAPAL_SECURITY_REQUIRE_CORS=true` so the Core API refuses to start with an empty list (silent
+      SPA-cannot-reach-API misconfig would otherwise be caught only at the browser).
+- [ ] Per-user rate limit uses a shared store, not in-process: set `KSHETRAPAL_RATE_LIMIT_STORE=redis` and
+      configure `SPRING_DATA_REDIS_*`, or enforce the limit at Kong (see `infra/gateway/kong.yml`);
+      otherwise the per-minute budget is *per replica*.
+- [ ] `KSHETRAPAL_DB_MIGRATION_USERNAME` / `KSHETRAPAL_DB_MIGRATION_PASSWORD` set to the schema owner, distinct
+      from the runtime role (startup fails with an unresolved-placeholder error otherwise — by design).
+- [ ] Third-party map tiles: review
+      [`09_third_party_tile_privacy.md`](09_third_party_tile_privacy.md) and either self-host or
+      reverse-proxy before external production launch.
 - [ ] Ship audit events to an external, write-once store; alert on spikes of `ACCESS_DENIED`.
 - [ ] Data scoping (branch or region) and a maker-checker workflow for overrides, if the bank requires it.
 - [ ] Penetration test and threat-model review before any real borrower data is processed.

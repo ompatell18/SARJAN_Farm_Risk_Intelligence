@@ -1,6 +1,6 @@
 """Indicator data providers.
 
-* :class:`~app.indicators.providers.synthetic.SyntheticPhase2Provider` – SARJAN Phase 2 synthetic records
+* :class:`~app.indicators.providers.synthetic.SyntheticPhase2Provider` – Kshetrapal Phase 2 synthetic records
   (always labelled synthetic).
 * :class:`~app.indicators.providers.raster.RasterNDVIProvider` – local NDVI GeoTIFFs described by a
   ``catalog.json`` (real or synthetic as declared by the catalog).

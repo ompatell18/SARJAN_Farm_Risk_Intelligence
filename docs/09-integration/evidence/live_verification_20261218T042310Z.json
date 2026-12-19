@@ -17,7 +17,7 @@
     "engine": "http://127.0.0.1:8000",
     "note": "single developer workstation; all services local; Docker Desktop for PostGIS/Keycloak"
   },
-  "methodology": "Python urllib client on the same host; wall-clock per request with time.perf_counter; tokens from Keycloak password grant (sarjan-dev-cli); synthetic parcels from the Phase 2 pilot dataset; writes paced under the per-user rate limit; DB timings from EXPLAIN ANALYZE inside the container.",
+  "methodology": "Python urllib client on the same host; wall-clock per request with time.perf_counter; tokens from Keycloak password grant (kshetrapal-dev-cli); synthetic parcels from the Phase 2 pilot dataset; writes paced under the per-user rate limit; DB timings from EXPLAIN ANALYZE inside the container.",
   "summary": {
     "checks": 124,
     "passed": 123,
@@ -135,16 +135,16 @@
       "detail": "HTTP 200"
     },
     {
-      "check": "Keycloak realm 'sarjan' published",
+      "check": "Keycloak realm 'kshetrapal' published",
       "role": null,
       "passed": true,
       "detail": "HTTP 200"
     },
     {
-      "check": "Core API pool connections are all sarjan_runtime (pg_stat_activity)",
+      "check": "Core API pool connections are all kshetrapal_runtime (pg_stat_activity)",
       "role": null,
       "passed": true,
-      "detail": "sessions by role: {'sarjan_runtime': '10'}"
+      "detail": "sessions by role: {'kshetrapal_runtime': '10'}"
     },
     {
       "check": "no idle owner (superuser) connection left by the API or Flyway",
@@ -153,13 +153,13 @@
       "detail": "owner JDBC sessions=0"
     },
     {
-      "check": "sarjan_runtime: login, not superuser/createdb/createrole/replication/bypassrls",
+      "check": "kshetrapal_runtime: login, not superuser/createdb/createrole/replication/bypassrls",
       "role": null,
       "passed": true,
       "detail": "falsefalsefalsefalsefalsetrue"
     },
     {
-      "check": "sarjan_runtime owns no tables, sequences or views",
+      "check": "kshetrapal_runtime owns no tables, sequences or views",
       "role": null,
       "passed": true,
       "detail": "owned=0"
@@ -174,7 +174,7 @@
       "check": "Flyway history was written by the owner account, not the runtime role",
       "role": null,
       "passed": true,
-      "detail": "installed_by=sarjan_app"
+      "detail": "installed_by=kshetrapal_app"
     },
     {
       "check": "runtime role refused: UPDATE audit_events",

@@ -13,13 +13,13 @@ from app.core.config import resolve_service_path, settings
 from app.core.logging import setup_logging
 from app.training.pipeline import LeakageCheckError, TrainingConfig, train
 
-logger = logging.getLogger("sarjan.training")
+logger = logging.getLogger("kshetrapal.training")
 
 
 def main(argv: list[str] | None = None) -> int:
     setup_logging()
     d = TrainingConfig()
-    ap = argparse.ArgumentParser(description="Train the SARJAN synthetic farm-credit risk model.")
+    ap = argparse.ArgumentParser(description="Train the Kshetrapal synthetic farm-credit risk model.")
     ap.add_argument("--dataset-dir", default=settings.training_dataset_dir)
     ap.add_argument("--output-dir", default=settings.model_artifacts_dir)
     ap.add_argument("--split-seed", type=int, default=d.split_seed)

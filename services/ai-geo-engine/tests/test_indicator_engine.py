@@ -248,10 +248,10 @@ class TestRasterAndVectorSources:
         c = analyse_geometry(parcel_wkt_wgs84())
         lon, lat = c.centroid_lon, c.centroid_lat
         meta = {"name": "fixture-layers", "is_synthetic": True, "source_description": "test fixture"}
-        (tmp_path / "m.geojson").write_text(json.dumps({"type": "FeatureCollection", "sarjan_metadata": meta,
+        (tmp_path / "m.geojson").write_text(json.dumps({"type": "FeatureCollection", "kshetrapal_metadata": meta,
             "features": [{"type": "Feature", "properties": {"market_id": "MKT-A"},
                           "geometry": {"type": "Point", "coordinates": [lon, lat + 0.09]}}]}), encoding="utf-8")
-        (tmp_path / "r.geojson").write_text(json.dumps({"type": "FeatureCollection", "sarjan_metadata": meta,
+        (tmp_path / "r.geojson").write_text(json.dumps({"type": "FeatureCollection", "kshetrapal_metadata": meta,
             "features": [{"type": "Feature", "properties": {"road_id": "R1", "road_type": "PAVED_ALL_WEATHER"},
                           "geometry": {"type": "LineString", "coordinates": [[lon + 0.02, lat - 0.1],
                                                                              [lon + 0.02, lat + 0.1]]}}]}),

@@ -13,7 +13,7 @@ class TestRootEndpoint:
 
     def test_service_name(self, client: TestClient) -> None:
         data = client.get("/").json()
-        assert "SARJAN" in data["name"]
+        assert "Kshetrapal" in data["name"]
 
     def test_content_type(self, client: TestClient) -> None:
         response = client.get("/")

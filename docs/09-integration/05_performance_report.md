@@ -55,7 +55,7 @@ Indexes exist for every list filter (V1/V2), so query cost is negligible at this
 
 | Scenario | Behaviour (measured) |
 |---|---|
-| Engine timeouts (configured) | Connect 2 s, read 30 s (`SARJAN_ENGINE_*`). Timeout → 504 `ENGINE_TIMEOUT`, nothing stored (`AssessmentEngineClientTest`). The browser timeout is 45 s. |
+| Engine timeouts (configured) | Connect 2 s, read 30 s (`KSHETRAPAL_ENGINE_*`). Timeout → 504 `ENGINE_TIMEOUT`, nothing stored (`AssessmentEngineClientTest`). The browser timeout is 45 s. |
 | Retries | The Core API does not retry the engine automatically (no hidden duplicate work). The web app retries with the **same** Idempotency-Key, so a retry can never create a second assessment. |
 | Engine down | 503 `ENGINE_UNAVAILABLE` in **63 ms** (fail fast), audited, stored data still readable |
 | Engine restart to ready (model loaded) | **4.6 s** |

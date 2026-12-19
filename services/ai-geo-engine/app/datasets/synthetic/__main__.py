@@ -15,12 +15,12 @@ from app.datasets.synthetic.generator import generate_dataset
 from app.datasets.synthetic.storage import write_dataset
 from app.datasets.synthetic.validation import validate_dataset
 
-logger = logging.getLogger("sarjan.synthetic")
+logger = logging.getLogger("kshetrapal.synthetic")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     d = SyntheticDatasetConfig()
-    ap = argparse.ArgumentParser(description="Generate the SARJAN synthetic agricultural dataset.")
+    ap = argparse.ArgumentParser(description="Generate the Kshetrapal synthetic agricultural dataset.")
     ap.add_argument("--n-parcels", type=int, default=d.n_parcels)
     ap.add_argument("--seed", type=int, default=d.seed)
     ap.add_argument("--target-prevalence", type=float, default=d.target_prevalence)

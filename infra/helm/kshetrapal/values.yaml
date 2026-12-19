@@ -1,0 +1,84 @@
+# Default values for the Kshetrapal Helm chart. Override per environment in values-<env>.yaml.
+# Secrets (passwords, issuer URIs with credentials) must come from a Kubernetes Secret or an external
+# secret manager (ExternalSecrets, Sealed Secrets, Vault). Do not set them here.
+
+image:
+  repository: kshetrapal
+  tag: "7.0.0"
+  pullPolicy: IfNotPresent
+
+coreApi:
+  replicas: 2
+  resources:
+    requests: { cpu: "500m", memory: "1Gi" }
+    limits:   { cpu: "2",    memory: "2Gi" }
+  env:
+    KSHETRAPAL_RATE_LIMIT_STORE: redis           # cluster-wide limit across replicas
+    KSHETRAPAL_SECURITY_REQUIRE_CORS: "true"     # fail-fast if CORS origins not set
+    KSHETRAPAL_SECURITY_AUDIENCE: kshetrapal-backend
+    SPRING_DATA_REDIS_HOST: kshetrapal-redis-master
+    SPRING_DATA_REDIS_PORT: "6379"
+    MANAGEMENT_HEALTH_REDIS_ENABLED: "true"   # fail /actuator/health DOWN if Redis is unreachable
+  envFromSecret: kshetrapal-core-api-secrets     # holds *_PASSWORD, *_ORIGINS, *_ISSUER_URI
+  service:
+    port: 8080
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 1000
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: { drop: ["ALL"] }
+
+aiGeoEngine:
+  replicas: 2
+  resources:
+    requests: { cpu: "500m", memory: "1Gi" }
+    limits:   { cpu: "2",    memory: "4Gi" }
+  service:
+    port: 8000
+
+networkPolicy:
+  enabled: true
+  # Only the Kong gateway may reach Core API; only Core API may reach the engine; only Core API and
+  # Keycloak may reach PostgreSQL. Lock this down before promoting to production.
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
+
+# --- Upstream subcharts (see Chart.yaml) ---------------------------------------------------------
+# Each is off by default so you can plug Kshetrapal into an EXISTING Keycloak / Postgres / Redis / Kong.
+# Flip `enabled: true` on any whose in-cluster deployment you want this chart to own.
+
+keycloak:
+  enabled: false
+  # When enabled, set admin creds via an existing secret, not inline:
+  # extraEnvFrom: |
+  #   - secretRef: { name: kshetrapal-keycloak-admin }
+
+postgresql:
+  enabled: false
+  image:
+    repository: postgis/postgis
+    tag: "18-3.6"
+  auth:
+    existingSecret: kshetrapal-postgres-secret
+    database: kshetrapal
+
+redis:
+  enabled: false
+  architecture: replication
+  auth:
+    existingSecret: kshetrapal-redis-secret
+
+kong:
+  enabled: false
+  ingressController:
+    enabled: false   # DB-less + declarative config (infra/gateway/kong.yml), not Ingress CRDs
+  env:
+    database: "off"
+    declarative_config: /kong/declarative/kong.yml
+  dblessConfig:
+    configMap: kshetrapal-kong-declarative   # kubectl create configmap --from-file=infra/gateway/kong.yml

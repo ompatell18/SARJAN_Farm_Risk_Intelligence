@@ -1,0 +1,150 @@
+{
+  "realm": "kshetrapal",
+  "displayName": "Kshetrapal (development)",
+  "loginTheme": "kshetrapal",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "registrationEmailAsUsername": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "loginWithEmailAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(12) and notUsername and notEmail",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Kshetrapal administrator: audit records, administrative functions; manages users via the Keycloak admin console" },
+      { "name": "LOAN_OFFICER", "description": "Registers parcels, submits assessments, records officer decisions" },
+      { "name": "CREDIT_MANAGER", "description": "Reviews assessments, portfolio information and officer decisions" },
+      { "name": "RISK_ANALYST", "description": "Views assessment results, indicators, model information and explanations" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "kshetrapal-backend",
+      "name": "Kshetrapal Core API (resource server)",
+      "description": "Audience of Kshetrapal access tokens. Has no login flows; the backend validates JWTs with the realm's public keys.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KSHETRAPAL_KC_BACKEND_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": false
+    },
+    {
+      "clientId": "kshetrapal-web",
+      "name": "Kshetrapal web application (future frontend)",
+      "description": "Public browser client: authorization code flow with PKCE S256 only.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["${KSHETRAPAL_WEB_REDIRECT_URI:http://localhost:5173/*}"],
+      "webOrigins": ["${KSHETRAPAL_WEB_ORIGIN:http://localhost:5173}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${KSHETRAPAL_WEB_ORIGIN:http://localhost:5173}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "kshetrapal-backend-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "kshetrapal-backend",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "kshetrapal-dev-cli",
+      "name": "Kshetrapal developer CLI (DEVELOPMENT ONLY)",
+      "description": "Lets developers obtain tokens with curl via the password grant. Delete this client outside local development.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "kshetrapal-backend-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "kshetrapal-backend",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "dev-admin",
+      "email": "dev-admin@kshetrapal.invalid",
+      "enabled": true,
+      "emailVerified": false,
+      "firstName": "Dev",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "${KSHETRAPAL_DEV_ADMIN_PASSWORD}", "temporary": false }],
+      "realmRoles": ["ADMIN"],
+      "clientRoles": { "realm-management": ["view-users", "query-users", "manage-users", "view-realm"] }
+    },
+    {
+      "username": "dev-officer",
+      "email": "dev-officer@kshetrapal.invalid",
+      "enabled": true,
+      "emailVerified": false,
+      "firstName": "Dev",
+      "lastName": "Officer",
+      "credentials": [{ "type": "password", "value": "${KSHETRAPAL_DEV_OFFICER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["LOAN_OFFICER"]
+    },
+    {
+      "username": "dev-manager",
+      "email": "dev-manager@kshetrapal.invalid",
+      "enabled": true,
+      "emailVerified": false,
+      "firstName": "Dev",
+      "lastName": "Manager",
+      "credentials": [{ "type": "password", "value": "${KSHETRAPAL_DEV_MANAGER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["CREDIT_MANAGER"]
+    },
+    {
+      "username": "dev-analyst",
+      "email": "dev-analyst@kshetrapal.invalid",
+      "enabled": true,
+      "emailVerified": false,
+      "firstName": "Dev",
+      "lastName": "Analyst",
+      "credentials": [{ "type": "password", "value": "${KSHETRAPAL_DEV_ANALYST_PASSWORD}", "temporary": false }],
+      "realmRoles": ["RISK_ANALYST"]
+    }
+  ]
+}

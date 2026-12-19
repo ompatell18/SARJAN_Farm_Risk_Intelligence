@@ -202,7 +202,7 @@ export function AgriculturalIndicatorForm({
                 />
               )}
             </Field>
-            <Field label="Data source" hint="Origin of supplied observations (unverified by SARJAN)">
+            <Field label="Data source" hint="Origin of supplied observations (unverified by Kshetrapal)">
               {(id, d) => (
                 <Input
                   id={id}

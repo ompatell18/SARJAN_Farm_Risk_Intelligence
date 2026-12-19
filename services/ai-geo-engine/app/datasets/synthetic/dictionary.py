@@ -224,7 +224,7 @@ def build_data_dictionary(tables: dict[str, tuple[str, pd.DataFrame]]) -> pd.Dat
 
 def data_dictionary_markdown(dd: pd.DataFrame) -> str:
     lines = [
-        "# SARJAN Synthetic Agricultural Dataset - Data Dictionary",
+        "# Kshetrapal Synthetic Agricultural Dataset - Data Dictionary",
         "",
         "> **All records are synthetic.** NDVI values are simulated satellite proxies, not Sentinel-2",
         "> observations. Credit outcomes are proxy labels and cannot establish real-world creditworthiness.",

@@ -1,21 +1,21 @@
-# SARJAN 2.0 · Phase 9 (H1) · Switch the Core API to the least-privilege database role "sarjan_runtime".
+# Kshetrapal · Phase 9 (H1) · Switch the Core API to the least-privilege database role "kshetrapal_runtime".
 #
 # Run it yourself, in a terminal, from services/core-api (PostGIS must be running; stop the Core API first):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\activate-runtime-role.ps1
 #
 # What it does (nothing is printed, logged or passed on a command line in clear text):
 #   1. applies src/main/resources/db/roles/least_privilege_runtime_role.sql as the database owner (idempotent);
-#   2. asks you for a NEW password for sarjan_runtime (hidden input, typed twice);
+#   2. asks you for a NEW password for kshetrapal_runtime (hidden input, typed twice);
 #   3. hashes it locally into a SCRAM-SHA-256 verifier and sends only that verifier to PostgreSQL over stdin,
 #      so the clear-text password never reaches the server, its logs or the process list; enables LOGIN;
-#   4. updates .env in place: the current owner credentials move to SARJAN_DB_MIGRATION_USERNAME/_PASSWORD
-#      (used by Flyway and docker-compose; values unchanged) and SARJAN_DB_USERNAME/_PASSWORD become
-#      sarjan_runtime and the new password.
-# Undo: in .env set SARJAN_DB_USERNAME/_PASSWORD back to the SARJAN_DB_MIGRATION_* values.
+#   4. updates .env in place: the current owner credentials move to KSHETRAPAL_DB_MIGRATION_USERNAME/_PASSWORD
+#      (used by Flyway and docker-compose; values unchanged) and KSHETRAPAL_DB_USERNAME/_PASSWORD become
+#      kshetrapal_runtime and the new password.
+# Undo: in .env set KSHETRAPAL_DB_USERNAME/_PASSWORD back to the KSHETRAPAL_DB_MIGRATION_* values.
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$container = 'sarjan-postgis'
-$role = 'sarjan_runtime'
+$container = 'kshetrapal-postgis'
+$role = 'kshetrapal_runtime'
 
 # SCRAM-SHA-256 verifier in PostgreSQL's format: SCRAM-SHA-256$<iterations>:<salt>$<StoredKey>:<ServerKey>
 function New-ScramVerifier([string] $password) {
@@ -30,7 +30,7 @@ function New-ScramVerifier([string] $password) {
     'SCRAM-SHA-256$4096:' + [Convert]::ToBase64String($salt) + '$' + [Convert]::ToBase64String($storedKey) + ':' +
         [Convert]::ToBase64String($serverKey)
 }
-if ($env:SARJAN_SCRAM_SELFTEST) { return }   # lets a test dot-source the function without side effects
+if ($env:KSHETRAPAL_SCRAM_SELFTEST) { return }   # lets a test dot-source the function without side effects
 
 if (-not (Test-Path '.env')) { throw '.env not found' }
 if (-not (docker ps --filter "name=^$container$" --format '{{.Names}}')) { throw "container $container is not running" }
@@ -74,15 +74,15 @@ function Set-EnvValue([string] $key, [string] $value) {
     for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i].Trim().StartsWith("$key=")) { $lines[$i] = "$key=$value"; return } }
     $lines.Add("$key=$value")
 }
-$user = Get-EnvValue 'SARJAN_DB_USERNAME'
-if (-not (Get-EnvValue 'SARJAN_DB_MIGRATION_USERNAME')) {
+$user = Get-EnvValue 'KSHETRAPAL_DB_USERNAME'
+if (-not (Get-EnvValue 'KSHETRAPAL_DB_MIGRATION_USERNAME')) {
     if (-not $user -or $user -eq $role) { throw '.env has no owner credentials to keep for migrations; nothing written.' }
-    Set-EnvValue 'SARJAN_DB_MIGRATION_USERNAME' $user
-    Set-EnvValue 'SARJAN_DB_MIGRATION_PASSWORD' (Get-EnvValue 'SARJAN_DB_PASSWORD')
+    Set-EnvValue 'KSHETRAPAL_DB_MIGRATION_USERNAME' $user
+    Set-EnvValue 'KSHETRAPAL_DB_MIGRATION_PASSWORD' (Get-EnvValue 'KSHETRAPAL_DB_PASSWORD')
 }
-Set-EnvValue 'SARJAN_DB_USERNAME' $role
-Set-EnvValue 'SARJAN_DB_PASSWORD' $pw
+Set-EnvValue 'KSHETRAPAL_DB_USERNAME' $role
+Set-EnvValue 'KSHETRAPAL_DB_PASSWORD' $pw
 [IO.File]::WriteAllLines((Join-Path $PSScriptRoot '.env'), $lines, (New-Object Text.UTF8Encoding($false)))
 $pw = $null
-Write-Host '4/4 .env updated: runtime = sarjan_runtime, migrations/docker-compose = the previous owner account.'
+Write-Host '4/4 .env updated: runtime = kshetrapal_runtime, migrations/docker-compose = the previous owner account.'
 Write-Host 'Done. Start the Core API with .\run-local.ps1'

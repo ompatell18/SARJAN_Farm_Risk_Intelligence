@@ -1,6 +1,6 @@
 # 09 · API integration summary
 
-## Browser → Core API (`http://127.0.0.1:8080`, Bearer access token from Keycloak `sarjan-web`)
+## Browser → Core API (`http://127.0.0.1:8080`, Bearer access token from Keycloak `kshetrapal-web`)
 
 | Method | Path | Roles | Success | Main errors | Used by screen |
 |---|---|---|---|---|---|
@@ -47,7 +47,7 @@ An engine-reported `failed` assessment, for example invalid geometry, is **store
 ## Core API → PostgreSQL/PostGIS
 
 * **Flyway V1 (schema) and V2 (authenticated identity):** run with the owner account, or with
-  `SARJAN_DB_MIGRATION_*` when it is set *(Phase 9)*.
+  `KSHETRAPAL_DB_MIGRATION_*` when it is set *(Phase 9)*.
 * **Runtime access:** JPA plus one bound-parameter PostGIS query: `ST_IsValid`, geodesic `ST_Area`, `ST_Centroid`.
 * **`audit_events`:** INSERT and SELECT only; UPDATE, DELETE and TRUNCATE are blocked by triggers.
 

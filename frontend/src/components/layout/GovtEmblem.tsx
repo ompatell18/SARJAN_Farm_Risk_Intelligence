@@ -5,7 +5,7 @@
  * department line "Government of India · Ministry of Agriculture & Farmers Welfare · Decision
  * Support System". This is deliberately NOT the State Emblem of India (the four lions): that
  * emblem is legally restricted by the State Emblem of India (Prohibition of Improper Use) Act 2005,
- * and SARJAN is a decision-support tool, not an official government issuance.
+ * and Kshetrapal is a decision-support tool, not an official government issuance.
  */
 import { cx } from '../ui/cx';
 
@@ -36,7 +36,7 @@ export function GovtEmblem({ size = 40, tone = 'navy', withText = true, compact 
           {!compact && (
             <>
               <div className="text-[11px] text-ink-muted">Ministry of Agriculture &amp; Farmers Welfare</div>
-              <div className="text-[10px] text-ink-muted">Decision Support System · SARJAN</div>
+              <div className="text-[10px] text-ink-muted">Decision Support System · Kshetrapal</div>
             </>
           )}
         </div>

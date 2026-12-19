@@ -1,4 +1,4 @@
-# Geospatial & Agricultural Indicator Engine – Architecture (SARJAN 2.0 Phase 4)
+# Geospatial & Agricultural Indicator Engine – Architecture (Kshetrapal Phase 4)
 
 > **Current data status.** Everything the engine returns today comes from one of three places:
 > - the **synthetic** Phase 2 dataset;
@@ -29,7 +29,7 @@ Code: `services/ai-geo-engine/app/indicators/`. The calculations do not depend o
                 ▼                           ▼                              ▼
   providers/synthetic.py        providers/raster.py              providers/vector.py
   Phase 2 synthetic records     local NDVI GeoTIFFs +            local GeoJSON markets/roads +
-  (SHA-256 verified,            catalog.json (is_synthetic       sarjan_metadata (is_synthetic
+  (SHA-256 verified,            catalog.json (is_synthetic       kshetrapal_metadata (is_synthetic
    always labelled synthetic)   declared, required)              declared, required)
 ```
 
@@ -97,7 +97,7 @@ If a configured real source cannot cover a parcel (the parcel is outside the ras
 
 - **Sentinel-2 or other NDVI.** Prepare single-band NDVI GeoTIFFs locally, list them in `catalog.json` with `"is_synthetic": false` and a `source_description`, and set `NDVI_RASTER_DIR`. No engine code changes. The acquisition time series and coverage rules apply as they are.
 - **Weather grids.** Implement a provider that returns `WeatherSeason` records (rainfall, normal, Tmax, anomaly, heat days or daily Tmax, drought index or SPI) and register it in `engine._weather`.
-- **Market and road data.** Supply GeoJSON layers with `sarjan_metadata`. A road-network routing provider could replace straight-line market distance; see the limitations.
+- **Market and road data.** Supply GeoJSON layers with `kshetrapal_metadata`. A road-network routing provider could replace straight-line market distance; see the limitations.
 
 ## 6. Persistence
 

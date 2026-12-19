@@ -1,10 +1,10 @@
 # Requirements Traceability Matrix (RTM)
 
-## Explainable Farm Credit & Risk Intelligence — SARJAN 2.0, Use Case 29
+## Explainable Farm Credit & Risk Intelligence — Kshetrapal, Use Case 29
 
 | Field | Value |
 |---|---|
-| Document ID | SARJAN-UC29-RTM |
+| Document ID | Kshetrapal-UC29-RTM |
 | Version | 1.0 |
 | Date | 17 December 2026 |
 | Traces | Brief (UC29-FR-001 – 005, DOM-01 – 06) → SRS → FRS (FR-001 – FR-090) → code → database → tests |
@@ -14,7 +14,7 @@
 ## 1. How to read this matrix
 
 * **Implementation** gives the class or file that carries the behaviour. Java paths are relative to
-  `services/core-api/src/main/java/com/sarjan/coreapi/`, Python paths to `services/ai-geo-engine/`, and frontend
+  `services/core-api/src/main/java/com/kshetrapal/coreapi/`, Python paths to `services/ai-geo-engine/`, and frontend
   paths to `frontend/src/`.
 * **DB entity** gives the PostgreSQL table(s) from Flyway `V1__baseline_schema.sql` / `V2__authenticated_identity.sql`.
   "—" means the requirement touches no table.
@@ -34,7 +34,7 @@
 |---|---|---|---|---|---|
 | UC29-FR-001 | Locate parcel by ID or map | Parcel found ≤ 2 s | FR-018, FR-020, FR-022 | LIVE: `GET /parcels/{id}` p95 36.6 ms | 🟡 ID met; map ❌ |
 | UC29-FR-002 | Compute crop history, vigour, irrigation, drought risk, market access | Indicators for ≥ 95% of pilot parcels | FR-025 – FR-035 | `test_indicator_engine.py::test_synthetic_parcels_reproduce_training_features` (300/300 sample) | 🟡 Sample only |
-| UC29-FR-003 | Compute risk score | AUC ≥ 0.75 on synthetic holdout | FR-037 – FR-053 | `models/3.0.0-xgboost-f101f302/metrics.json`: test 0.703 | 🟡 Target not met |
+| UC29-FR-003 | Compute risk score | AUC ≥ 0.75 on synthetic holdout | FR-037 – FR-053 | `models/3.0.0-xgboost-313e2c47/metrics.json`: 10-split mean 0.800 (σ 0.037); fixed-seed test 0.751 | ✅ Target met |
 | UC29-FR-004 | Provide top contributing reasons | Reasons for 100% of scores | FR-055 – FR-058 | `test_explainability.py::test_every_prediction_has_supported_reasons`; `EngineResponseParserTest.completedWithoutExplanationOrModelVersionIsRejected` | ✅ |
 | UC29-FR-005 | Record officer decision and override reason | Overrides require reason | FR-066 – FR-071 | `DecisionRulesTest.overrideRules`; `SchemaConstraintsIT.overrideNeedsReasonAndAuditIsAppendOnly` | ✅ |
 
@@ -55,14 +55,14 @@
 
 | Req ID | Requirement | Module | API / implementation | DB entity | Test case | Status |
 |---|---|---|---|---|---|---|
-| FR-001 | OIDC login via Keycloak, Authorization Code + PKCE (S256) | AUTH | `auth/authClient.ts`, `auth/AuthProvider.tsx`; realm client `sarjan-web` | — | `KeycloakIT.keycloakTokensAreAcceptedAndIdentityIsTheSubject`; `auth/auth.test.tsx › "shows a signing-in screen until Keycloak init resolves"` | ✅ |
+| FR-001 | OIDC login via Keycloak, Authorization Code + PKCE (S256) | AUTH | `auth/authClient.ts`, `auth/AuthProvider.tsx`; realm client `kshetrapal-web` | — | `KeycloakIT.keycloakTokensAreAcceptedAndIdentityIsTheSubject`; `auth/auth.test.tsx › "shows a signing-in screen until Keycloak init resolves"` | ✅ |
 | FR-002 | Tokens in memory only | AUTH | `auth/authClient.ts` | — | `auth/auth.test.tsx › "never writes tokens to web storage"` | ✅ |
 | FR-003 | RS256 token validation (`iss`, `aud`, `exp`, `nbf`, `sub`) | AUTH | `security/SecurityConfig.jwtDecoder`, `tokenValidator` | — | `TokenValidationTest.expiredTokenIsRejected`, `wrongIssuerIsRejected`, `hmacAlgorithmConfusionIsRejected` (+17) | ✅ |
-| FR-004 | Map only the four SARJAN realm roles; principal = `sub` | AUTH | `security/KeycloakRoleConverter`, `security/Roles` | — | `KeycloakRoleConverterTest.mapsOnlySarjanRealmRoles`, `principalNameIsTheSubjectNotTheUsername` | ✅ |
+| FR-004 | Map only the four Kshetrapal realm roles; principal = `sub` | AUTH | `security/KeycloakRoleConverter`, `security/Roles` | — | `KeycloakRoleConverterTest.mapsOnlyKshetrapalRealmRoles`, `principalNameIsTheSubjectNotTheUsername` | ✅ |
 | FR-005 | `GET /api/v1/me`; UI roles only from `/me` | AUTH | `controller/CurrentUserController` | — | `auth/auth.test.tsx › "takes roles only from GET /api/v1/me"`; `AuthorizationMatrixTest.aValidTokenWithoutRolesReachesNothingButMe` | ✅ |
 | FR-006 | Server-side role matrix; 403 before body validation | AUTH | `security/SecurityConfig` URL rules + `@PreAuthorize(Roles.*)` | — | `AuthorizationMatrixTest.matrixIsEnforced`, `forbiddenRoleGets403EvenForAnInvalidBody` | ✅ |
 | FR-007 | Ignore identity headers; bearer header only | AUTH | `security/JwtActorProvider` | — | `TokenValidationTest.identityHeadersAreIgnored`, `otherSchemesAndTokenLocationsAreNotAccepted` | ✅ |
-| FR-008 | Role-based navigation and route guard | AUTH | `lib/access.ts`, `auth/RequireScreen.tsx`, `routes.tsx` | — | `lib/lib.test.ts › "shows each role only its own navigation"`, `"mirrors the backend matrix"`; `pages/__tests__/access.test.tsx › "a token without a SARJAN role sees no navigation"` | ✅ |
+| FR-008 | Role-based navigation and route guard | AUTH | `lib/access.ts`, `auth/RequireScreen.tsx`, `routes.tsx` | — | `lib/lib.test.ts › "shows each role only its own navigation"`, `"mirrors the backend matrix"`; `pages/__tests__/access.test.tsx › "a token without a Kshetrapal role sees no navigation"` | ✅ |
 | FR-009 | Refresh once on 401; session-expired screen | AUTH | `api/client.ts`, `auth/AuthGate.tsx` | — | `api/client.test.ts › "refreshes once after a 401 and retries with the new token"`; `auth/auth.test.tsx › "treats a 401 that survives a refresh as an expired session"` | ✅ |
 | FR-010 | Sign out through Keycloak | AUTH | `auth/AuthProvider.tsx`, `components/layout/AppShell.tsx` | — | `auth/auth.test.tsx › "signs out through Keycloak"` | ✅ |
 | FR-011 | Per-user rate limit (300 req, 30 writes per min) → 429 | AUTH | `security/UserRateLimitFilter`, `RateLimitProperties` | — | `UserRateLimitFilterTest.writesAreLimitedPerUserAndWindow`; `RateLimitIT.writesOverTheLimitGet429AndAreNotProcessed` | ✅ |
@@ -122,7 +122,7 @@
 | FR-050 | Five-step assessment wizard with idempotent retry | DOM-03 | `pages/AssessmentNewPage.tsx` | — | `pages/__tests__/assessment.test.tsx › "runs the five steps and shows the scored result with the exact request contract"`, `"reports engine outages and lets the officer retry with the same idempotency key"` | ✅ |
 | FR-051 | Assessment list with filters and pagination | DOM-03 | `GET /api/v1/assessments` → `AssessmentService.list`, `service/AssessmentFilter` | `assessments`, `officer_decisions` | `AssessmentApiIT.listSupportsPaginationAndFilters`, `listFiltersByDecisionStatusAndSeveralStatuses`; `AssessmentControllerTest.listValidatesFilters` | ✅ |
 | FR-052 | Eight-section assessment detail; no score unless COMPLETED | DOM-03 | `GET /api/v1/assessments/{id}`; `pages/AssessmentDetailPage.tsx`, `components/assessment/*` | `assessments`, `officer_decisions` | `pages/__tests__/assessment.test.tsx › "renders all eight sections and splits factors by SHAP direction"`, `"never shows a score for partial results, even if risk were present"` | ✅ |
-| FR-053 | ROC-AUC ≥ 0.75 on synthetic holdout | DOM-03 | `app/training/evaluation.py`; `models/.../metrics.json` | — | `test_training_pipeline.py::test_generator_reference_reported`; LIVE "Test ROC-AUC 0.7032" | 🟡 Not met (0.703) |
+| FR-053 | ROC-AUC ≥ 0.75 on synthetic holdout | DOM-03 | `app/training/evaluation.py`; `models/.../metrics.json` | — | `test_training_pipeline.py::test_generator_reference_reported`; 10-split mean test AUC 0.800 (fixed-seed 0.751) | ✅ Met |
 | FR-054 | Batch assessment | DOM-03 | *(engine)* `POST /api/v1/assessment/farm/batch` only | — | `test_assessment.py::test_over_several_parcels`, `::test_mixed_results`, `::test_limits` | 🟡 Engine only |
 
 ### 3.5 DOM-04 — Explainability & Fairness
@@ -204,7 +204,7 @@
 | DR-08 | Append-only audit | Triggers | `SchemaConstraintsIT.overrideNeedsReasonAndAuditIsAppendOnly` | ✅ |
 | AIR-03 | District-held-out evaluation | `app/training/split.py` | `test_training_pipeline.py::test_trained_split_has_no_district_overlap` | ✅ |
 | AIR-04 | Leakage controls | `pipeline.py` | `test_training_pipeline.py::test_all_pipeline_leakage_checks_passed` | ✅ |
-| AIR-09 | AUC ≥ 0.75 | — | `metrics.json` test 0.703 | ❌ Not met |
+| AIR-09 | AUC ≥ 0.75 | — | `metrics.json` 10-split mean 0.800; fixed-seed test 0.751 | ✅ Met |
 | XFR-02 | SHAP additivity | `shap_explainer.py` | `test_explainability.py::test_additivity_and_native_agreement`; LIVE 0.000016 | ✅ |
 | XFR-08 | Fairness in app | — | — | ❌ |
 

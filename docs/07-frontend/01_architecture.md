@@ -1,11 +1,11 @@
 # 01 · Frontend architecture (Phase 8)
 
-The SARJAN web app (`frontend/`, package `sarjan-web` 8.0.0) is a single-page application that talks **only** to the
+The Kshetrapal web app (`frontend/`, package `kshetrapal-web` 8.0.0) is a single-page application that talks **only** to the
 Java Core API (`/api/v1/**`). It never calls the Python assessment engine, and it never decides authorization:
 the Core API enforces every rule from `docs/06-security/04_authorization_matrix.md` on every request.
 
 ```
-Browser ──(Authorization Code + PKCE)──▶ Keycloak :8180 (realm sarjan, client sarjan-web)
+Browser ──(Authorization Code + PKCE)──▶ Keycloak :8180 (realm kshetrapal, client kshetrapal-web)
    │
    └──(Bearer access token, CORS)──▶ Java Core API :8080 ──▶ Python engine :8000 (server-side only)
 ```

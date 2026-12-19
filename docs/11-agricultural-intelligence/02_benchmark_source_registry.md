@@ -7,10 +7,10 @@ from**, and whether it is an authoritative agronomic standard or a synthetic ref
 
 | Source `id` | Description | Reference period | `is_illustrative` |
 |---|---|---|---|
-| `SARJAN_SYNTHETIC_GENERATOR_V3_NDVI` | NDVI expectation band derived from the Phase 2 synthetic generator's crop profiles (CropProfile peak × 0.85 as the per-crop minimum). | Phase 2 synthetic dataset, 2026-12-18 | ✅ |
-| `SARJAN_SYNTHETIC_GENERATOR_V3_DISTRICT` | District rainfall-CV bands from the synthetic DistrictProfile. | Phase 2 synthetic dataset, 2026-12-18 | ✅ |
-| `SARJAN_SYNTHETIC_GENERATOR_V3_IRRIGATION` | Expected irrigation reliability from IRRIGATION_RELIABILITY_BETA (per irrigation type). | Phase 2 synthetic dataset, 2026-12-18 | ✅ |
-| `SARJAN_CONFIG` | SARJAN policy configuration (drought caps, market-access floors, loan-terms limits). | SARJAN platform configuration, 2026-12 | ✅ |
+| `KSHETRAPAL_SYNTHETIC_GENERATOR_V3_NDVI` | NDVI expectation band derived from the Phase 2 synthetic generator's crop profiles (CropProfile peak × 0.85 as the per-crop minimum). | Phase 2 synthetic dataset, 2026-12-18 | ✅ |
+| `KSHETRAPAL_SYNTHETIC_GENERATOR_V3_DISTRICT` | District rainfall-CV bands from the synthetic DistrictProfile. | Phase 2 synthetic dataset, 2026-12-18 | ✅ |
+| `KSHETRAPAL_SYNTHETIC_GENERATOR_V3_IRRIGATION` | Expected irrigation reliability from IRRIGATION_RELIABILITY_BETA (per irrigation type). | Phase 2 synthetic dataset, 2026-12-18 | ✅ |
+| `KSHETRAPAL_CONFIG` | Kshetrapal policy configuration (drought caps, market-access floors, loan-terms limits). | Kshetrapal platform configuration, 2026-12 | ✅ |
 
 All four are explicitly marked `is_illustrative=True`. When an authoritative source is added later (ICAR,
 NRSC, IMD, state agriculture department), a new `BenchmarkSource` is added with `is_illustrative=False`; the
@@ -20,21 +20,21 @@ UI then renders a green "Verified reference" chip instead of the amber "Illustra
 
 | Benchmark (`indicator_id`) | Operator | Source |
 |---|---|---|
-| `ndvi_peak` | `at_least` (crop-adjusted min) | SARJAN_SYNTHETIC_GENERATOR_V3_NDVI |
-| `ndvi_mean` | `at_least` | SARJAN_SYNTHETIC_GENERATOR_V3_NDVI |
-| `vigour_mean` | `at_least` | SARJAN_SYNTHETIC_GENERATOR_V3_NDVI |
-| `ndvi_stability` | `at_most` | SARJAN_SYNTHETIC_GENERATOR_V3_NDVI |
-| `rainfall_deviation` | `in_range` (district-adjusted) | SARJAN_SYNTHETIC_GENERATOR_V3_DISTRICT |
-| `drought_index_mean` | `at_most` | SARJAN_CONFIG |
-| `drought_index_max` | `at_most` | SARJAN_CONFIG |
-| `severe_drought_seasons` | `at_most` | SARJAN_CONFIG |
-| `irrigation_available` | `is_true` | SARJAN_CONFIG |
-| `irrigation_reliability` | `at_least` | SARJAN_SYNTHETIC_GENERATOR_V3_IRRIGATION |
-| `water_availability_index` | `at_least` | SARJAN_SYNTHETIC_GENERATOR_V3_IRRIGATION |
-| `irrigated_area_fraction` | `at_least` | SARJAN_SYNTHETIC_GENERATOR_V3_IRRIGATION |
-| `market_access_index` | `at_least` | SARJAN_CONFIG |
-| `distance_to_market_km` | `at_most` | SARJAN_CONFIG |
-| `heat_stress_days` | `at_most` | SARJAN_CONFIG |
+| `ndvi_peak` | `at_least` (crop-adjusted min) | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_NDVI |
+| `ndvi_mean` | `at_least` | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_NDVI |
+| `vigour_mean` | `at_least` | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_NDVI |
+| `ndvi_stability` | `at_most` | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_NDVI |
+| `rainfall_deviation` | `in_range` (district-adjusted) | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_DISTRICT |
+| `drought_index_mean` | `at_most` | KSHETRAPAL_CONFIG |
+| `drought_index_max` | `at_most` | KSHETRAPAL_CONFIG |
+| `severe_drought_seasons` | `at_most` | KSHETRAPAL_CONFIG |
+| `irrigation_available` | `is_true` | KSHETRAPAL_CONFIG |
+| `irrigation_reliability` | `at_least` | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_IRRIGATION |
+| `water_availability_index` | `at_least` | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_IRRIGATION |
+| `irrigated_area_fraction` | `at_least` | KSHETRAPAL_SYNTHETIC_GENERATOR_V3_IRRIGATION |
+| `market_access_index` | `at_least` | KSHETRAPAL_CONFIG |
+| `distance_to_market_km` | `at_most` | KSHETRAPAL_CONFIG |
+| `heat_stress_days` | `at_most` | KSHETRAPAL_CONFIG |
 
 Changes to this table bump `BENCHMARK_REGISTRY_VERSION`.
 

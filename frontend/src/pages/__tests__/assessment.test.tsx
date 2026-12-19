@@ -98,7 +98,7 @@ describe('assessment details', () => {
     expect(screen.getByTestId('decision-summary')).toHaveTextContent('dev-officer');
     expect(screen.queryByRole('link', { name: 'Record officer decision' })).not.toBeInTheDocument();
 
-    // Evidence tab (indicators + heatmap + red flags)
+    // Evidence tab (indicators + heatmap + red flags — collapsed by default)
     await user.click(screen.getByRole('tab', { name: 'Evidence' }));
     for (const h of [
       'Agricultural risk indicators and red flags',
@@ -108,10 +108,17 @@ describe('assessment details', () => {
       'Evidence quality and reliability',
       'Agricultural indicators (raw engine output)',
     ]) {
-      expect(screen.getByRole('heading', { name: h })).toBeInTheDocument();
+      const heading = screen.getByRole('heading', { name: h });
+      expect(heading).toBeInTheDocument();
+      const toggle = heading.closest('button');
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
     }
 
-    // Technical tab (SHAP + model + provenance)
+    const redFlagsToggle = screen.getByRole('heading', { name: 'Agricultural risk indicators and red flags' }).closest('button')!;
+    await user.click(redFlagsToggle);
+    expect(redFlagsToggle).toHaveAttribute('aria-expanded', 'true');
+
+    // Technical tab (SHAP + model + provenance — collapsed by default)
     await user.click(screen.getByRole('tab', { name: 'Technical' }));
     for (const h of [
       'Explanation and reason codes',
@@ -120,13 +127,17 @@ describe('assessment details', () => {
       'Parcel and loan terms',
       'Warnings and limitations',
     ]) {
-      expect(screen.getByRole('heading', { name: h })).toBeInTheDocument();
+      const heading = screen.getByRole('heading', { name: h });
+      expect(heading).toBeInTheDocument();
+      expect(heading.closest('button')).toHaveAttribute('aria-expanded', 'false');
     }
+    await user.click(screen.getByRole('heading', { name: 'Explanation and reason codes' }).closest('button')!);
     const inc = within(screen.getByTestId('risk-increasing')).getAllByRole('listitem');
     const prot = within(screen.getByTestId('risk-protective')).getAllByRole('listitem');
     expect(inc[0]).toHaveTextContent('+0.302');
     expect(prot[0]).toHaveTextContent('-0.459');
     expect(screen.getByText('Reason codes')).toBeInTheDocument();
+    await user.click(screen.getByRole('heading', { name: 'Model information' }).closest('button')!);
     expect(await screen.findByText('from GET /model-info')).toBeInTheDocument();
   });
 
@@ -137,7 +148,9 @@ describe('assessment details', () => {
     expect(screen.queryByTestId('risk-score')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Technical' }));
+    await user.click(screen.getByRole('heading', { name: 'Explanation and reason codes' }).closest('button')!);
     expect(screen.getByText('No explanation available')).toBeInTheDocument();
+    await user.click(screen.getByRole('heading', { name: 'Data sources and provenance' }).closest('button')!);
     expect(screen.getByText(/Missing model inputs \(36\)/)).toBeInTheDocument();
   });
 

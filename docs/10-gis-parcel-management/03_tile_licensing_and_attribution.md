@@ -13,7 +13,7 @@ Attribution is shown twice: in MapLibre's attribution control on the map, and as
 active mode, its real source and any limitation (for satellite: "10 m … small-parcel edges may be blurred …
 Non-commercial licence").
 
-## Consequences for SARJAN
+## Consequences for Kshetrapal
 
 * The current setup suits **development, demonstration and pilot evaluation**. The satellite layer's
   non-commercial licence means it must be replaced or licensed before commercial lending use. Options:

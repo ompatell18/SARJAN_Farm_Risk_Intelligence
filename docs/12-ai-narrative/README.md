@@ -12,7 +12,7 @@ structured engine output.
 | `POST /api/v1/narrative/draft-comment`        | Draft decision comment, keyed to the chosen decision           | `LOAN_OFFICER` · `ADMIN`                                 |
 | `POST /api/v1/narrative/override-coach`       | Override justification coach with suggested documentation list | `LOAN_OFFICER` · `ADMIN`                                 |
 | `POST /api/v1/narrative/farmer-letter`        | Farmer-facing explanation in English / Hindi / Gujarati / Marathi | `LOAN_OFFICER` · `CREDIT_MANAGER` · `RISK_ANALYST` · `ADMIN` |
-| `GET  /api/v1/narrative/health`               | `{enabled, model, cache_size}` — gates the UI surfaces         | Any SARJAN role                                          |
+| `GET  /api/v1/narrative/health`               | `{enabled, model, cache_size}` — gates the UI surfaces         | Any Kshetrapal role                                          |
 
 Every one of these returns a `NarrativeResponse { text, meta: { kind, model, cached, prompt_tokens,
 completion_tokens, duration_ms, generated_at } }`. The UI only shows AI cards when
@@ -27,7 +27,7 @@ React app ──► Java core-api (Keycloak + rate limit) ──► FastAPI engi
 
 * **Frontend** (`frontend/src/components/assessment/AiBrief.tsx`,
   `components/assessment/FarmerLetter.tsx`, `components/decision/OfficerAiTools.tsx`).
-* **Core API passthrough** (`services/core-api/src/main/java/com/sarjan/coreapi/controller/NarrativeController.java`,
+* **Core API passthrough** (`services/core-api/src/main/java/com/kshetrapal/coreapi/controller/NarrativeController.java`,
   `client/NarrativeEngineClient.java`, `dto/NarrativeRequests.java`). Reuses the existing engine
   `RestClient` bean, Keycloak auth, per-user rate limits.
 * **Engine module** (`services/ai-geo-engine/app/narrative/`): PII scrubber, prompt templates,
@@ -72,7 +72,7 @@ NARRATIVE_ENABLED=true
 OPENAI_API_KEY=sk-...
 ```
 
-Restart the engine. The Core API needs no new configuration (it reuses `SARJAN_ENGINE_BASE_URL`).
+Restart the engine. The Core API needs no new configuration (it reuses `KSHETRAPAL_ENGINE_BASE_URL`).
 
 ## Caching
 

@@ -68,7 +68,7 @@ class SyntheticPhase2Provider(RecordProvider):
 
     def __init__(self, dataset_dir: str | Path) -> None:
         self.dataset_dir = Path(dataset_dir)
-        self.source_id = f"sarjan_phase2_synthetic:{self.dataset_dir.name}"
+        self.source_id = f"kshetrapal_phase2_synthetic:{self.dataset_dir.name}"
         self.error: str | None = None
         self.manifest: dict[str, Any] = {}
         self._loaded = False

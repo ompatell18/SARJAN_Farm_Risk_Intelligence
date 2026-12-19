@@ -7,7 +7,7 @@ NDVI small-multiples of the same polygon.
 
 It is **not**:
 
-* a pixel-level satellite heatmap (SARJAN has no Sentinel-2 raster access — NDVI and the other indicators are
+* a pixel-level satellite heatmap (Kshetrapal has no Sentinel-2 raster access — NDVI and the other indicators are
   measured per parcel per season by the engine);
 * a predicted heatmap (no spatial interpolation is performed);
 * a product of a paid API or a new data source.
@@ -32,7 +32,7 @@ the user chose.
 * An honesty box at the top repeats:
 
 > **How to read this:** this is a parcel-level colouring, not a pixel-level raster. Each indicator is measured
-> per parcel per season by the SARJAN engine. No Sentinel-2 or other satellite image is being derived here;
+> per parcel per season by the Kshetrapal engine. No Sentinel-2 or other satellite image is being derived here;
 > the basemap imagery is only context. Values marked *Not reported* are left in grey and are never estimated.
 
 ## How the colour is picked

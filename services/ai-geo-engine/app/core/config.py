@@ -21,7 +21,7 @@ class Settings:
     """
 
     def __init__(self) -> None:
-        self.app_name: str = os.getenv("APP_NAME", "SARJAN AI & Geospatial Engine")
+        self.app_name: str = os.getenv("APP_NAME", "Kshetrapal AI & Geospatial Engine")
         self.app_version: str = os.getenv("APP_VERSION", "1.0.0")
         self.app_description: str = os.getenv(
             "APP_DESCRIPTION",

@@ -89,7 +89,7 @@ Re-assessment of an existing application (uses the stored terms):
   "risk": { "probability": 0.059951, "score": 6, "band": "Low", "modelVersion": "3.0.0-xgboost-f101f302" },
   "usesSyntheticData": true,
   "decisionSupportOnly": true,
-  "notice": "Decision-support information only. SARJAN does not approve or reject loans; …",
+  "notice": "Decision-support information only. Kshetrapal does not approve or reject loans; …",
   "disclaimers": { "…": "engine disclaimers, unchanged" },
   "officerDecision": null,
   "createdAt": "2026-12-17T10:16:02.481Z",
@@ -139,7 +139,7 @@ or several, comma-separated or repeated, e.g. `status=COMPLETED,PARTIALLY_AVAILA
   "overrideReason": "Unresolved land title dispute" }
 ```
 
-* `decision` ∈ APPROVE, REJECT, REFER_FOR_REVIEW, REQUEST_MORE_INFORMATION. SARJAN never fills this in.
+* `decision` ∈ APPROVE, REJECT, REFER_FOR_REVIEW, REQUEST_MORE_INFORMATION. Kshetrapal never fills this in.
 * **Override** = APPROVE on a High-risk assessment, REJECT on a Low-risk assessment, or APPROVE/REJECT on a
   partially available assessment (no score). Overrides need `overrideReason` (422 `OVERRIDE_REASON_REQUIRED`).
 * One decision per assessment and per loan application (409 `DECISION_ALREADY_RECORDED`). FAILED

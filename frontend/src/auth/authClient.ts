@@ -16,7 +16,7 @@ export interface AuthClient {
 }
 
 /**
- * keycloak-js with Authorization Code + PKCE (S256) against the public client `sarjan-web`. Tokens stay in
+ * keycloak-js with Authorization Code + PKCE (S256) against the public client `kshetrapal-web`. Tokens stay in
  * the adapter's memory: nothing is written to localStorage, sessionStorage or cookies by this app, so a page
  * reload signs in again through Keycloak's own session (SSO cookie on the Keycloak origin).
  */

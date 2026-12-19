@@ -34,7 +34,7 @@ export function AuditPage() {
   return (
     <>
       <PageHeader eyebrow="Administration" title="Audit events"
-        description="The append-only record of security-relevant actions. Records are read-only: they cannot be edited or deleted from SARJAN." />
+        description="The append-only record of security-relevant actions. Records are read-only: they cannot be edited or deleted from Kshetrapal." />
       <Card>
         <FilterBar onClear={clear}>
           <FilterField label="Event type">{(id) => (

@@ -39,7 +39,7 @@ def select_model_area(*, geodesic_area_ha: float | None, recorded_area_ha: float
       ``farm_area_ha`` – exactly the training definition. Phase 2 sized its boundaries with a
       spherical approximation, so their geodesic area is ~0.46 % smaller; using it would shift the
       feature away from what the model was trained on.
-    * Caller-supplied boundary: its geodesic area (the only area SARJAN can measure for it).
+    * Caller-supplied boundary: its geodesic area (the only area Kshetrapal can measure for it).
     """
     if not boundary_supplied and recorded_area_ha:
         return float(recorded_area_ha), AREA_BASIS_RECORDED

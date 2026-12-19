@@ -1,0 +1,73 @@
+{{- if .Values.networkPolicy.enabled -}}
+# Default-deny plus explicit allow rules:
+#   Kong       → Core API        (8080)
+#   Core API   → AI Geo Engine   (8000)
+#   Core API   → PostgreSQL      (5432)
+#   Core API   → Redis           (6379)
+#   Core API   → Keycloak        (8080) for JWKS fetches
+#   Prometheus → Core API        (8080) for /actuator/prometheus scrape
+# Pod labels below assume the upstream subcharts (keycloakx, bitnami/postgresql, bitnami/redis, kong/kong)
+# use their default app.kubernetes.io/name values. Adjust per your actual release names.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kshetrapal.fullname" . }}-core-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: core-api
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kong
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - { protocol: TCP, port: 8080 }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ai-geo-engine
+      ports: [{ protocol: TCP, port: 8000 }]
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgresql
+      ports: [{ protocol: TCP, port: 5432 }]
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: redis
+      ports: [{ protocol: TCP, port: 6379 }]
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: keycloak
+      ports: [{ protocol: TCP, port: 8080 }]
+    # DNS
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kshetrapal.fullname" . }}-ai-geo-engine
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: ai-geo-engine
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: core-api
+      ports: [{ protocol: TCP, port: 8000 }]
+{{- end }}

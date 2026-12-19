@@ -126,7 +126,7 @@ export class ApiClient {
       if (controller.signal.aborted) {
         throw new ApiError(0, 'TIMEOUT', `The request took longer than ${Math.round(this.timeoutMs / 1000)} s and was cancelled.`);
       }
-      throw new ApiError(0, 'NETWORK_ERROR', 'The SARJAN API could not be reached.');
+      throw new ApiError(0, 'NETWORK_ERROR', 'The Kshetrapal API could not be reached.');
     } finally {
       clearTimeout(timer);
       opts.signal?.removeEventListener('abort', onAbort);

@@ -462,7 +462,7 @@ export function groupLabel(key: string): string {
 export function noScoreReason(status: string, errorCode: string | null, view: EngineView): string {
   const code = view.error?.code ?? errorCode;
   const known: Record<string, string> = {
-    INSUFFICIENT_INDICATOR_DATA: 'Some agricultural data the model needs could not be obtained for this parcel. SARJAN does not guess or fill in missing model inputs, so no risk score was produced.',
+    INSUFFICIENT_INDICATOR_DATA: 'Some agricultural data the model needs could not be obtained for this parcel. Kshetrapal does not guess or fill in missing model inputs, so no risk score was produced.',
     INCOMPATIBLE_FEATURE_SOURCE: 'A data source did not match how the model was trained (for example a straight-line instead of a road distance to market), so the model was not run.',
     INVALID_GEOMETRY: 'The parcel boundary is not a valid polygon, so the parcel could not be assessed. Correct the boundary and assess again.',
     PARCEL_NOT_FOUND: 'No indicator data is available for this parcel from the configured data providers.',

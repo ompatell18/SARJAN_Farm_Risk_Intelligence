@@ -11,7 +11,7 @@ mapping in `src/lib/access.ts` is a **user-experience mirror** of the backend ma
 | CREDIT_MANAGER | Dashboard · Assessment history · Decision review · Model information |
 | RISK_ANALYST | Dashboard · Assessment history · Indicators & explanations · Model information |
 | ADMIN | Dashboard · Parcel management · Assessment history · Model information · Audit events |
-| (no SARJAN role) | nothing; every screen shows "not available for your role" |
+| (no Kshetrapal role) | nothing; every screen shows "not available for your role" |
 
 Assessment details are reached from history or dashboard links (all roles). The decision screen is reached from an
 assessment (LOAN_OFFICER, ADMIN).

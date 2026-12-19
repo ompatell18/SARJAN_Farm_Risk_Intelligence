@@ -1,4 +1,4 @@
-# SARJAN 2.0 – Synthetic Agricultural Dataset: Methodology & Target Generation
+# Kshetrapal – Synthetic Agricultural Dataset: Methodology & Target Generation
 
 **Phase 2 deliverable** · Service: `services/ai-geo-engine` · Package: `app/datasets/synthetic/`
 

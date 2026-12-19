@@ -23,9 +23,9 @@ describe('role-based navigation', () => {
     expect(await navLabels()).toEqual(expected);
   });
 
-  it('a token without a SARJAN role sees no navigation', async () => {
+  it('a token without a Kshetrapal role sees no navigation', async () => {
     renderApp('/', { roles: [] });
-    expect(await screen.findByText('No SARJAN role')).toBeInTheDocument();
+    expect(await screen.findByText('No Kshetrapal role')).toBeInTheDocument();
     expect(within(screen.getByRole('navigation', { name: 'Main' })).queryAllByRole('link')).toHaveLength(0);
     expect(await screen.findByText('This screen is not available for your role')).toBeInTheDocument();
   });

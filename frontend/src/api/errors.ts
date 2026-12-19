@@ -41,7 +41,7 @@ const FRIENDLY: Record<string, string> = {
   ENGINE_INVALID_RESPONSE: 'The assessment engine returned an unusable response. No assessment was created.',
   ENGINE_REJECTED_REQUEST: 'The assessment engine rejected the request. No assessment was created.',
   MODEL_INFO_UNAVAILABLE: 'Model information is currently unavailable from the assessment engine.',
-  NETWORK_ERROR: 'The SARJAN API could not be reached. Check your connection and that the service is running.',
+  NETWORK_ERROR: 'The Kshetrapal API could not be reached. Check your connection and that the service is running.',
   TIMEOUT: 'The request took too long and was cancelled. Please retry.',
 };
 

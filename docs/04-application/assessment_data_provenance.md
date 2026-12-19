@@ -1,4 +1,4 @@
-# Assessment Data Provenance (SARJAN 2.0 Phase 5)
+# Assessment Data Provenance (Kshetrapal Phase 5)
 
 > Every assessment states where each number came from. **Synthetic data is never presented as real**, and a missing real measurement is never filled with a synthetic value. No real Sentinel-2, weather, irrigation, market or road data is integrated today.
 
@@ -30,7 +30,7 @@ Each section entry has these fields:
 
 | Field | Meaning |
 |---|---|
-| `source` | e.g. `sarjan_phase2_synthetic:pilot`, `request_payload`, `ndvi_raster_catalog:<name>`, `vector_access:<layers>` |
+| `source` | e.g. `kshetrapal_phase2_synthetic:pilot`, `request_payload`, `ndvi_raster_catalog:<name>`, `vector_access:<layers>` |
 | `source_type` / `is_synthetic` | `synthetic` / `true`; `user_supplied` / `null` (unknown); `real_declared` / `false` (declared real by its catalog, not verified) |
 | `method` | `recorded`, `calculated`, `supplied`, `calculated_from_recorded`, `calculated_from_supplied` |
 | `observation_period` | The five history seasons, the raster acquisition dates, or "static at prediction point" |

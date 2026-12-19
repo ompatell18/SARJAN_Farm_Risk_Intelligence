@@ -167,29 +167,30 @@ describe('GIS parcel map: layers and controls', () => {
     const layer = (name: string) => user.click(screen.getByRole('radio', { name }));
 
     await layer('Satellite');
-    expect(map.visibility('sarjan-satellite')).toBe('visible');
+    expect(map.visibility('kshetrapal-satellite')).toBe('visible');
     expect(map.visibility('landcover')).toBe('none');
     expect(map.visibility('place_label')).toBe('none');
     expect(screen.getByTestId('map-attribution')).toHaveTextContent(/Sentinel-2 cloudless 2024 by EOX/);
 
     await layer('Hybrid');
-    expect(map.visibility('sarjan-satellite')).toBe('visible');
+    expect(map.visibility('kshetrapal-satellite')).toBe('visible');
     expect(map.visibility('road_minor')).toBe('visible');
     expect(map.visibility('place_label')).toBe('visible');
     expect(map.visibility('landcover')).toBe('none');
 
     await layer('Terrain');
-    expect(map.visibility('sarjan-terrain')).toBe('visible');
-    expect(map.visibility('sarjan-satellite')).toBe('none');
+    expect(map.visibility('kshetrapal-terrain')).toBe('visible');
+    expect(map.visibility('kshetrapal-satellite')).toBe('none');
     expect(screen.getByTestId('map-attribution')).toHaveTextContent(/OpenTopoMap/);
 
     await layer('Street');
     expect(map.visibility('landcover')).toBe('visible');
-    expect(map.visibility('sarjan-terrain')).toBe('none');
+    expect(map.visibility('kshetrapal-terrain')).toBe('none');
 
     expect(FakeMap.instances).toHaveLength(1);                                    // never re-initialised
     expect(JSON.stringify(map.data('parcel'))).toBe(before);
-    expect(map.layers.map((l) => l.id).slice(-6)).toEqual(['parcel-fill', 'parcel-halo', 'parcel-outline', 'draft-path', 'draft-midpoints', 'draft-vertices']);
+    expect(map.layers.map((l) => l.id).slice(-7)).toEqual(['parcel-fill', 'parcel-halo', 'parcel-outline', 'parcel-extrusion', 'draft-path', 'draft-midpoints', 'draft-vertices']);
+    expect(map.visibility('parcel-extrusion')).toBe('none');                       // 3D overlay stays hidden until the user toggles it
     expect(panel().getByText('Street')).toBeInTheDocument();
   });
 
@@ -218,7 +219,7 @@ describe('GIS parcel map: layers and controls', () => {
     await user.click(boundaryBox());
     await user.paste(SQUARE);
     await user.click(screen.getByRole('radio', { name: 'Satellite' }));
-    act(() => map.fire('error', { sourceId: 'sarjan-satellite' }));
+    act(() => map.fire('error', { sourceId: 'kshetrapal-satellite' }));
     expect(await screen.findByText(/Satellite tiles could not be loaded/)).toBeInTheDocument();
     expect(shapeOf(map)).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Register parcel' })).toBeEnabled();

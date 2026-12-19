@@ -4,7 +4,7 @@
                          ┌───────────────────────────── developer workstation (all loopback) ────────────────────────────┐
                          │                                                                                                 │
  Officer / Manager /     │   Web app  React 19 · TS · Vite · Tailwind          Keycloak 26.4 (Docker, :8180)               │
- Analyst / Admin ───────▶│   http://localhost:5173                 ◀──OIDC PKCE──▶ realm "sarjan", roles LOAN_OFFICER,    │
+ Analyst / Admin ───────▶│   http://localhost:5173                 ◀──OIDC PKCE──▶ realm "kshetrapal", roles LOAN_OFFICER,    │
    (browser)             │   tokens in memory, route-level chunks                  CREDIT_MANAGER, RISK_ANALYST, ADMIN     │
                          │        │ Bearer JWT (RS256)                                     ▲ JWKS (cached)                │
                          │        ▼                                                         │                              │
@@ -22,7 +22,7 @@
                          │   parcels · loan_applications · assessments     indicators (synthetic provider, provenance)    │
                          │   (full engine JSON) · officer_decisions ·      XGBoost 3.0.0-xgboost-f101f302 · SHAP          │
                          │   audit_events (append-only triggers)           reason codes · compatibility checks            │
-                         │   API connects as sarjan_runtime (H1)          in-memory result cache (unused by Core API)    │
+                         │   API connects as kshetrapal_runtime (H1)          in-memory result cache (unused by Core API)    │
                          └─────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -54,7 +54,7 @@
 
 * Per-user rate-limit filter in the existing security chain.
 * `hasDecision` and multi-value `status` filters on the existing list endpoint.
-* Least-privilege runtime DB role `sarjan_runtime` (active); Flyway and docker-compose use the separate owner account.
+* Least-privilege runtime DB role `kshetrapal_runtime` (active); Flyway and docker-compose use the separate owner account.
 * Hikari 5 s connection timeout.
 * Engine: loopback default, docs in development only, relative paths in responses, route-template logging.
 * Web app: route-level code splitting, decision queue using the server filter, non-wrapping header.

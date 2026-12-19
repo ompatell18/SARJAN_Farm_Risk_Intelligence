@@ -65,7 +65,7 @@ Keycloak tokens (`KeycloakIT`); token validation (`TokenValidationTest`).
 
 | Suite | Command | Result |
 |---|---|---|
-| Java (unit, slice, Testcontainers, Keycloak container) | `mvn test` (JDK 25), on a copy laid out like the repository | **210 / 210 passed**, BUILD SUCCESS (since H1 closure, every integration test runs the app as `sarjan_runtime`) |
+| Java (unit, slice, Testcontainers, Keycloak container) | `mvn test` (JDK 25), on a copy laid out like the repository | **210 / 210 passed**, BUILD SUCCESS (since H1 closure, every integration test runs the app as `kshetrapal_runtime`) |
 | Python | `.venv\Scripts\pytest` | **298 / 298 passed** |
 | Frontend tests | `npm test` | **91 / 91 passed** (8 files) |
 | TypeScript | `npm run typecheck` | clean |

@@ -1,0 +1,30 @@
+apiVersion: v2
+name: kshetrapal
+description: Kshetrapal Farm Risk Intelligence — Core API, AI Geo Engine, Keycloak, Kong, Redis.
+type: application
+version: 0.1.0
+appVersion: "7.0.0"
+
+# Pinned upstream subcharts for the stateful / platform pieces. `helm dependency update infra/helm/kshetrapal`
+# pulls these into charts/ before `helm install`. Enable/disable each in values.yaml under its key.
+dependencies:
+  - name: keycloakx
+    version: 2.6.0
+    repository: https://codecentric.github.io/helm-charts
+    alias: keycloak
+    condition: keycloak.enabled
+  - name: postgresql
+    version: 16.3.5
+    repository: https://charts.bitnami.com/bitnami
+    alias: postgresql
+    condition: postgresql.enabled
+  - name: redis
+    version: 20.6.2
+    repository: https://charts.bitnami.com/bitnami
+    alias: redis
+    condition: redis.enabled
+  - name: kong
+    version: 2.42.0
+    repository: https://charts.konghq.com
+    alias: kong
+    condition: kong.enabled

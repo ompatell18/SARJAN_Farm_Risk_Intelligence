@@ -1,0 +1,50 @@
+# Kong declarative configuration (DB-less mode) for the Kshetrapal production gateway.
+# Loaded via KONG_DECLARATIVE_CONFIG. Edit, review in Git, redeploy — no runtime admin API needed.
+#
+# Responsibilities Kong owns in front of the Core API and the AI Geo Engine:
+#   - Cluster-wide per-consumer rate limit (one limit across Core API replicas).
+#   - TLS termination.
+#   - Request body size cap.
+#   - Routing / path-based service selection.
+# The Core API still enforces its own in-process limit as a safety net (kshetrapal.rate-limit.*).
+
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: core-api
+    url: http://core-api:8080
+    retries: 1
+    connect_timeout: 3000
+    read_timeout: 30000
+    routes:
+      - name: core-api-v1
+        paths: ["/api/v1"]
+        strip_path: false
+        methods: ["GET", "POST", "PUT", "OPTIONS"]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 300            # mirrors kshetrapal.rate-limit.requests-per-minute
+          policy: redis
+          redis_host: redis
+          redis_port: 6379
+          fault_tolerant: true   # fail open if Redis is unreachable (Core API still enforces)
+          hide_client_headers: false
+      - name: request-size-limiting
+        config:
+          allowed_payload_size: 6   # MiB; must be >= kshetrapal.assessment-engine.max-response-bytes
+      - name: correlation-id
+        config:
+          header_name: X-Request-Id
+          generator: uuid
+          echo_downstream: true
+
+  - name: ai-geo-engine
+    url: http://ai-geo-engine:8000
+    routes:
+      - name: engine-internal
+        paths: ["/engine"]
+        strip_path: true
+        # engine is called by the Core API only; Kong exposes it on a private listener,
+        # not the public one. Configure with a separate Kong "zone" in your k8s values.

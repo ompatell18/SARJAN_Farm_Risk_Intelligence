@@ -17,7 +17,7 @@
     "engine": "http://127.0.0.1:8000",
     "note": "single developer workstation; all services local; Docker Desktop for PostGIS/Keycloak"
   },
-  "methodology": "Python urllib client on the same host; wall-clock per request with time.perf_counter; tokens from Keycloak password grant (sarjan-dev-cli); synthetic parcels from the Phase 2 pilot dataset; writes paced under the per-user rate limit; DB timings from EXPLAIN ANALYZE inside the container.",
+  "methodology": "Python urllib client on the same host; wall-clock per request with time.perf_counter; tokens from Keycloak password grant (kshetrapal-dev-cli); synthetic parcels from the Phase 2 pilot dataset; writes paced under the per-user rate limit; DB timings from EXPLAIN ANALYZE inside the container.",
   "summary": {
     "checks": 116,
     "passed": 116,
@@ -131,7 +131,7 @@
       "detail": "HTTP 200"
     },
     {
-      "check": "Keycloak realm 'sarjan' published",
+      "check": "Keycloak realm 'kshetrapal' published",
       "role": null,
       "passed": true,
       "detail": "HTTP 200"

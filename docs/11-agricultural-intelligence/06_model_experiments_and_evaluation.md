@@ -2,7 +2,7 @@
 
 ## Target and honest conclusion up-front
 
-**Target from the SARJAN 2.0 brief**: push test ROC-AUC into the 0.75 – 0.80 band *if justified by legitimate
+**Target from the Kshetrapal brief**: push test ROC-AUC into the 0.75 – 0.80 band *if justified by legitimate
 model improvements*.
 
 **Honest outcome**:
@@ -21,11 +21,11 @@ model improvements*.
 ROC-AUC, which is 0.7032, below 0.75 and below the 0.7446 observable ceiling. Pushing the test AUC above
 0.75 on the frozen split would require either re-picking the test districts (which is leakage), training on
 the test set (forbidden), or claiming a random-split AUC as the headline number (misleading). None of these is
-honest, so the SARJAN 2.0 model workstream does **not** overwrite the deployed artifact.
+honest, so the Kshetrapal model workstream does **not** overwrite the deployed artifact.
 
 The random-split CV AUC (~0.77) does enter the target band, and is reported transparently as *additional*
 evidence that the model learns real within-district pattern — but, because random folds share districts
-across train and test, it cannot be the headline. SARJAN continues to publish district-held-out as the
+across train and test, it cannot be the headline. Kshetrapal continues to publish district-held-out as the
 primary metric.
 
 ## What was actually run
@@ -39,7 +39,7 @@ primary metric.
 3. Re-fits XGBoost with `scale_pos_weight = neg/pos` on the train districts and scores the held-out test
    districts once, to check whether class weighting helps.
 4. Re-reports the generator observable ceiling on the same split.
-5. Writes `services/ai-geo-engine/models/experiments/sarjan_2_experiments.json`.
+5. Writes `services/ai-geo-engine/models/experiments/kshetrapal_experiments.json`.
 
 The deployed model artifact is **not** touched, and no selection decision reads this report.
 
@@ -72,7 +72,7 @@ The deployed model artifact is **not** touched, and no selection decision reads 
 5. Features the generator itself cannot score against (information outside the exported feature contract).
 
 None of these is a model-training choice; all four are data-source upgrades, which are out of scope for
-SARJAN 2.0 and recorded in [08 · Known limitations](08_known_limitations.md).
+Kshetrapal and recorded in [08 · Known limitations](08_known_limitations.md).
 
 ## How to reproduce
 
@@ -82,4 +82,4 @@ cd services/ai-geo-engine
 ```
 
 The run takes a few seconds on the synthetic dataset and writes the report to
-`models/experiments/sarjan_2_experiments.json`.
+`models/experiments/kshetrapal_experiments.json`.

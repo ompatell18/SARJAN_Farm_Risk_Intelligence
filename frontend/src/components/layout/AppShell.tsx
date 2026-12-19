@@ -49,7 +49,7 @@ export function AppShell() {
         </div>
         {nav}
         <div className="mt-auto border-t border-white/10 p-4 text-xs text-brand-100/70">
-          Decision support only. SARJAN never approves or rejects a loan.
+          Decision support only. Kshetrapal never approves or rejects a loan.
         </div>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
@@ -75,7 +75,7 @@ export function AppShell() {
                 title={user.username ?? user.subject}>{user.username ?? user.subject}</div>
               <div className="flex justify-end gap-1 whitespace-nowrap">
                 {user.roles.length === 0
-                  ? <Badge tone="neutral">No SARJAN role</Badge>
+                  ? <Badge tone="neutral">No Kshetrapal role</Badge>
                   : user.roles.map((r) => <span key={r} className="text-xs text-ink-muted">{ROLE_LABEL[r]}</span>)}
               </div>
             </div>

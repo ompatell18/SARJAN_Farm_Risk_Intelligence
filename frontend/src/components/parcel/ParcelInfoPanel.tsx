@@ -64,7 +64,7 @@ export function ParcelInfoPanel({ info, layer }: { info: ParcelInfo; layer: Base
       </dl>
       {est && info.areaHa != null && (
         <p className="flex gap-1.5 text-xs text-ink-muted"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          The official area and centroid are computed by the SARJAN API (PostGIS, geodesic) when the parcel is registered.</p>
+          The official area and centroid are computed by the Kshetrapal API (PostGIS, geodesic) when the parcel is registered.</p>
       )}
     </aside>
   );

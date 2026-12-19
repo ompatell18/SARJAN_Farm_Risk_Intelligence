@@ -508,7 +508,7 @@ class FarmAssessmentService:
             elif p.get("is_synthetic"):
                 limitations.insert(0, SYNTHETIC_SECTION_NOTE[name])
             elif p.get("source_type") == "user_supplied":
-                limitations.insert(0, "Supplied by the caller; origin not verified by SARJAN")
+                limitations.insert(0, "Supplied by the caller; origin not verified by Kshetrapal")
             elif p.get("source_type") == "real_declared":
                 limitations.insert(0, "Declared real by its source metadata; origin not independently verified")
             if name == "market_road_access" and (g.get("details") or {}).get("distance_to_market_method") == "straight_line":
@@ -564,7 +564,7 @@ class FarmAssessmentService:
             d["this_assessment"] = ("This assessment uses SYNTHETIC indicator data. It is a demonstration of the "
                                     "workflow, not evidence about a real farm.")
         elif r["data_quality"]["uses_unverified_supplied_data"]:
-            d["this_assessment"] = "This assessment uses caller-supplied data whose origin SARJAN has not verified."
+            d["this_assessment"] = "This assessment uses caller-supplied data whose origin Kshetrapal has not verified."
         if self.risk.ready:
             test = self.risk.loaded.metadata["metrics"]["selected"]["test"]
             auc = float(test["roc_auc"])

@@ -1,4 +1,4 @@
-# SARJAN 2.0 Core API (Phase 7)
+# Kshetrapal Core API (Phase 7)
 
 Spring Boot 4.1 / Java 25 backend for parcels, loan applications, stored assessments, officer decisions and
 an append-only audit trail, on PostgreSQL 18 + PostGIS. Assessments are produced by the Python engine
@@ -7,13 +7,13 @@ an append-only audit trail, on PostgreSQL 18 + PostGIS. Assessments are produced
 > **Phase 7:** every `/api/v1/**` endpoint requires a Keycloak access token (OAuth 2.0 resource server, RS256,
 > issuer + audience checks) with role-based rules. Local Keycloak runs in development mode: **not production-ready**,
 > see [`docs/06-security/`](../../docs/06-security/08_limitations_and_production_checklist.md).
-> All data is synthetic. SARJAN never approves or rejects loans; officers record decisions.
+> All data is synthetic. Kshetrapal never approves or rejects loans; officers record decisions.
 
 Quick start (details in [`docs/05-backend/05_environment_and_local_setup.md`](../../docs/05-backend/05_environment_and_local_setup.md)):
 
 ```powershell
 Copy-Item .env.example .env          # replace every change-me-local-only value
-docker compose up -d                 # PostGIS on 127.0.0.1:${SARJAN_DB_PORT} + Keycloak on 127.0.0.1:8180
+docker compose up -d                 # PostGIS on 127.0.0.1:${KSHETRAPAL_DB_PORT} + Keycloak on 127.0.0.1:8180
 # start the Python engine on 127.0.0.1:8000, load .env into the shell, then:
 mvn spring-boot:run                  # http://127.0.0.1:8080
 mvn test                             # unit, controller, security, PostGIS and real-Keycloak Testcontainers tests

@@ -1,4 +1,4 @@
--- SARJAN 2.0 Phase 7 – authenticated identity for officer decisions and audit events.
+-- Kshetrapal Phase 7 – authenticated identity for officer decisions and audit events.
 --
 -- Rows written before Phase 7 are NOT modified: they keep actor_id / officer_id as recorded, *_verified = FALSE,
 -- and NULL in the new columns. Adding nullable columns without defaults rewrites no rows and fires no
@@ -16,7 +16,7 @@ ALTER TABLE officer_decisions
 COMMENT ON COLUMN officer_decisions.officer_id IS
     'Phase 7+: Keycloak subject (sub) of the validated token. Rows with officer_verified = FALSE predate authentication';
 COMMENT ON COLUMN officer_decisions.officer_username IS 'preferred_username at decision time (display only)';
-COMMENT ON COLUMN officer_decisions.officer_roles IS 'SARJAN roles held at decision time, comma-separated';
+COMMENT ON COLUMN officer_decisions.officer_roles IS 'Kshetrapal roles held at decision time, comma-separated';
 
 -- ── audit events ──────────────────────────────────────────────────────────────────────────
 ALTER TABLE audit_events
@@ -42,5 +42,5 @@ CREATE INDEX ix_officer_decisions_decided ON officer_decisions (decided_at DESC)
 
 COMMENT ON COLUMN audit_events.actor_id IS
     'Phase 7+: Keycloak subject (sub). "unauthenticated" on rows written before authentication existed';
-COMMENT ON COLUMN audit_events.actor_roles IS 'SARJAN roles of the actor, comma-separated (NULL before Phase 7)';
+COMMENT ON COLUMN audit_events.actor_roles IS 'Kshetrapal roles of the actor, comma-separated (NULL before Phase 7)';
 COMMENT ON COLUMN audit_events.outcome IS 'SUCCESS / FAILURE / DENIED (NULL before Phase 7)';

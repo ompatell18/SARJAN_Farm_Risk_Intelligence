@@ -3,7 +3,7 @@
 Enforced in the Java backend in two layers: URL rules in `SecurityConfig`, which run before request-body
 validation (so a role that may not call an endpoint gets 403, never a 400 that reveals validation rules), and
 `@PreAuthorize` on every controller method (rules in `security/Roles.java`). `AuthorizationMatrixTest` checks every cell below (10 endpoints × 4 roles, with real
-signed tokens) and also checks that no endpoint except `/me` is reachable without a token or without a SARJAN
+signed tokens) and also checks that no endpoint except `/me` is reachable without a token or without a Kshetrapal
 role.
 
 ✅ allowed · ⛔ 403 `ACCESS_DENIED` (audited) · every `/api/v1/**` endpoint returns 401 without a valid token.
@@ -20,7 +20,7 @@ role.
 | `GET /api/v1/decisions` *(new)* | ⛔ | ✅ | ⛔ | ✅ | Review officers' decisions (filters: officerId, decision, override, from/to) |
 | `GET /api/v1/model-info` *(new)* | ⛔ | ✅ | ✅ | ✅ | Passes through the engine's `GET /api/v1/model/info` unchanged |
 | `GET /api/v1/audit-events` *(new)* | ⛔ | ⛔ | ⛔ | ✅ | Read-only audit trail |
-| `GET /api/v1/me` *(new)* | ✅ | ✅ | ✅ | ✅ | Any valid token, even without a SARJAN role |
+| `GET /api/v1/me` *(new)* | ✅ | ✅ | ✅ | ✅ | Any valid token, even without a Kshetrapal role |
 | any other path | ⛔ | ⛔ | ⛔ | ⛔ | `denyAll` (401 without token, 403 with) |
 | user / role administration | | | | Keycloak console | Not part of the business API |
 

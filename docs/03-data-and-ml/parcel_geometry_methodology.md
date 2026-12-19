@@ -1,4 +1,4 @@
-# Parcel Geometry Methodology (SARJAN 2.0 Phase 4)
+# Parcel Geometry Methodology (Kshetrapal Phase 4)
 
 Code: `app/indicators/geometry.py` (Shapely 2.2 and pyproj 3.8). Endpoint: `POST /api/v1/indicators/geometry/validate`.
 

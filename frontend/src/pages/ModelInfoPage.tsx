@@ -14,7 +14,7 @@ export function ModelInfoPage() {
         <CardBody>{q.isPending ? <Spinner /> : q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : <ModelInfoPanel info={q.data} />}</CardBody>
       </Card>
       <Alert tone="info" className="mt-6" title="Retraining and monitoring">
-        Model retraining, drift monitoring and model comparison are not available through the SARJAN API, so they are not offered here.
+        Model retraining, drift monitoring and model comparison are not available through the Kshetrapal API, so they are not offered here.
       </Alert>
     </>
   );

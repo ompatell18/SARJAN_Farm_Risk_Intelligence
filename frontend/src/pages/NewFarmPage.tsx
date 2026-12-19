@@ -62,7 +62,7 @@ import { validateDecision } from './DecisionPage';
 
 const ID_RE = /^[A-Za-z0-9._:-]+$/;
 const NAME_RE = /^[\p{L}\p{M}0-9 .,'()-]+$/u;
-const NEXT_PARCEL_SEQ_KEY = 'sarjan.nextParcelSeq';
+const NEXT_PARCEL_SEQ_KEY = 'kshetrapal.nextParcelSeq';
 
 function readNextParcelSeq(): number {
   try {
@@ -552,8 +552,10 @@ export function NewFarmPage() {
 
 // ─── Farm summary bar ───────────────────────────────────────────────────────────
 function FarmSummary({ farm, terms, geometryReview, registered, assessment }:
-  { farm: FarmForm; terms: LoanTermsForm; geometryReview: ReturnType<typeof reviewGeometry> | null;
-    registered: ParcelResponse | null; assessment: AssessmentResponse | null }) {
+  {
+    farm: FarmForm; terms: LoanTermsForm; geometryReview: ReturnType<typeof reviewGeometry> | null;
+    registered: ParcelResponse | null; assessment: AssessmentResponse | null
+  }) {
   const area = registered?.geodesicAreaHa ?? (geometryReview && geometryReview.errors.length === 0 ? geometryReview.areaHa : null);
   const bits: Array<[string, React.ReactNode]> = [
     ['Parcel', farm.parcelId || <span className="text-ink-muted">—</span>],
@@ -563,10 +565,10 @@ function FarmSummary({ farm, terms, geometryReview, registered, assessment }:
     ['Crop · Season', [terms.financedCrop ? humanize(terms.financedCrop) : null, terms.financedSeason].filter(Boolean).join(' · ') || <span className="text-ink-muted">—</span>],
     ['Risk', assessment?.status === 'COMPLETED' && assessment.risk
       ? <span className={cx('font-semibold',
-          assessment.risk.band === 'High' ? 'text-risk-high' :
+        assessment.risk.band === 'High' ? 'text-risk-high' :
           assessment.risk.band === 'Medium' ? 'text-risk-medium' : 'text-risk-low')}>
-          {assessment.risk.band} · {(assessment.risk.probability * 100).toFixed(1)}%
-        </span>
+        {assessment.risk.band} · {(assessment.risk.probability * 100).toFixed(1)}%
+      </span>
       : <span className="text-ink-muted">Pending</span>],
   ];
   return (
@@ -589,14 +591,16 @@ function FarmSummary({ farm, terms, geometryReview, registered, assessment }:
 
 // ─── Stage 1 — Boundary ─────────────────────────────────────────────────────────
 function BoundaryStage({ draw, onDraw, basemap, onBasemapChange, draftGeometry, areaHa, centroid, errors, fitKey, onContinue, ready }:
-  { draw: DrawState; onDraw: (a: DrawAction) => void; basemap: BasemapId; onBasemapChange: (b: BasemapId) => void;
+  {
+    draw: DrawState; onDraw: (a: DrawAction) => void; basemap: BasemapId; onBasemapChange: (b: BasemapId) => void;
     draftGeometry: ParcelGeometry | null; areaHa: number | null; centroid: { lon: number; lat: number } | null;
-    errors: string[]; fitKey: number; onContinue: () => void; ready: boolean }) {
+    errors: string[]; fitKey: number; onContinue: () => void; ready: boolean
+  }) {
   const drawing = !!draw.active;
   const hasShape = draw.parts.length > 0;
   return (
     <Card>
-      <CardHeader title="Stage 1 · Mark the farm boundary" subtitle="Draw the parcel polygon on the interactive satellite map. Area is computed as a browser preview and recomputed geodesically by the SARJAN API when the parcel is registered." icon={<MapPinned className="size-5" />} />
+      <CardHeader title="Stage 1 · Mark the farm boundary" subtitle="Draw the parcel polygon on the interactive satellite map. Area is computed as a browser preview and recomputed geodesically by the Kshetrapal API when the parcel is registered." icon={<MapPinned className="size-5" />} />
       <CardBody>
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
           <ParcelMap className="h-[38rem] min-h-[32rem] lg:h-[44rem] rounded-lg" geometry={draftGeometry} basemap={basemap}
@@ -609,7 +613,7 @@ function BoundaryStage({ draw, onDraw, basemap, onBasemapChange, draftGeometry, 
                 {drawing
                   ? `Click the map to place each corner (${draw.active!.length} placed). Double-click the first corner or press Finish to close the shape.`
                   : hasShape ? 'Drag a corner to move it. Click a mid-point to insert a corner. Select a corner then press Delete to remove it.'
-                  : 'Start drawing, then click the map to place each corner of the parcel.'}
+                    : 'Start drawing, then click the map to place each corner of the parcel.'}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {!drawing && !hasShape && <Button size="sm" icon={<PenLine className="size-4" />} onClick={() => onDraw({ type: 'start' })}>Start drawing</Button>}
@@ -642,7 +646,7 @@ function BoundaryStage({ draw, onDraw, basemap, onBasemapChange, draftGeometry, 
               {errors.length > 0 && (
                 <ul className="mt-2 list-disc pl-5 text-xs text-risk-high">{errors.slice(0, 4).map((e) => <li key={e}>{e}</li>)}</ul>
               )}
-              <p className="mt-3 text-[11px] text-ink-muted">The authoritative geodesic area and validity checks are computed by the SARJAN API (PostGIS) when the parcel is registered.</p>
+              <p className="mt-3 text-[11px] text-ink-muted">The authoritative geodesic area and validity checks are computed by the Kshetrapal API (PostGIS) when the parcel is registered.</p>
             </div>
 
             <Alert tone="info">
@@ -849,19 +853,27 @@ const INDICATOR_GROUP_DEFS: Array<{
   engineKeys: string[];               // engine indicator-group keys (several may feed one card)
   provenanceKey?: string;
 }> = [
-  { id: 'vegetation', title: 'Vegetation & crop health', icon: Sprout,
-    description: 'NDVI, crop vigour and cropping-season patterns from the agricultural data engine.',
-    engineKeys: ['seasonal_ndvi', 'crop_vegetation_health'], provenanceKey: 'seasonal_ndvi' },
-  { id: 'weather', title: 'Weather & drought', icon: Cloud,
-    description: 'Rainfall deviation, drought index and heat-stress exposure over the observed seasons.',
-    engineKeys: ['rainfall_drought', 'temperature_heat_stress'], provenanceKey: 'rainfall_drought' },
-  { id: 'irrigation', title: 'Irrigation & water availability', icon: Droplets,
-    description: 'Irrigation type, reliability share and the composite water-availability index.',
-    engineKeys: ['irrigation'], provenanceKey: 'irrigation' },
-  { id: 'market', title: 'Market accessibility', icon: RouteIcon,
-    description: 'Distance to the nearest market and paved road; road and market access composites.',
-    engineKeys: ['market_road_access'], provenanceKey: 'market_road_access' },
-];
+    {
+      id: 'vegetation', title: 'Vegetation & crop health', icon: Sprout,
+      description: 'NDVI, crop vigour and cropping-season patterns from the agricultural data engine.',
+      engineKeys: ['seasonal_ndvi', 'crop_vegetation_health'], provenanceKey: 'seasonal_ndvi'
+    },
+    {
+      id: 'weather', title: 'Weather & drought', icon: Cloud,
+      description: 'Rainfall deviation, drought index and heat-stress exposure over the observed seasons.',
+      engineKeys: ['rainfall_drought', 'temperature_heat_stress'], provenanceKey: 'rainfall_drought'
+    },
+    {
+      id: 'irrigation', title: 'Irrigation & water availability', icon: Droplets,
+      description: 'Irrigation type, reliability share and the composite water-availability index.',
+      engineKeys: ['irrigation'], provenanceKey: 'irrigation'
+    },
+    {
+      id: 'market', title: 'Market accessibility', icon: RouteIcon,
+      description: 'Distance to the nearest market and paved road; road and market access composites.',
+      engineKeys: ['market_road_access'], provenanceKey: 'market_road_access'
+    },
+  ];
 
 type LiveState = 'waiting' | 'processing' | 'completed' | 'warning' | 'unavailable' | 'failed';
 
@@ -889,19 +901,21 @@ const LIVE_META: Record<LiveState, { label: string; icon: React.ReactNode; tone:
 };
 
 function IndicatorsStage({ isPending, error, onRetry, assessment, view, onContinue, back, canContinue }:
-  { isPending: boolean; error: unknown; onRetry: () => void;
+  {
+    isPending: boolean; error: unknown; onRetry: () => void;
     assessment: AssessmentResponse | null; view: EngineView | null;
-    onContinue: () => void; back: React.ReactNode; canContinue: boolean }) {
+    onContinue: () => void; back: React.ReactNode; canContinue: boolean
+  }) {
   const hasError = !!error && !isPending;
   return (
     <Card>
       <CardHeader title="Stage 3 · Live agricultural indicator analysis"
-        subtitle="The SARJAN engine computes agricultural indicators from the configured data sources. Status, coverage and warnings come straight from its response — this view never fabricates progress."
+        subtitle="The Kshetrapal engine computes agricultural indicators from the configured data sources. Status, coverage and warnings come straight from its response — this view never fabricates progress."
         icon={<Sprout className="size-5" />} />
       <CardBody className="space-y-5">
         {view?.provenance.usesSyntheticData && (
           <Alert tone="warning" title="Synthetic demonstration data">
-            This pilot runs on the SARJAN synthetic dataset. Values are structured like real indicators and come from the engine, but they are not Sentinel-2 observations, weather-station measurements or ground surveys.
+            This pilot runs on the Kshetrapal synthetic dataset. Values are structured like real indicators and come from the engine, but they are not Sentinel-2 observations, weather-station measurements or ground surveys.
           </Alert>
         )}
         {hasError && (
@@ -944,7 +958,7 @@ function IndicatorsStage({ isPending, error, onRetry, assessment, view, onContin
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface" role="progressbar" aria-busy="true" aria-label="Processing">
                       <div className="h-full w-1/3 animate-pulse rounded-full bg-info/60" />
                     </div>
-                    <p className="text-xs text-ink-muted">Querying the SARJAN AI-Geo engine…</p>
+                    <p className="text-xs text-ink-muted">Querying the Kshetrapal AI-Geo engine…</p>
                   </div>
                 )}
 
@@ -1009,8 +1023,10 @@ function IndicatorsStage({ isPending, error, onRetry, assessment, view, onContin
 
 // ─── Stage 4 — AI risk & SHAP (with Advanced / Analyst view) ───────────────────
 function FeaturesStage({ assessment, view, canonical, canonicalCount, onContinue, back }:
-  { assessment: AssessmentResponse; view: EngineView; canonical: string[]; canonicalCount: number | null;
-    onContinue: () => void; back: React.ReactNode }) {
+  {
+    assessment: AssessmentResponse; view: EngineView; canonical: string[]; canonicalCount: number | null;
+    onContinue: () => void; back: React.ReactNode
+  }) {
   const [analystView, setAnalystView] = useState(false);
   const canonicalCountShown = canonicalCount;
   const hasRisk = assessment.status === 'COMPLETED' && assessment.risk;
@@ -1102,7 +1118,7 @@ function FeaturesStage({ assessment, view, canonical, canonicalCount, onContinue
               />
 
               <Alert tone="info">
-                This is a decision-support estimate. SARJAN does not approve or reject loan applications.
+                This is a decision-support estimate. Kshetrapal does not approve or reject loan applications.
                 The decision remains with the authorized human officer in the next stage.
               </Alert>
             </div>
@@ -1183,10 +1199,12 @@ function ThresholdLegend({ mediumMin, highMin, probability }:
 interface DecisionForm { decision: DecisionType | ''; comments: string; overrideReason: string }
 
 function ReviewStage({ farm, terms, registeredParcel, assessment, view, canDecide, back, onDone, modelVersion, officerUsername, officerRoles }:
-  { farm: FarmForm; terms: LoanTermsForm; registeredParcel: ParcelResponse | null;
+  {
+    farm: FarmForm; terms: LoanTermsForm; registeredParcel: ParcelResponse | null;
     assessment: AssessmentResponse; view: EngineView; canDecide: boolean;
     back: React.ReactNode; onDone: () => void; modelVersion: string | null;
-    officerUsername: string | null; officerRoles: readonly string[] }) {
+    officerUsername: string | null; officerRoles: readonly string[]
+  }) {
   const mutation = useRecordDecision(assessment.assessmentId);
   const [form, setForm] = useState<DecisionForm>({ decision: '', comments: '', overrideReason: '' });
   const [touched, setTouched] = useState(false);
@@ -1238,7 +1256,7 @@ function ReviewStage({ farm, terms, registeredParcel, assessment, view, canDecid
     <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <Card>
         <CardHeader title="Stage 5 · Officer review & decision"
-          subtitle="Review the complete assessment and record your human decision. SARJAN never decides for you."
+          subtitle="Review the complete assessment and record your human decision. Kshetrapal never decides for you."
           icon={<ClipboardCheck className="size-5" />} />
         <CardBody className="space-y-6">
           <section>
@@ -1321,7 +1339,7 @@ function ReviewStage({ farm, terms, registeredParcel, assessment, view, canDecid
             <Alert tone="warning" title="You cannot record a decision on this assessment">
               {assessment.status === 'FAILED' ? 'The assessment failed and cannot carry a decision.'
                 : !assessment.applicationId ? 'This assessment has no loan application.'
-                : 'Your role does not permit recording a decision here. Ask a loan officer or administrator.'}
+                  : 'Your role does not permit recording a decision here. Ask a loan officer or administrator.'}
             </Alert>
           )}
 
@@ -1421,7 +1439,7 @@ function ReviewStage({ farm, terms, registeredParcel, assessment, view, canDecid
               ['Status', humanize(assessment.status)],
             ]} />
             <p className="mt-3 text-xs text-ink-muted">
-              The SARJAN API takes the officer identity from your Keycloak token. This page never sends an officer ID.
+              The Kshetrapal API takes the officer identity from your Keycloak token. This page never sends an officer ID.
             </p>
           </CardBody>
         </Card>

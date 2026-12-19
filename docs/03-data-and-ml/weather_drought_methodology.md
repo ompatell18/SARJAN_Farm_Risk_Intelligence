@@ -1,4 +1,4 @@
-# Weather, Drought, Irrigation and Market-Access Methodology (SARJAN 2.0 Phase 4)
+# Weather, Drought, Irrigation and Market-Access Methodology (Kshetrapal Phase 4)
 
 > No observed weather, irrigation, market or road data is used. Today these indicators come from **synthetic** Phase 2 records, or from values supplied in the request. The formulas are the Phase 2 definitions, so outputs feed the Phase 3 model unchanged.
 

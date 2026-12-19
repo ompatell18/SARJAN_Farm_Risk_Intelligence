@@ -1,0 +1,399 @@
+/* Kshetrapal Keycloak login theme — layered on top of the classic PatternFly login.
+   Dark agricultural gradient, polished glass-morphism card, high-contrast inputs,
+   motion-reduce fallback. No external assets so it works offline. */
+
+:root {
+  --kshetrapal-bg-0: #0b1a12;
+  --kshetrapal-bg-1: #0f3a24;
+  --kshetrapal-bg-2: #0a1f3d;
+  --kshetrapal-accent: #22c55e;
+  --kshetrapal-accent-2: #16a34a;
+  --kshetrapal-accent-glow: rgba(34, 197, 94, 0.35);
+  --kshetrapal-text: #f4faf6;
+  --kshetrapal-text-muted: #b6c9bd;
+  --kshetrapal-card-bg: rgba(15, 23, 20, 0.78);
+  --kshetrapal-card-border: rgba(255, 255, 255, 0.10);
+  --kshetrapal-input-bg: rgba(255, 255, 255, 0.05);
+  --kshetrapal-input-border: rgba(255, 255, 255, 0.14);
+  --kshetrapal-input-border-focus: #22c55e;
+  --kshetrapal-danger: #f87171;
+}
+
+/* ---- Force dark page background on every layer the classic theme ships ---- */
+html,
+body,
+body.login-pf,
+.login-pf,
+.login-pf-page {
+  background:
+    radial-gradient(circle at 15% 20%, #0f3a24 0%, transparent 55%),
+    radial-gradient(circle at 85% 80%, #0a1f3d 0%, transparent 50%),
+    linear-gradient(135deg, #0b1a12 0%, #06110b 100%) !important;
+  background-attachment: fixed !important;
+  background-color: #06110b !important;
+  color: #f4faf6 !important;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+body.login-pf {
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* subtle crop-field grid */
+body.login-pf::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(34, 197, 94, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 197, 94, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* floating accent glow */
+body.login-pf::after {
+  content: "";
+  position: fixed;
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  right: -140px;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.35) 0%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+  animation: kshetrapal-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes kshetrapal-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-60px, 40px) scale(1.08); }
+}
+
+/* ---- Layout wrapper ---- */
+.login-pf-page {
+  padding-top: 32px !important;
+  position: relative;
+  z-index: 1;
+}
+
+#kc-header,
+.login-pf-page-header {
+  text-align: center !important;
+  margin-bottom: 24px !important;
+}
+
+#kc-header-wrapper {
+  font-size: 1.4rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  color: #f4faf6 !important;
+  padding: 20px 10px 8px !important;
+  text-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+  background: none !important;
+}
+
+/* leaf badge above the realm name */
+#kc-header-wrapper::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19.2 2.96c1.4 1.4 2 2.6 2 6 0 5.5-4.78 11.04-10.2 11.04z'/><path d='M2 21c0-3 1.85-5.36 5.08-6'/></svg>")
+    center/60% no-repeat,
+    linear-gradient(135deg, #22c55e, #16a34a);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -10px rgba(34, 197, 94, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+/* ---- Card ---- */
+.card-pf {
+  background: rgba(15, 23, 20, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 1px 0 rgba(255, 255, 255, 0.08) inset !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  padding: 36px 36px 32px !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  color: #f4faf6 !important;
+  animation: kshetrapal-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes kshetrapal-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#kc-page-title,
+.card-pf h1,
+.card-pf h2,
+.card-pf h3 {
+  color: #f4faf6 !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  margin: 0 0 8px !important;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+#kc-form-wrapper { margin-top: 24px !important; }
+
+/* ---- Labels & inputs ---- */
+.pf-c-form__label,
+label,
+.control-label {
+  color: #b6c9bd !important;
+  font-size: 0.85rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em !important;
+  margin-bottom: 6px !important;
+  text-shadow: none !important;
+}
+
+.pf-c-form-control,
+.form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+select,
+textarea {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4faf6 !important;
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+  height: auto !important;
+  font-size: 0.95rem !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+}
+
+.pf-c-form-control:hover,
+.form-control:hover,
+input:hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.pf-c-form-control:focus,
+.form-control:focus,
+input:focus {
+  border-color: #22c55e !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3) !important;
+  outline: none !important;
+  color: #f4faf6 !important;
+}
+
+.pf-c-form-control::placeholder,
+input::placeholder {
+  color: rgba(182, 201, 189, 0.5) !important;
+}
+
+/* Kill the yellow/white browser autofill AND password-manager-extension backgrounds.
+   Extensions (1Password, Bitwarden, Dashlane, Brave Wallet) inject their own background-image /
+   background-color via inline styles — override with a fully-opaque dark colour, strip any
+   injected background-image, and lock the field with a huge inset box-shadow. */
+input[type="password"],
+input[type="text"],
+input[type="email"],
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+input:autofill {
+  -webkit-box-shadow: 0 0 0 1000px #121c17 inset !important;
+          box-shadow: 0 0 0 1000px #121c17 inset !important;
+  background-color: #121c17 !important;
+  background-image: none !important;
+  -webkit-text-fill-color: #f4faf6 !important;
+  color: #f4faf6 !important;
+  caret-color: #f4faf6 !important;
+  transition: background-color 9999s ease-in-out 0s !important;
+}
+
+/* Focus state gets the green ring back without losing the dark fill */
+input[type="password"]:focus,
+input[type="text"]:focus,
+input[type="email"]:focus {
+  -webkit-box-shadow: 0 0 0 1000px #121c17 inset, 0 0 0 3px rgba(34, 197, 94, 0.3) !important;
+          box-shadow: 0 0 0 1000px #121c17 inset, 0 0 0 3px rgba(34, 197, 94, 0.3) !important;
+}
+
+/* password visibility toggle — match the dark input exactly */
+.pf-c-input-group,
+.input-group {
+  display: flex;
+  background: transparent !important;
+}
+
+.pf-c-input-group button,
+.input-group-btn button,
+.input-group-addon,
+button[aria-label="Show password"],
+button[aria-label="Hide password"] {
+  background: #121c17 !important;
+  background-color: #121c17 !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-left: none !important;
+  color: #b6c9bd !important;
+  border-radius: 0 10px 10px 0 !important;
+  padding: 0 14px !important;
+  box-shadow: none !important;
+}
+
+.pf-c-input-group button:hover,
+.input-group-btn button:hover,
+button[aria-label="Show password"]:hover,
+button[aria-label="Hide password"]:hover {
+  color: #22c55e !important;
+  background: #121c17 !important;
+}
+
+.pf-c-input-group button svg,
+button[aria-label="Show password"] svg,
+button[aria-label="Hide password"] svg { fill: currentColor !important; }
+
+/* PatternFly 4 ships a pf-c-button::after that draws a focus/pressed outline inside the button —
+   on this dark theme it appears as a white square around the eye icon. Kill it. */
+.pf-c-input-group button::after,
+.pf-c-input-group button::before,
+.pf-c-button.pf-m-control::after,
+.pf-c-button.pf-m-control::before,
+button[aria-label="Show password"]::after,
+button[aria-label="Show password"]::before,
+button[aria-label="Hide password"]::after,
+button[aria-label="Hide password"]::before {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.pf-c-input-group button:focus,
+.pf-c-button.pf-m-control:focus,
+button[aria-label="Show password"]:focus,
+button[aria-label="Hide password"]:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4) !important;
+}
+
+.pf-c-input-group input,
+.input-group .form-control { border-radius: 10px 0 0 10px !important; border-right: none !important; }
+
+/* ---- Primary button ---- */
+.pf-c-button.pf-m-primary,
+input[type="submit"].pf-c-button,
+.btn-primary,
+#kc-login,
+input#kc-login {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+  color: #04170c !important;
+  font-weight: 700 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 12px 20px !important;
+  height: auto !important;
+  width: 100% !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0.02em !important;
+  text-shadow: none !important;
+  box-shadow: 0 10px 24px -10px rgba(34, 197, 94, 0.5), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease !important;
+  cursor: pointer;
+}
+
+.pf-c-button.pf-m-primary:hover,
+input[type="submit"].pf-c-button:hover,
+.btn-primary:hover,
+#kc-login:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 16px 32px -12px rgba(34, 197, 94, 0.55), inset 0 1px 0 rgba(255,255,255,0.35) !important;
+}
+
+.pf-c-button.pf-m-primary:active,
+.btn-primary:active,
+#kc-login:active {
+  transform: translateY(0);
+  filter: brightness(0.95);
+}
+
+/* ---- Links ---- */
+a,
+.pf-c-login__main-footer-band a,
+#kc-registration a,
+#kc-form-options a,
+.card-pf a {
+  color: #4ade80 !important;
+  text-decoration: none !important;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+a:hover { color: #86efac !important; text-decoration: underline !important; }
+
+/* remember-me checkbox */
+.checkbox label {
+  color: #b6c9bd !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+input[type="checkbox"] { accent-color: #22c55e; }
+
+/* ---- Alerts ---- */
+.alert, .pf-c-alert {
+  border-radius: 10px !important;
+  border: 1px solid rgba(248, 113, 113, 0.3) !important;
+  background: rgba(248, 113, 113, 0.10) !important;
+  color: #fecaca !important;
+  padding: 10px 14px !important;
+  margin-bottom: 16px !important;
+}
+.alert-success, .pf-m-success { border-color: #22c55e !important; background: rgba(34,197,94,0.10) !important; color: #bbf7d0 !important; }
+.alert-warning, .pf-m-warning { border-color: #f59e0b !important; background: rgba(245,158,11,0.10) !important; color: #fde68a !important; }
+.alert-error, .pf-m-danger { color: #fecaca !important; }
+
+/* ---- Footer: hide the default Keycloak feedback bar ---- */
+#kc-info, .login-pf-brand { display: none !important; }
+
+.login-pf-page::after {
+  content: "Kshetrapal · Farm Risk Intelligence";
+  display: block;
+  text-align: center;
+  color: rgba(182, 201, 189, 0.5);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 32px;
+}
+
+/* ---- Accessibility ---- */
+@media (prefers-reduced-motion: reduce) {
+  body.login-pf::after { animation: none; }
+  .card-pf { animation: none; }
+  .pf-c-button.pf-m-primary:hover, #kc-login:hover { transform: none; }
+}
+
+/* ---- Narrow screens ---- */
+@media (max-width: 520px) {
+  .card-pf { margin: 12px !important; padding: 28px 22px 24px !important; border-radius: 16px !important; }
+  #kc-header-wrapper { font-size: 1.15rem !important; }
+}

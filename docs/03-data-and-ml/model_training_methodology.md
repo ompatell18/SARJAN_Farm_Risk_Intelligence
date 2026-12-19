@@ -1,4 +1,4 @@
-# Model Training Methodology – SARJAN 2.0 Phase 3
+# Model Training Methodology – Kshetrapal Phase 3
 
 > **Synthetic data, proxy labels.** The model is trained only on the Phase 2 synthetic pilot. NDVI features are simulated proxies, not satellite observations. Outputs are decision support for a human reviewer. They are not an automated approve/reject decision and do not measure real-world creditworthiness.
 

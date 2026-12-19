@@ -14,7 +14,7 @@ export interface MultiPolygonGeometry { type: 'MultiPolygon'; coordinates: Ring[
 export type ParcelGeometry = PolygonGeometry | MultiPolygonGeometry;
 export type BBox = [number, number, number, number]; // west, south, east, north
 
-/** Same limits as the Core API (GeometryValidator + sarjan.geometry.* in application.yml). */
+/** Same limits as the Core API (GeometryValidator + kshetrapal.geometry.* in application.yml). */
 export const LIMITS = { minAreaHa: 0.01, maxAreaHa: 100, maxVertices: 10000, maxSpanDegrees: 1, maxWktLength: 200000 } as const;
 
 export interface ParsedWkt { ok: boolean; geometry: ParcelGeometry | null; errors: string[]; warnings: string[] }

@@ -1,4 +1,4 @@
-"""SARJAN 2.0 - Phase 9 live verification (integration, four roles, data integrity, performance, outages).
+"""Kshetrapal - Phase 9 live verification (integration, four roles, data integrity, performance, outages).
 
 Runs against the locally running stack (Keycloak :8180, Core API :8080, Python engine :8000, PostGIS in Docker)
 using SYNTHETIC parcels only. Run it yourself in a terminal: it asks for each development user's password with
@@ -12,7 +12,7 @@ Leave a password empty to skip that role. Evidence (results, timings, environmen
 docs/09-integration/evidence/live_verification_<UTC>.json.
 
 The outage drills stop and restart the Python engine (the process listening on 127.0.0.1:8000) and the
-`sarjan-postgis` container (data is kept in its Docker volume). Do not run them while someone else uses the stack.
+`kshetrapal-postgis` container (data is kept in its Docker volume). Do not run them while someone else uses the stack.
 """
 
 from __future__ import annotations
@@ -44,8 +44,8 @@ EVIDENCE_DIR = ROOT / "docs" / "09-integration" / "evidence"
 
 API = "http://127.0.0.1:8080"
 ENGINE = "http://127.0.0.1:8000"
-KC_TOKEN = "http://localhost:8180/realms/sarjan/protocol/openid-connect/token"
-DEV_CLIENT = "sarjan-dev-cli"
+KC_TOKEN = "http://localhost:8180/realms/kshetrapal/protocol/openid-connect/token"
+DEV_CLIENT = "kshetrapal-dev-cli"
 USERS = {"LOAN_OFFICER": "dev-officer", "CREDIT_MANAGER": "dev-manager", "RISK_ANALYST": "dev-analyst",
          "ADMIN": "dev-admin"}
 JWT_SHAPE = re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.eyJ")
@@ -157,47 +157,47 @@ def summary_ms(samples: list[float]) -> dict:
 
 
 def psql(sql: str) -> str:
-    cmd = ["docker", "exec", "sarjan-postgis", "sh", "-c", 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$0"', sql]
+    cmd = ["docker", "exec", "kshetrapal-postgis", "sh", "-c", 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$0"', sql]
     return subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.strip()
 
 
 def psql_err(sql: str) -> tuple[int, str]:
     """Run SQL as the container owner and return (exit code, stderr); used for statements expected to fail."""
-    cmd = ["docker", "exec", "sarjan-postgis", "sh", "-c",
+    cmd = ["docker", "exec", "kshetrapal-postgis", "sh", "-c",
            'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$0"', sql]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     return r.returncode, r.stderr.strip()
 
 
 def db_role_checks() -> None:
-    """H1: the running Core API uses sarjan_runtime, which cannot tamper with the audit trail."""
+    """H1: the running Core API uses kshetrapal_runtime, which cannot tamper with the audit trail."""
     section("Database role (H1)")
     pool = psql("SELECT usename || '=' || count(*) FROM pg_stat_activity "
-                "WHERE application_name = 'sarjan-core-api' GROUP BY usename ORDER BY 1")
+                "WHERE application_name = 'kshetrapal-core-api' GROUP BY usename ORDER BY 1")
     users = dict(line.split("=") for line in pool.splitlines() if "=" in line)
-    check("Core API pool connections are all sarjan_runtime (pg_stat_activity)",
-          list(users) == ["sarjan_runtime"] and int(users["sarjan_runtime"]) > 0, f"sessions by role: {users}")
-    owner_jdbc = psql("SELECT count(*) FROM pg_stat_activity WHERE usename <> 'sarjan_runtime' "
-                      "AND application_name IN ('sarjan-core-api', 'PostgreSQL JDBC Driver')")
+    check("Core API pool connections are all kshetrapal_runtime (pg_stat_activity)",
+          list(users) == ["kshetrapal_runtime"] and int(users["kshetrapal_runtime"]) > 0, f"sessions by role: {users}")
+    owner_jdbc = psql("SELECT count(*) FROM pg_stat_activity WHERE usename <> 'kshetrapal_runtime' "
+                      "AND application_name IN ('kshetrapal-core-api', 'PostgreSQL JDBC Driver')")
     check("no idle owner (superuser) connection left by the API or Flyway", owner_jdbc == "0", f"owner JDBC sessions={owner_jdbc}")
     attrs = psql("SELECT rolsuper::text || rolcreatedb::text || rolcreaterole::text || rolreplication::text || "
-                 "rolbypassrls::text || rolcanlogin::text FROM pg_roles WHERE rolname = 'sarjan_runtime'")
-    check("sarjan_runtime: login, not superuser/createdb/createrole/replication/bypassrls",
+                 "rolbypassrls::text || rolcanlogin::text FROM pg_roles WHERE rolname = 'kshetrapal_runtime'")
+    check("kshetrapal_runtime: login, not superuser/createdb/createrole/replication/bypassrls",
           attrs == "falsefalsefalsefalsefalsetrue", attrs)
-    owned = psql("SELECT count(*) FROM pg_class WHERE relowner = 'sarjan_runtime'::regrole")
-    check("sarjan_runtime owns no tables, sequences or views", owned == "0", f"owned={owned}")
+    owned = psql("SELECT count(*) FROM pg_class WHERE relowner = 'kshetrapal_runtime'::regrole")
+    check("kshetrapal_runtime owns no tables, sequences or views", owned == "0", f"owned={owned}")
     privs = psql("SELECT table_name || ':' || string_agg(privilege_type, ',' ORDER BY privilege_type) "
-                 "FROM information_schema.role_table_grants WHERE grantee = 'sarjan_runtime' GROUP BY table_name ORDER BY 1")
+                 "FROM information_schema.role_table_grants WHERE grantee = 'kshetrapal_runtime' GROUP BY table_name ORDER BY 1")
     expected = {"assessments": "INSERT,SELECT", "audit_events": "INSERT,SELECT", "loan_applications": "INSERT,SELECT,UPDATE",
                 "officer_decisions": "INSERT,SELECT", "parcels": "INSERT,SELECT", "spatial_ref_sys": "SELECT"}
     got = dict(line.split(":") for line in privs.splitlines() if ":" in line)
     check("effective table privileges are exactly the minimum", got == expected, privs.replace("\n", "; "))
     timings["db_runtime_privileges"] = got
     installed = psql("SELECT string_agg(DISTINCT installed_by, ',') FROM flyway_schema_history")
-    check("Flyway history was written by the owner account, not the runtime role", installed and "sarjan_runtime" not in installed,
+    check("Flyway history was written by the owner account, not the runtime role", installed and "kshetrapal_runtime" not in installed,
           f"installed_by={installed}")
     before = psql("SELECT count(*) || ':' || coalesce(max(id), 0) FROM audit_events")
-    # every attempt runs as sarjan_runtime inside a transaction that is rolled back, so nothing can change
+    # every attempt runs as kshetrapal_runtime inside a transaction that is rolled back, so nothing can change
     attempts = {
         "UPDATE audit_events": "UPDATE audit_events SET outcome = 'SUCCESS'",
         "DELETE audit_events": "DELETE FROM audit_events",
@@ -208,13 +208,13 @@ def db_role_checks() -> None:
         "DELETE parcels": "DELETE FROM parcels",
         "UPDATE assessments": "UPDATE assessments SET risk_score = 0",
         "CREATE TABLE": "CREATE TABLE intruder (i int)",
-        "make itself superuser": "ALTER ROLE sarjan_runtime SUPERUSER",
+        "make itself superuser": "ALTER ROLE kshetrapal_runtime SUPERUSER",
     }
     for name, stmt in attempts.items():
-        code, err = psql_err(f"BEGIN; SET LOCAL ROLE sarjan_runtime; {stmt}; ROLLBACK;")
+        code, err = psql_err(f"BEGIN; SET LOCAL ROLE kshetrapal_runtime; {stmt}; ROLLBACK;")
         refused = code != 0 and ("permission denied" in err or "must be owner" in err)
         check(f"runtime role refused: {name}", refused, err.splitlines()[0][:120] if err else f"exit {code}")
-    code, err = psql_err("BEGIN; SET LOCAL ROLE sarjan_runtime; SELECT count(*) FROM audit_events; "
+    code, err = psql_err("BEGIN; SET LOCAL ROLE kshetrapal_runtime; SELECT count(*) FROM audit_events; "
                          "INSERT INTO audit_events (event_id) SELECT NULL WHERE false; ROLLBACK;")
     check("runtime role can read and insert audit rows", code == 0, err[:120])
     after = psql("SELECT count(*) || ':' || coalesce(max(id), 0) FROM audit_events")
@@ -261,8 +261,8 @@ def preflight() -> None:
           and r.body.get("status") == "UP" and set(r.body) <= {"status", "groups"}, f"HTTP {r.status}")
     r = http("GET", ENGINE + "/health")
     check("Python engine reachable from this host (server side)", r.status == 200, f"HTTP {r.status}")
-    r = http("GET", "http://localhost:8180/realms/sarjan/.well-known/openid-configuration")
-    check("Keycloak realm 'sarjan' published", r.status == 200, f"HTTP {r.status}")
+    r = http("GET", "http://localhost:8180/realms/kshetrapal/.well-known/openid-configuration")
+    check("Keycloak realm 'kshetrapal' published", r.status == 200, f"HTTP {r.status}")
 
 
 def unauthenticated() -> None:
@@ -660,7 +660,7 @@ def outage_drills(o: Identity, ctx: dict, ad: Identity | None, since: str) -> No
     if ad:
         r = ad.call("GET", f"/api/v1/audit-events?eventType=ASSESSMENT_ENGINE_FAILURE&actorId={o.sub}&from={urllib.parse.quote(since)}")
         check("engine failure audited (outcome FAILURE)", any(e["outcome"] == "FAILURE" for e in r.get("items", default=[])))
-    log = Path(os.environ.get("TEMP", ".")) / "sarjan-engine-phase9.log"
+    log = Path(os.environ.get("TEMP", ".")) / "kshetrapal-engine-phase9.log"
     flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
     t0 = time.perf_counter()
     with log.open("ab") as fh:
@@ -674,7 +674,7 @@ def outage_drills(o: Identity, ctx: dict, ad: Identity | None, since: str) -> No
     check("first assessment after engine restart -> 201 COMPLETED", r.status == 201 and r.get("status") == "COMPLETED", f"HTTP {r.status}")
 
     section("Outage drill: PostgreSQL down")
-    subprocess.run(["docker", "stop", "sarjan-postgis"], capture_output=True, timeout=120)
+    subprocess.run(["docker", "stop", "kshetrapal-postgis"], capture_output=True, timeout=120)
     r = o.call("GET", "/api/v1/assessments?size=1", timeout=120)
     body = json.dumps(r.body)
     check("API answers with a 5xx problem while the database is down", 500 <= r.status < 600, f"HTTP {r.status} {r.code} after {r.ms:.0f} ms")
@@ -683,7 +683,7 @@ def outage_drills(o: Identity, ctx: dict, ad: Identity | None, since: str) -> No
     h = http("GET", API + "/actuator/health")
     check("health endpoint reports DOWN (503)", h.status == 503, f"HTTP {h.status}")
     t0 = time.perf_counter()
-    subprocess.run(["docker", "start", "sarjan-postgis"], capture_output=True, timeout=120)
+    subprocess.run(["docker", "start", "kshetrapal-postgis"], capture_output=True, timeout=120)
     rec = None
     while time.perf_counter() - t0 < 180:
         if o.call("GET", "/api/v1/assessments?size=1", timeout=30).status == 200:
@@ -712,7 +712,7 @@ def main() -> int:
     args = ap.parse_args()
     started = datetime.now(timezone.utc)
     since = started.strftime("%Y-%m-%dT%H:%M:%SZ")
-    print("SARJAN Phase 9 live verification - synthetic data only. Passwords are read with hidden input and never stored.")
+    print("Kshetrapal Phase 9 live verification - synthetic data only. Passwords are read with hidden input and never stored.")
     ids: dict[str, Identity] = {}
     for role, user in USERS.items():
         pw = getpass.getpass(f"Password for {user} ({role}), empty to skip: ")
@@ -753,7 +753,7 @@ def main() -> int:
                         "cpu_count": os.cpu_count(), "api": API, "engine": ENGINE,
                         "note": "single developer workstation; all services local; Docker Desktop for PostGIS/Keycloak"},
         "methodology": "Python urllib client on the same host; wall-clock per request with time.perf_counter; "
-                       "tokens from Keycloak password grant (sarjan-dev-cli); synthetic parcels from the Phase 2 pilot dataset; "
+                       "tokens from Keycloak password grant (kshetrapal-dev-cli); synthetic parcels from the Phase 2 pilot dataset; "
                        "writes paced under the per-user rate limit; DB timings from EXPLAIN ANALYZE inside the container.",
         "summary": {"checks": len(results), "passed": passed, "failed": len(results) - passed},
         "timings": timings, "checks": results, "created": {k: v for k, v in ctx.items() if k != "assessments"},

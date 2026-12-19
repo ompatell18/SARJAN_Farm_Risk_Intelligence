@@ -26,7 +26,7 @@ describe('dashboard', () => {
     expect(within(stat('Failed (no score)')).getByText('2')).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: 'Low 4, Medium 2, High 1' })).toBeInTheDocument();
     expect(within(stat('Decisions')).getByText('5')).toBeInTheDocument();
-    expect(screen.getByText(/totals reported by the SARJAN API/)).toBeInTheDocument();
+    expect(screen.getByText(/totals reported by the Kshetrapal API/)).toBeInTheDocument();
     expect(await screen.findByText('SYN-PB-LDH-000001')).toBeInTheDocument();
     const actions = within(screen.getByTestId('quick-actions')).getAllByRole('link').map((a) => a.textContent);
     expect(actions).not.toContain('New assessment');

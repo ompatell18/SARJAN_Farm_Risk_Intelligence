@@ -1,30 +1,24 @@
-import { FilePlus2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
-import { useAssessments, useCurrentUser, useParcel } from '../api/queries';
+import { useAssessments, useParcel } from '../api/queries';
 import { AssessmentTable } from '../components/assessment/AssessmentTable';
 import { ParcelSummary } from '../components/parcel/ParcelSummary';
-import { ButtonLink } from '../components/ui/Button';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { EmptyState, ErrorState, SkeletonRows, Spinner } from '../components/ui/Feedback';
 import { PageHeader } from '../components/ui/PageHeader';
 import { ParcelMap } from '../components/map/ParcelMap';
 import type { BasemapId } from '../components/map/basemaps';
-import { canAccess } from '../lib/access';
 import { parseWkt } from '../lib/geo';
 
 export function ParcelDetailPage() {
   const { parcelId = '' } = useParams();
   const parcel = useParcel(parcelId);
-  const me = useCurrentUser();
   const history = useAssessments({ parcelId, size: 20 });
   const [layer, setLayer] = useState<BasemapId>('satellite');
   const geometry = useMemo(() => (parcel.data ? parseWkt(parcel.data.boundaryWkt).geometry : null), [parcel.data]);
   return (
     <>
-      <PageHeader eyebrow="Parcel" title={parcelId}
-        actions={canAccess(me.data?.roles, 'createAssessment') && parcel.isSuccess
-          ? <ButtonLink to={`/assessments/new?parcelId=${encodeURIComponent(parcelId)}`} icon={<FilePlus2 className="size-4" />}>New assessment</ButtonLink> : undefined} />
+      <PageHeader eyebrow="Parcel" title={parcelId} />
       <Card className="mb-6">
         <CardHeader title="Parcel record" />
         <CardBody>

@@ -27,5 +27,5 @@ evidence is in [`evidence/`](evidence/).
 * **Security:** no Critical findings. Two High findings, both fixed (H1, the least-privilege
   database account, activated on 2026-12-18: [10](10_h1_runtime_db_role.md)). Four Medium findings fixed or mitigated; the rest are
   documented with reasons.
-* **Model honesty preserved:** test ROC-AUC 0.703 (target 0.75), reported unchanged. The model and the training
+* **Model honesty preserved:** headline 10-split district-held-out mean test ROC-AUC 0.800 (target 0.75 met); fixed-seed split 0.751; validation 0.823. Reported unchanged. The model and the training
   data were not touched.

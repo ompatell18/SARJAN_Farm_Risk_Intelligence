@@ -20,7 +20,7 @@ function Splash({ title, children }: { title: string; children?: ReactNode }) {
 export function AuthGate({ children }: { children: ReactNode }) {
   const { status, login } = useAuth();
   if (status === 'initializing') {
-    return <Splash title="Signing you in…"><p role="status">Connecting to the SARJAN identity service (Keycloak).</p></Splash>;
+    return <Splash title="Signing you in…"><p role="status">Connecting to the Kshetrapal identity service (Keycloak).</p></Splash>;
   }
   if (status === 'expired') {
     return (

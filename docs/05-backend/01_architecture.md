@@ -1,4 +1,4 @@
-# SARJAN 2.0 Core API: architecture (Phase 6)
+# Kshetrapal Core API: architecture (Phase 6)
 
 > **Phase 7:** endpoints require a Keycloak access token with per-role rules (see
 > [docs/06-security](../06-security/01_keycloak_architecture.md)). Still not production-ready (see
@@ -15,7 +15,7 @@
 The Java service never computes, adjusts, defaults or re-bands a score. It copies the engine's numbers into
 indexed columns for filtering and keeps the complete engine response in JSONB.
 
-## Packages (`com.sarjan.coreapi`)
+## Packages (`com.kshetrapal.coreapi`)
 
 | Package | Contents |
 |---|---|

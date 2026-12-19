@@ -27,7 +27,7 @@ interface SeasonWindow {
 }
 
 /**
- * Exact calendar windows for the 5 history seasons expected by the SARJAN Phase 3 model,
+ * Exact calendar windows for the 5 history seasons expected by the Kshetrapal Phase 3 model,
  * plus earlier years (2019–2020) so we compute a true 5-year local normal at the parcel's coordinates.
  */
 const HISTORY_WINDOWS: SeasonWindow[] = [
@@ -478,7 +478,7 @@ function deriveIrrigationFromContext(
 
 /**
  * Fetches 5-year online climate, vegetation, irrigation, and road/market data for the
- * selected parcel centroid and converts it into SARJAN IndicatorFormState fields.
+ * selected parcel centroid and converts it into Kshetrapal IndicatorFormState fields.
  */
 export async function fetchOnline5YearIndicators(
   lat: number,

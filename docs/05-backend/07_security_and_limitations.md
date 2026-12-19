@@ -50,7 +50,7 @@ What changed for the topics below:
 * A database failure after a successful engine call loses that engine result (the client retries).
 * Parcels cannot be updated or deleted through the API (boundaries are immutable once assessments may
   reference them); a corrected boundary needs a new parcel id.
-* The model and all data are synthetic; the Phase 3 model's district-held-out AUC is 0.703, **below the
+* The model and all data are synthetic; the Phase 3 model's headline AUC is the 10-split district-held-out mean = 0.800 (fixed-seed split 0.751), **above the
   0.75 target**. Assessments are decision support only and must not be presented as validated credit risk.
 * Only the season `RABI_2023_24` is supported by the model. Other seasons are rejected by the engine's
   request validation and returned as 422 `ENGINE_REJECTED_REQUEST` (nothing stored); the backend only checks

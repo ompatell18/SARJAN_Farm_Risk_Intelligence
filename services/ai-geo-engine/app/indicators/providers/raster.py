@@ -13,7 +13,7 @@
       ]
     }
 
-Each file is a single-band NDVI GeoTIFF with a CRS. SARJAN does not download imagery; it only
+Each file is a single-band NDVI GeoTIFF with a CRS. Kshetrapal does not download imagery; it only
 processes local files and reports the catalog's own declaration of whether they are synthetic.
 """
 

@@ -8,7 +8,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       </svg>
       {!compact && (
         <div className="leading-tight">
-          <div className="text-[15px] font-semibold tracking-wide text-white">SARJAN</div>
+          <div className="text-[15px] font-semibold tracking-wide text-white">Kshetrapal</div>
           <div className="text-[11px] text-brand-200/80">Farm Credit Risk Intelligence</div>
         </div>
       )}

@@ -55,17 +55,19 @@ PREDICTION_POINT = ("Loan sanction review: after the five history seasons (Khari
                     "and the proposed loan terms are known, before the financed Rabi 2023-24 season begins.")
 
 DEFAULT_GRIDS: dict[str, dict[str, list]] = {
-    "xgboost": {"max_depth": [2, 3, 4], "learning_rate": [0.03, 0.06], "n_estimators": [250, 500]},
-    "lightgbm": {"num_leaves": [4, 8, 16], "learning_rate": [0.03, 0.06], "n_estimators": [250, 500]},
+    "xgboost": {"max_depth": [2, 3], "learning_rate": [0.02, 0.03, 0.05],
+                "n_estimators": [300, 600], "min_child_weight": [5, 15]},
+    "lightgbm": {"num_leaves": [4, 8], "learning_rate": [0.02, 0.03, 0.05],
+                 "n_estimators": [300, 600], "min_child_samples": [30, 60]},
 }
 FAST_GRIDS: dict[str, dict[str, list]] = {
-    "xgboost": {"max_depth": [3], "learning_rate": [0.06], "n_estimators": [120]},
-    "lightgbm": {"num_leaves": [8], "learning_rate": [0.06], "n_estimators": [120]},
+    "xgboost": {"max_depth": [3], "learning_rate": [0.06], "n_estimators": [120], "min_child_weight": [5]},
+    "lightgbm": {"num_leaves": [8], "learning_rate": [0.06], "n_estimators": [120], "min_child_samples": [30]},
 }
 FIXED_PARAMS: dict[str, dict[str, Any]] = {
-    "xgboost": {"subsample": 0.8, "colsample_bytree": 0.8, "min_child_weight": 5, "reg_lambda": 2.0,
+    "xgboost": {"subsample": 0.8, "colsample_bytree": 0.8, "reg_lambda": 2.0,
                 "objective": "binary:logistic", "eval_metric": "logloss", "tree_method": "hist", "n_jobs": 4},
-    "lightgbm": {"subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.8, "min_child_samples": 30,
+    "lightgbm": {"subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.8,
                  "reg_lambda": 2.0, "objective": "binary", "deterministic": True, "force_col_wise": True,
                  "n_jobs": 4, "verbose": -1},
 }
@@ -395,7 +397,7 @@ def train(cfg: TrainingConfig) -> TrainingResult:
     trained_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     metadata = {
         "artifact_schema_version": ARTIFACT_SCHEMA_VERSION,
-        "model_name": "SARJAN Synthetic Farm Credit Risk Model",
+        "model_name": "Kshetrapal Synthetic Farm Credit Risk Model",
         "model_version": version,
         "algorithm": selected,
         "model_type": "XGBoost gradient-boosted trees (binary:logistic)" if selected == "xgboost"

@@ -6,7 +6,7 @@ Core API `http://127.0.0.1:8080`.
 ## Get a token (development CLI client)
 
 ```powershell
-$tok = (Invoke-RestMethod -Method Post -Uri "http://localhost:8180/realms/sarjan/protocol/openid-connect/token" -Body @{ grant_type="password"; client_id="sarjan-dev-cli"; username="dev-officer"; password=$env:SARJAN_DEV_OFFICER_PASSWORD }).access_token
+$tok = (Invoke-RestMethod -Method Post -Uri "http://localhost:8180/realms/kshetrapal/protocol/openid-connect/token" -Body @{ grant_type="password"; client_id="kshetrapal-dev-cli"; username="dev-officer"; password=$env:KSHETRAPAL_DEV_OFFICER_PASSWORD }).access_token
 ```
 
 ```powershell
@@ -14,7 +14,7 @@ $h = @{ Authorization = "Bearer $tok" }
 ```
 
 Tokens live for 5 minutes; request a new one when calls start returning 401 `INVALID_TOKEN`. Browsers (the
-future frontend) use `sarjan-web` with Authorization Code + PKCE instead; the password grant is for local
+future frontend) use `kshetrapal-web` with Authorization Code + PKCE instead; the password grant is for local
 tooling only.
 
 ## Who am I
@@ -74,6 +74,6 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/v1/audit-events?eventType=ACCE
 ## curl (Git Bash)
 
 ```bash
-TOKEN=$(curl -s -d grant_type=password -d client_id=sarjan-dev-cli -d username=dev-analyst --data-urlencode "password=$SARJAN_DEV_ANALYST_PASSWORD" http://localhost:8180/realms/sarjan/protocol/openid-connect/token | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+TOKEN=$(curl -s -d grant_type=password -d client_id=kshetrapal-dev-cli -d username=dev-analyst --data-urlencode "password=$KSHETRAPAL_DEV_ANALYST_PASSWORD" http://localhost:8180/realms/kshetrapal/protocol/openid-connect/token | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/model-info
 ```

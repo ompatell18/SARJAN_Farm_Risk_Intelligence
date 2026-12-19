@@ -4,7 +4,7 @@
 
 > Never silently replace missing real observations with synthetic values.
 
-Every indicator surfaced by the SARJAN 2.0 pipeline carries a trace from the raw observation (synthetic or
+Every indicator surfaced by the Kshetrapal pipeline carries a trace from the raw observation (synthetic or
 otherwise) up to the UI card an officer reads. A missing value stays missing: it is rendered as *Not
 reported* and never imputed invisibly.
 
@@ -21,13 +21,13 @@ Each `indicators[*].seasons[]` entry already carries:
 The Farm Health Map's per-season strip surfaces these as "Imputed by the engine" or "N % cloud-masked"
 labels so a season tinted from an imputed value cannot be mistaken for an observation.
 
-### Benchmark-level (new in SARJAN 2.0)
+### Benchmark-level (new in Kshetrapal)
 
 Every `BenchmarkRow` returned to the UI carries:
 
 * `source.id` — a stable identifier.
 * `source.description` — a short sentence.
-* `source.reference_period` — e.g. "Phase 2 synthetic dataset, 2026-12-18" or "SARJAN platform configuration,
+* `source.reference_period` — e.g. "Phase 2 synthetic dataset, 2026-12-18" or "Kshetrapal platform configuration,
   2026-12".
 * `source.is_illustrative` — `True` while the source is synthetic; `False` once a verified agronomic standard
   is wired in.
@@ -51,6 +51,6 @@ it, even after the registry is updated.
 
 ## Audit integration
 
-The SARJAN 2.0 enhancement does not add new audit events; it does not need to. The existing
+The Kshetrapal enhancement does not add new audit events; it does not need to. The existing
 `AuditLogWriter` records the full assessment request and response. Because the new keys are additive and
 Pydantic-schema-backed, they are captured automatically.

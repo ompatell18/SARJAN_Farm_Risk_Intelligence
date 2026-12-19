@@ -1,5 +1,5 @@
 /**
- * TypeScript mirrors of the Java Core API DTOs (services/core-api/src/main/java/com/sarjan/coreapi/dto).
+ * TypeScript mirrors of the Java Core API DTOs (services/core-api/src/main/java/com/kshetrapal/coreapi/dto).
  * Field names and optionality follow the Java records exactly. The engine `result` is typed separately in
  * lib/engine.ts because the backend passes it through without a fixed schema.
  */

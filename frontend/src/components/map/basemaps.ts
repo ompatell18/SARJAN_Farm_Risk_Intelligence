@@ -1,6 +1,8 @@
 /**
  * Basemap sources. All are free, need no API key and no account (checked 2026-12-18); none is a secret.
  * Licences and limits: docs/10-gis-parcel-management/03_tile_licensing_and_attribution.md.
+ * Privacy note (tiles are fetched directly from the user's browser to third-party CDNs):
+ * docs/06-security/09_third_party_tile_privacy.md.
  * URLs can be overridden with VITE_MAP_* variables (e.g. to point at a self-hosted tile server).
  */
 export type BasemapId = 'street' | 'satellite' | 'terrain' | 'hybrid';
@@ -25,6 +27,14 @@ export const MAP_SOURCES = {
   /** OpenTopoMap: SRTM elevation, contours and hill shading over OpenStreetMap. CC BY-SA. */
   terrainTiles: (env.VITE_MAP_TERRAIN_TILES ?? 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png,https://b.tile.opentopomap.org/{z}/{x}/{y}.png,https://c.tile.opentopomap.org/{z}/{x}/{y}.png').split(','),
   terrainMaxZoom: 17,
+  /**
+   * Digital Elevation Model for the 3D view (independent of the basemap).
+   * AWS Open Data "Terrarium" tiles (Mapzen Terrain Tiles) — RGB-encoded elevation, no API key, public domain.
+   * Used only when the user toggles the 3D view; the DEM layer carries no visible imagery on its own.
+   */
+  demTiles: env.VITE_MAP_DEM_TILES ?? 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+  demMaxZoom: 15,
+  demAttribution: 'Elevation: AWS Open Data Terrain Tiles (Mapzen), public domain',
 } as const;
 
 const OSM = '© OpenStreetMap contributors';

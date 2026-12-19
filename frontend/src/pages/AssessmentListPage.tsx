@@ -22,7 +22,7 @@ export function AssessmentListPage() {
   });
   return (
     <>
-      <PageHeader eyebrow="Assessments" title="Assessment history" description="All stored farm assessments, newest first. Filters are applied by the SARJAN API." />
+      <PageHeader eyebrow="Assessments" title="Assessment history" description="All stored farm assessments, newest first. Filters are applied by the Kshetrapal API." />
       <Card>
         <FilterBar onClear={clear}>
           <FilterField label="Parcel ID">{(id) => <Input id={id} value={f.parcelId} onChange={(e) => set({ parcelId: e.target.value })} />}</FilterField>

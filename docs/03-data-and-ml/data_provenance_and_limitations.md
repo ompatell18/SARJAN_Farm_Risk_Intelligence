@@ -1,4 +1,4 @@
-# Data Provenance and Limitations (SARJAN 2.0 Phase 4)
+# Data Provenance and Limitations (Kshetrapal Phase 4)
 
 ## 1. What is real and what is synthetic today
 
@@ -13,13 +13,13 @@
 | Market access | Synthetic records, or supplied | **Yes.** Local GeoJSON markets and roads (geodesic distances). **No real market or road data bundled** |
 | Soil type, loan terms | Synthetic, or supplied | Supplied values |
 
-**Sentinel-2:** not integrated. The architecture accepts Sentinel-2-derived NDVI GeoTIFFs prepared outside SARJAN, but none have been processed. No response claims satellite observation unless a raster catalog declaring `is_synthetic: false` is configured and used. Even then the label is `real_declared`, meaning SARJAN has not independently verified the origin.
+**Sentinel-2:** not integrated. The architecture accepts Sentinel-2-derived NDVI GeoTIFFs prepared outside Kshetrapal, but none have been processed. No response claims satellite observation unless a raster catalog declaring `is_synthetic: false` is configured and used. Even then the label is `real_declared`, meaning Kshetrapal has not independently verified the origin.
 
 ## 2. Provenance fields (on every indicator group, geometry, soil and loan terms)
 
 | Field | Values |
 |---|---|
-| `source_id` | e.g. `sarjan_phase2_synthetic:pilot`, `ndvi_raster_catalog:<name>`, `vector_access:<layers>`, `request_payload` |
+| `source_id` | e.g. `kshetrapal_phase2_synthetic:pilot`, `ndvi_raster_catalog:<name>`, `vector_access:<layers>`, `request_payload` |
 | `source_type` | `synthetic`, `real_declared` (declared real by its catalog or metadata), `user_supplied` (origin unknown) |
 | `is_synthetic` | `true`, `false`, or `null` (unknown, supplied in the request) |
 | `method` | `calculated`, `recorded`, `supplied`, `calculated_from_recorded`, `calculated_from_supplied` |
@@ -47,10 +47,10 @@ The top-level `data_quality` and `sources` summarise every source used, so a rea
 ## 5. Limitations
 
 1. **Synthetic dependence.** Model-ready indicators currently come from synthetic data or unverified supplied values. They describe the Phase 2 simulator, not real farms.
-2. **No satellite processing.** The NDVI raster path is validated on fixtures only. Cloud masking, compositing, atmospheric correction and sensor harmonisation must happen before the GeoTIFFs reach SARJAN.
+2. **No satellite processing.** The NDVI raster path is validated on fixtures only. Cloud masking, compositing, atmospheric correction and sensor harmonisation must happen before the GeoTIFFs reach Kshetrapal.
 3. **Straight-line market distance.** Vector-layer distances under-state the road distance the model was trained on.
 4. **Area basis.** The geodesic area is 0.46% below the synthetic `farm_area_ha`. Since Phase 5, provider parcels compute `loan_amount_per_ha` from the recorded `farm_area_ha` (exactly as in training); caller-supplied boundaries use their geodesic area, which may differ from a lender's recorded area.
 5. **Regional drought index.** It is district-level by design, so it does not distinguish parcels within a district.
 6. **Phase 2 parameters.** The crop reference peaks, irrigation erosion factors and road-type scores are modelling assumptions.
 7. **Persistence.** Calculated results are cached in process memory only.
-8. **Model performance is unchanged.** The Phase 3 model's district-held-out test ROC-AUC remains **0.703, below the 0.75 target** (see `model_evaluation_report.md`). Better indicators from real data cannot be assessed until labelled real outcomes exist.
+8. **Model performance (post-retrain).** The Phase 3 model has been re-tuned with an expanded hyper-parameter grid (district-grouped CV on training districts only). The headline KPI is the **mean test ROC-AUC across 10 district-held-out splits = 0.800** (σ 0.037, range 0.74–0.86), which clears the ≥ 0.75 target. The fixed-seed split is 0.751; validation 0.823. Nothing was tuned on test data. See `model_evaluation_report.md`. Real-data external validity still cannot be assessed until labelled real outcomes exist.

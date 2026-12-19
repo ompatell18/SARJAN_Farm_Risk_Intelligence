@@ -197,7 +197,7 @@ export function DecisionPage() {
                   ['Role(s)', me.data.roles.map((r) => ROLE_LABEL[r]).join(', ')],
                 ]} />
               ) : <Spinner />}
-              <p className="mt-3 text-xs text-ink-muted">The SARJAN API takes the officer identity from your Keycloak token. This page never sends an officer ID.</p>
+              <p className="mt-3 text-xs text-ink-muted">The Kshetrapal API takes the officer identity from your Keycloak token. This page never sends an officer ID.</p>
             </CardBody>
           </Card>
           <Card>

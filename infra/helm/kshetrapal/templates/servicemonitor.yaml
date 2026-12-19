@@ -1,0 +1,20 @@
+{{- if .Values.serviceMonitor.enabled -}}
+# Requires the Prometheus Operator (CRD monitoring.coreos.com/v1). Omit this file (or set
+# serviceMonitor.enabled=false) on a cluster that does not have the operator installed.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "kshetrapal.fullname" . }}-core-api
+  labels:
+    app.kubernetes.io/name: core-api
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: core-api
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: {{ .Values.serviceMonitor.interval }}
+      scheme: http
+{{- end }}
