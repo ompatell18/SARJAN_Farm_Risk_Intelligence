@@ -31,9 +31,9 @@ services:
     image: kshetrapal/web:${TAG:-latest}
     restart: unless-stopped
     profiles: [prod]
-    depends_on:
-      backend:
-        condition: service_healthy
+    # NO depends_on: nginx must answer the portal's health probe within 60s.
+    # /healthz works immediately; /api and /auth return 502 until backend/keycloak
+    # come up in the background, which is fine.
     ports:
       # Portal injects PORT at deploy time. 8080 = nginx-unprivileged listen port.
       - "${PORT}:8080"
