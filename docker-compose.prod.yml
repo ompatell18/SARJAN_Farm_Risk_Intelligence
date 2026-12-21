@@ -14,9 +14,6 @@
 
 name: kshetrapal
 
-networks:
-  internal:
-
 volumes:
   postgres_data:
   keycloak_data:
@@ -37,7 +34,6 @@ services:
     ports:
       # Portal injects PORT at deploy time. 8080 = nginx-unprivileged listen port.
       - "${PORT}:8080"
-    networks: [internal]
 
   # ---------- Spring Boot core-api (internal) ---------------------------
   backend:
@@ -69,7 +65,6 @@ services:
         condition: service_started
       redis:
         condition: service_started
-    networks: [internal]
 
   # ---------- Python FastAPI AI/geo engine (internal) -------------------
   ai-engine:
@@ -81,7 +76,6 @@ services:
     profiles: [prod]
     environment:
       ENGINE_LOG_LEVEL: ${ENGINE_LOG_LEVEL:-INFO}
-    networks: [internal]
 
   # ---------- PostGIS (internal) ---------------------------------------
   postgres:
@@ -97,7 +91,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks: [internal]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kshetrapal_owner} -d ${POSTGRES_DB:-kshetrapal}"]
       interval: 10s
@@ -110,7 +103,6 @@ services:
     restart: unless-stopped
     profiles: [prod]
     command: ["redis-server", "--save", "", "--appendonly", "no"]
-    networks: [internal]
 
   # ---------- Keycloak (internal, reached via nginx /auth/) ------------
   keycloak-db:
@@ -123,7 +115,6 @@ services:
       POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?required}
     volumes:
       - keycloak_data:/var/lib/postgresql/data
-    networks: [internal]
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
@@ -142,4 +133,3 @@ services:
     depends_on:
       keycloak-db:
         condition: service_started
-    networks: [internal]
