@@ -14,19 +14,6 @@ Officer-facing platform that turns a farm boundary and a loan request into an **
 | Database | PostgreSQL 18 + PostGIS | [`database/`](database/), migrations in `services/core-api/.../db/migration/` |
 | Edge + prod stack | nginx (via frontend image) + Docker Compose | [`docker-compose.prod.yml`](docker-compose.prod.yml) |
 
-## Quick start (production profile)
-
-```powershell
-$env:PORT="8080"
-$env:POSTGRES_PASSWORD="dev-only"
-$env:KSHETRAPAL_DB_PASSWORD="dev-only"
-$env:KEYCLOAK_DB_PASSWORD="dev-only"
-$env:KEYCLOAK_ADMIN_PASSWORD="dev-only"
-docker compose -f docker-compose.prod.yml --profile prod up --build
-```
-
-Then open `http://localhost:8080`. The web image serves `/`, proxies `/api/*` to the Core API and `/auth/*` to Keycloak; nothing else is published.
-
 ## Judge-friendly docs (start here)
 
 1. [BRS — business case](docs/BRS.md)
