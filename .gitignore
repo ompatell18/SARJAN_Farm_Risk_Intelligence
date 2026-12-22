@@ -82,3 +82,7 @@ models/
 *.tif
 *.tiff
 *.nc
+
+# --- Tools ---
+tools/phase9/
+
