@@ -12,8 +12,21 @@ COPY frontend/ ./
 # Allow the build to pick up an API base at bake time if provided; defaults to
 # relative URLs so the same bundle works behind the nginx proxy on any host.
 ARG VITE_API_BASE_URL=/api
-ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
-RUN npm run build
+ARG VITE_KEYCLOAK_URL=/auth
+ARG VITE_KEYCLOAK_REALM=kshetrapal
+ARG VITE_KEYCLOAK_CLIENT_ID=kshetrapal-web
+ARG VITE_API_TIMEOUT_MS=45000
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    VITE_KEYCLOAK_URL=${VITE_KEYCLOAK_URL} \
+    VITE_KEYCLOAK_REALM=${VITE_KEYCLOAK_REALM} \
+    VITE_KEYCLOAK_CLIENT_ID=${VITE_KEYCLOAK_CLIENT_ID} \
+    VITE_API_TIMEOUT_MS=${VITE_API_TIMEOUT_MS}
+# Also write a .env.production file so Vite's loadEnv() picks these up during build,
+# regardless of whether it reads process.env for VITE_* keys.
+RUN printf "VITE_API_BASE_URL=%s\nVITE_KEYCLOAK_URL=%s\nVITE_KEYCLOAK_REALM=%s\nVITE_KEYCLOAK_CLIENT_ID=%s\nVITE_API_TIMEOUT_MS=%s\n" \
+      "$VITE_API_BASE_URL" "$VITE_KEYCLOAK_URL" "$VITE_KEYCLOAK_REALM" "$VITE_KEYCLOAK_CLIENT_ID" "$VITE_API_TIMEOUT_MS" \
+      > .env.production \
+ && npm run build
 
 # ---------- runtime ----------
 FROM nginxinc/nginx-unprivileged:1.27-alpine
