@@ -120,7 +120,7 @@ services:
     image: quay.io/keycloak/keycloak:26.4
     restart: unless-stopped
     profiles: [prod]
-    command: ["start", "--http-enabled=true", "--hostname-strict=false", "--proxy-headers=xforwarded"]
+    command: ["start", "--http-enabled=true", "--hostname-strict=false", "--proxy-headers=xforwarded", "--import-realm"]
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
@@ -130,6 +130,14 @@ services:
       KC_HEALTH_ENABLED: "true"
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?required}
+      # Realm import variable substitutions. For the hackathon demo we allow any
+      # origin / redirect; set these to the deployed URL to tighten later.
+      KSHETRAPAL_WEB_REDIRECT_URI: ${KSHETRAPAL_WEB_REDIRECT_URI:-*}
+      KSHETRAPAL_WEB_ORIGIN: ${KSHETRAPAL_WEB_ORIGIN:-*}
+      KSHETRAPAL_KC_BACKEND_CLIENT_SECRET: ${KSHETRAPAL_KC_BACKEND_CLIENT_SECRET:-demo-backend-secret-change-me}
+    volumes:
+      - ./infra/keycloak/import:/opt/keycloak/data/import:ro
+      - ./infra/keycloak/themes:/opt/keycloak/themes:ro
     depends_on:
       keycloak-db:
         condition: service_started
