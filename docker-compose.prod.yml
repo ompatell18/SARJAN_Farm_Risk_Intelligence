@@ -16,7 +16,7 @@ name: kshetrapal
 
 volumes:
   postgres_data:
-  keycloak_data:
+  keycloak_data_v2:
 
 services:
 
@@ -114,7 +114,7 @@ services:
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?required}
     volumes:
-      - keycloak_data:/var/lib/postgresql/data
+      - keycloak_data_v2:/var/lib/postgresql/data
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
