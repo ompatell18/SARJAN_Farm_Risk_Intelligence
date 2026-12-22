@@ -16,7 +16,7 @@ name: kshetrapal
 
 volumes:
   postgres_data:
-  keycloak_data_v2:
+  keycloak_data_v3:
 
 services:
 
@@ -27,7 +27,7 @@ services:
       dockerfile: frontend/Dockerfile
     image: kshetrapal/web:${TAG:-latest}
     restart: unless-stopped
-    profiles: [prod]
+    profiles: [ prod ]
     # NO depends_on: nginx must answer the portal's health probe within 60s.
     # /healthz works immediately; /api and /auth return 502 until backend/keycloak
     # come up in the background, which is fine.
@@ -42,7 +42,7 @@ services:
       dockerfile: backend/Dockerfile
     image: kshetrapal/backend:${TAG:-latest}
     restart: unless-stopped
-    profiles: [prod]
+    profiles: [ prod ]
     environment:
       SERVER_ADDRESS: 0.0.0.0
       SERVER_PORT: "8080"
@@ -73,7 +73,7 @@ services:
       dockerfile: ai-engine/Dockerfile
     image: kshetrapal/ai-engine:${TAG:-latest}
     restart: unless-stopped
-    profiles: [prod]
+    profiles: [ prod ]
     environment:
       ENGINE_LOG_LEVEL: ${ENGINE_LOG_LEVEL:-INFO}
 
@@ -84,7 +84,7 @@ services:
       dockerfile: database/Dockerfile
     image: kshetrapal/postgres:${TAG:-latest}
     restart: unless-stopped
-    profiles: [prod]
+    profiles: [ prod ]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kshetrapal}
       POSTGRES_USER: ${POSTGRES_USER:-kshetrapal_owner}
@@ -92,7 +92,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kshetrapal_owner} -d ${POSTGRES_DB:-kshetrapal}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kshetrapal_owner} -d ${POSTGRES_DB:-kshetrapal}" ]
       interval: 10s
       timeout: 5s
       retries: 15
@@ -101,26 +101,26 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    profiles: [prod]
-    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    profiles: [ prod ]
+    command: [ "redis-server", "--save", "", "--appendonly", "no" ]
 
   # ---------- Keycloak (internal, reached via nginx /auth/) ------------
   keycloak-db:
     image: postgres:17-alpine
     restart: unless-stopped
-    profiles: [prod]
+    profiles: [ prod ]
     environment:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?required}
     volumes:
-      - keycloak_data_v2:/var/lib/postgresql/data
+      - keycloak_data_v3:/var/lib/postgresql/data
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
     restart: unless-stopped
-    profiles: [prod]
-    command: ["start", "--http-enabled=true", "--hostname-strict=false", "--proxy-headers=xforwarded", "--import-realm"]
+    profiles: [ prod ]
+    command: [ "start", "--http-enabled=true", "--hostname-strict=false", "--proxy-headers=xforwarded", "--import-realm" ]
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
