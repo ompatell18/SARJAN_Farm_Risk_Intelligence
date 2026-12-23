@@ -5,6 +5,8 @@ import { AppShell } from './components/layout/AppShell';
 import { Spinner } from './components/ui/Feedback';
 import type { Screen } from './lib/access';
 import { DashboardPage } from './pages/DashboardPage';
+import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 /**
@@ -20,6 +22,9 @@ function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, n
 const guard = (screen: Screen, el: ReactNode) => <RequireScreen screen={screen}>{el}</RequireScreen>;
 
 export const routes: RouteObject[] = [
+  // Public pages (outside the AppShell): landing + sign-in.
+  { path: '/', element: <LandingPage /> },
+  { path: '/login', element: <LoginPage /> },
   // Report route is OUTSIDE the AppShell so the printable page has no sidebar/header on print.
   {
     path: '/assessments/:assessmentId/report/:audience',
@@ -29,7 +34,7 @@ export const routes: RouteObject[] = [
     path: '/',
     element: <AppShell />,
     children: [
-      { index: true, element: guard('dashboard', <DashboardPage />) },
+      { path: 'dashboard', element: guard('dashboard', <DashboardPage />) },
       { path: 'parcels', element: guard('parcelManagement', page(() => import('./pages/ParcelManagementPage'), 'ParcelManagementPage')) },
       { path: 'parcels/new', element: guard('registerParcel', page(() => import('./pages/ParcelRegisterPage'), 'ParcelRegisterPage')) },
       { path: 'parcels/new-farm', element: guard('registerParcel', page(() => import('./pages/NewFarmPage'), 'NewFarmPage')) },

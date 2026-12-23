@@ -122,7 +122,7 @@ export function DashboardPage() {
           <Stat label="Failed (no score)" value={failed.value} loading={failed.loading} tone="text-risk-high" />
         </div>
       )}
-      <p className="mb-6 text-xs text-ink-muted">Counts are totals reported by the Kshetrapal API across all stored assessments (synthetic demonstration data). They are not portfolio exposure figures.</p>
+      <p className="mb-6 text-xs text-ink-muted">Counts are totals reported by the Kshetrapal API across all stored assessments. They are not portfolio exposure figures.</p>
 
       <div className="mb-6 grid gap-6 lg:grid-cols-3">
         <Card>

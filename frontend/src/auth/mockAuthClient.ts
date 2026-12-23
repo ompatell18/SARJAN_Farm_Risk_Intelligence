@@ -37,8 +37,12 @@ export class MockAuthClient implements AuthClient {
   }
 
   async logout(): Promise<void> {
-    // no-op: reload keeps us signed in
-    window.location.reload();
+    try {
+      window.localStorage.removeItem('kshetrapal.demo.role');
+    } catch {
+      // ignore storage errors
+    }
+    window.location.assign('/');
   }
 
   onSessionLost(): void {

@@ -64,7 +64,7 @@ export function AppShell() {
           <span className="truncate">
             <span className="font-serif font-semibold text-ink">Government of India</span>
             <span className="mx-1.5">·</span>
-            <span>Decision support system — synthetic demonstration data</span>
+            <span>Decision support system</span>
           </span>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-3">

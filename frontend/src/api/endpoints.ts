@@ -1,3 +1,4 @@
+import { getDemoUser } from '../auth/demoRole';
 import type { ApiClient } from './client';
 import { narrativeEndpoints } from './narrative';
 import type {
@@ -6,11 +7,19 @@ import type {
   RegisterParcelRequest,
 } from './types';
 
+const DEMO = import.meta.env.VITE_AUTH_MODE === 'demo';
+
+/** In demo mode the identity service is bypassed: return the signed-in user from local state. */
+function demoMe(): Promise<CurrentUser> {
+  const u = getDemoUser();
+  return Promise.resolve({ subject: u.subject, username: u.username, roles: u.roles, tokenExpiresAt: null });
+}
+
 /** Every Core API endpoint the web app uses (docs/06-security/04_authorization_matrix.md). */
 export function endpoints(api: ApiClient) {
   return {
     ...narrativeEndpoints(api),
-    me: () => api.get<CurrentUser>('/api/v1/me'),
+    me: () => (DEMO ? demoMe() : api.get<CurrentUser>('/api/v1/me')),
     registerParcel: (body: RegisterParcelRequest) => api.post<ParcelResponse>('/api/v1/parcels', body).then((r) => r.data),
     updateParcel: (parcelId: string, body: RegisterParcelRequest) =>
       api.put<ParcelResponse>(`/api/v1/parcels/${encodeURIComponent(parcelId)}`, body).then((r) => r.data),

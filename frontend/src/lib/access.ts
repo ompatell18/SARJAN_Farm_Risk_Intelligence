@@ -42,7 +42,7 @@ export interface NavItem {
 
 /** Sidebar entries per role, as specified for Phase 8. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Dashboard', to: '/', icon: LayoutDashboard, screen: 'dashboard', shownTo: ['LOAN_OFFICER', 'CREDIT_MANAGER', 'RISK_ANALYST', 'ADMIN'] },
+  { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, screen: 'dashboard', shownTo: ['LOAN_OFFICER', 'CREDIT_MANAGER', 'RISK_ANALYST', 'ADMIN'] },
   { label: 'Register parcel', to: '/parcels/new-farm', icon: MapPinned, screen: 'registerParcel', shownTo: ['LOAN_OFFICER'] },
   { label: 'Parcel management', to: '/parcels', icon: MapPinned, screen: 'parcelManagement', shownTo: ['ADMIN'] },
   { label: 'Assessment history', to: '/assessments', icon: History, screen: 'assessments', shownTo: ['LOAN_OFFICER', 'CREDIT_MANAGER', 'RISK_ANALYST', 'ADMIN'] },
