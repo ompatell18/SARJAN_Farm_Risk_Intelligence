@@ -1,5 +1,8 @@
 # FastAPI AI/geo engine. Internal service — never published to the host.
-FROM python:3.12-slim AS base
+# Multi-stage build to keep the final image small (no gcc, no -dev headers).
+
+# ---------- builder: compiles Python wheels against GDAL dev headers ----------
+FROM python:3.12-slim AS builder
 
 WORKDIR /app
 
@@ -9,14 +12,33 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      build-essential gdal-bin libgdal-dev curl \
+      build-essential gdal-bin libgdal-dev \
  && rm -rf /var/lib/apt/lists/*
+
+COPY services/ai-geo-engine/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+
+# ---------- runtime: slim image, only what the app needs to run --------------
+FROM python:3.12-slim AS base
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH=/install/bin:$PATH \
+    PYTHONPATH=/install/lib/python3.12/site-packages
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      gdal-bin curl \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 # Non-root runtime user
 RUN groupadd --system app && useradd --system --gid app --home /app app
 
-COPY services/ai-geo-engine/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy installed Python packages from the builder stage
+COPY --from=builder /install /install
 
 COPY services/ai-geo-engine/ ./
 RUN chown -R app:app /app
