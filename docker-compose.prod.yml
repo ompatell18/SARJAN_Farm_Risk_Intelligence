@@ -120,7 +120,7 @@ services:
     image: quay.io/keycloak/keycloak:26.4
     restart: unless-stopped
     profiles: [ prod ]
-    command: [ "start", "--http-enabled=true", "--hostname-strict=false", "--proxy-headers=xforwarded", "--import-realm" ]
+    command: [ "start", "--http-enabled=true", "--hostname-strict=false", "--hostname-strict-https=false", "--proxy-headers=xforwarded", "--import-realm" ]
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
@@ -128,12 +128,19 @@ services:
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?required}
       KC_HTTP_RELATIVE_PATH: /auth
       KC_HEALTH_ENABLED: "true"
+      # --- Public hostname (Cloud Run proxy URL) ---
+      # Hardcoded for the hackathon deploy; the deploy URL is stable.
+      KC_HOSTNAME: ${KC_HOSTNAME:-proxy-mini-logic-8zyw-6oacfkjmja-el.a.run.app}
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?required}
-      # Realm import variable substitutions. For the hackathon demo we allow any
-      # origin / redirect; set these to the deployed URL to tighten later.
-      KSHETRAPAL_WEB_REDIRECT_URI: ${KSHETRAPAL_WEB_REDIRECT_URI:-*}
-      KSHETRAPAL_WEB_ORIGIN: ${KSHETRAPAL_WEB_ORIGIN:-*}
+      # Realm import variable substitutions. Hardcoded to the deploy URL so the
+      # client's redirect_uri and web origin are whitelisted.
+      KSHETRAPAL_WEB_REDIRECT_URI: ${KSHETRAPAL_WEB_REDIRECT_URI:-https://proxy-mini-logic-8zyw-6oacfkjmja-el.a.run.app/*}
+      KSHETRAPAL_WEB_ORIGIN: ${KSHETRAPAL_WEB_ORIGIN:-https://proxy-mini-logic-8zyw-6oacfkjmja-el.a.run.app}
       KSHETRAPAL_KC_BACKEND_CLIENT_SECRET: ${KSHETRAPAL_KC_BACKEND_CLIENT_SECRET:-demo-backend-secret-change-me}
     volumes:
       - ./infra/keycloak/import:/opt/keycloak/data/import:ro
